@@ -675,16 +675,16 @@ for (const [turn, long, wide] of [[45, 27, 8], [0, 38, 9.5]]) for (let a = turn;
 const rose = `<svg viewBox="-60 -60 120 120" role="img" aria-label="Compass rose. North is up."><circle class="plate" r="59"/><circle class="ring" r="44"/><circle class="ring" r="37"/><path class="ring" d="${ticks}"/>${star}<circle class="hub" r="2.6"/>${[["N", 0], ["E", 90], ["S", 180], ["W", 270]].map(([t, a]) => { const [x, y] = pt(a, 51.5).split(" "); return `<text class="${t === "N" ? "north" : ""}" x="${x}" y="${+y + 4.6}">${t}</text>`; }).join("")}</svg>`;
 document.querySelectorAll(".compass").forEach(e => { e.innerHTML = rose; });
 const latOf = y => (2 * Math.atan(Math.exp(-y * Math.PI / 180)) - Math.PI / 2);
-// The bar covers a round number of nautical miles, measured at the center of the view, and changes as you zoom.
+// The bar covers a round number of miles, measured at the center of the view, and changes as you zoom.
 window.distanceKey = (el, cam, size) => {
-  const perMile = size.w / cam.w / (3440.065 * Math.PI / 180 * Math.cos(latOf(cam.y))), room = Math.min(190, size.w * .42);
+  const perMile = size.w / cam.w / (3958.76 * Math.PI / 180 * Math.cos(latOf(cam.y))), room = Math.min(190, size.w * .42);
   let n = 1; for (let d = .1; d < 1e4; d *= 10) for (const m of [1, 2, 5]) if (d * m * perMile <= room) n = +(d * m).toPrecision(1);
-  const say = v => v.toLocaleString("en-US", { maximumFractionDigits: v < 10 ? 1 : 0 }), land = n * 1.15078;
+  const say = v => v.toLocaleString("en-US", { maximumFractionDigits: v < 10 ? 1 : 0 });
   if (!el.firstChild) el.innerHTML = '<div class="bar"><i></i><i></i><i></i><i></i></div><div class="marks"><span>0</span><span></span><span></span></div><p></p>';
   const [bar, marks, note] = el.children;
   bar.style.width = marks.style.width = (n * perMile).toFixed(1) + "px";
   marks.children[1].textContent = say(n / 2); marks.children[2].textContent = say(n);
-  note.textContent = `nautical miles (${say(n)} = ${say(land)} miles)`;
+  note.textContent = "miles";
 };
 }
 </script>
@@ -699,7 +699,7 @@ const S = CONTENT.stops, rad = Math.PI / 180;
 const Y = lat => -Math.log(Math.tan(Math.PI / 4 + lat * rad / 2)) / rad;
 const latOf = y => (2 * Math.atan(Math.exp(-y * rad)) - Math.PI / 2) / rad;
 const arc = (a, b) => 2 * Math.asin(Math.sqrt(Math.sin((b.lat - a.lat) * rad / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin((b.lon - a.lon) * rad / 2) ** 2));
-const miles = (a, b) => arc(a, b) * 3440.065;
+const miles = (a, b) => arc(a, b) * 3958.76;
 // Points along the shortest path between two stops.
 const leg = (a, b) => {
   const d = arc(a, b), pts = [], n = 48;
@@ -788,7 +788,7 @@ const show = () => {
   $("pos").textContent = f(la, "N", "S") + "  " + f(p.x, "E", "W");
   let sum = 0; dists.forEach((d, i) => { sum += d * Math.max(0, Math.min(1, t - i)); });
   distanceKey($("seascale"), cam, size);
-  $("dist").textContent = Math.round(sum).toLocaleString("en-US") + " nautical miles";
+  $("dist").textContent = Math.round(sum).toLocaleString("en-US") + " miles";
 };
 const here = () => cur === last ? pins.findIndex((g, i) => S[i].lat === S[last].lat && S[i].lon === S[last].lon) : cur;
 let free = false; // true once a visitor has dragged or zoomed the map by hand
