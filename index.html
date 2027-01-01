@@ -65,7 +65,6 @@ nav a:hover{text-decoration:underline}
 .s1,.s2{fill:none;stroke-linejoin:round;stroke-linecap:round}.s1{stroke:var(--shoal1);stroke-width:2.6}.s2{stroke:var(--shoal2);stroke-width:1.1}
 .st{fill:none;stroke:var(--line);stroke-width:.8;stroke-opacity:.55;vector-effect:non-scaling-stroke}
 .gr{fill:none;stroke:var(--ink);stroke-opacity:.16;stroke-width:1;vector-effect:non-scaling-stroke}
-.rose{fill:none;stroke:var(--mag);stroke-opacity:.55;stroke-width:1;vector-effect:non-scaling-stroke}
 .route,.done{fill:none;stroke:var(--mag);vector-effect:non-scaling-stroke}
 .route{stroke-width:2;stroke-dasharray:2 7;stroke-linecap:round}.done{stroke-width:3}
 .pin{cursor:pointer}.pin circle{fill:var(--bg);stroke:var(--mag);stroke-width:3}
@@ -263,6 +262,20 @@ nav a[aria-current]{color:#ff9a4d;border-bottom-color:var(--mag)}
 .qs span{display:block;color:var(--soft);font-size:15px}.qs b{grid-column:2;color:#ffb27a;font-size:15px}
 @media(min-width:760px){.qs li{grid-template-columns:2.6em minmax(0,1.6fr) minmax(0,1fr);gap:2px 24px}.qs b{grid-column:3}}
 #ranking .sort{margin-top:26px}
+/* ==== MAP KEY: compass rose and distance key, fixed in place over each map. ==== */
+.compass{position:absolute;left:12px;top:12px;width:116px;height:116px;pointer-events:none}
+.compass svg{display:block;width:100%;height:100%;position:static}
+.compass .plate{fill:#05090ecc}.compass .ring{fill:none;stroke:#a9b4bf;stroke-width:1}
+.compass .lit{fill:#e6ebf0}.compass .dim{fill:#5d7388}.compass .lit.north{fill:#ff9a4d}.compass .dim.north{fill:#c9560a}
+.compass .hub{fill:#05090e;stroke:#e6ebf0}
+.compass text{font:700 13px B612,"Segoe UI",Verdana,sans-serif;fill:#e6ebf0;text-anchor:middle}.compass text.north{fill:#ff9a4d}
+.scale{position:absolute;width:max-content;white-space:nowrap;left:50%;bottom:10px;transform:translateX(-50%);display:grid;justify-items:center;padding:9px 16px 6px;background:#05090ed9;border-radius:4px;pointer-events:none;color:#e6ebf0;font-size:12px;line-height:1.3;white-space:nowrap;font-variant-numeric:tabular-nums}
+.scale .bar{display:grid;grid-template-columns:repeat(4,1fr);height:8px;border:1px solid #e6ebf0}
+.scale .bar i:nth-child(odd){background:#e6ebf0}
+.scale .marks{position:relative;height:17px;font-weight:700}
+.scale .marks span{position:absolute;top:1px;transform:translateX(-50%)}.scale .marks span:nth-child(2){left:50%}.scale .marks span:nth-child(3){left:100%}
+.read{flex-direction:column;flex-wrap:nowrap}.read div+div{padding-top:0}
+@media(max-width:700px){.compass{width:78px;height:78px;left:8px;top:8px}.read{flex-direction:row;right:0}#seascale{bottom:60px}.insets{bottom:82px}}
 </style>
 </head>
 <body>
@@ -282,6 +295,7 @@ nav a[aria-current]{color:#ff9a4d;border-bottom-color:var(--mag)}
     </header>
     <div class="sea" id="sea">
       <svg id="map" role="group" aria-label="Chart of North America with seven career stops"></svg>
+      <div class="compass"></div><div class="scale" id="seascale"></div>
       <div class="tools">
         <button class="btn" id="whole" type="button">Whole route</button>
         <button class="btn" id="fly" type="button">Fly it</button>
@@ -357,6 +371,7 @@ nav a[aria-current]{color:#ff9a4d;border-bottom-color:var(--mag)}
   <div class="mapgrid">
     <div class="psea" id="psea">
       <svg id="pmap" role="group" aria-label="Map of the United States. Each circle is a port, and its size shows the risk score."></svg>
+      <div class="compass"></div><div class="scale" id="pscale"></div>
       <div class="insets"><figure data-n="Honolulu"><svg id="inset-hi" aria-hidden="true"></svg><figcaption>Hawaii</figcaption></figure><figure data-n="San Juan"><svg id="inset-pr" aria-hidden="true"></svg><figcaption>Puerto Rico</figcaption></figure></div>
       <div class="tools"><button class="btn" id="pwhole" type="button">Whole map</button></div>
     </div>
@@ -649,6 +664,31 @@ const CHART = {
 };
 </script>
 <script>
+/* MAP KEY: the compass rose and the distance key. They sit on top of a map, so they stay put when it moves. */
+{
+const pt = (a, r) => `${(r * Math.sin(a * Math.PI / 180)).toFixed(2)} ${(-r * Math.cos(a * Math.PI / 180)).toFixed(2)}`;
+let ticks = "", star = "";
+for (let a = 0; a < 360; a += 10) ticks += `M${pt(a, a % 30 ? 41 : 39)}L${pt(a, 44)}`;
+// Each point has a light half and a dark half, as on a printed chart. Short points first, so the main four sit on top.
+for (const [turn, long, wide] of [[45, 27, 8], [0, 38, 9.5]]) for (let a = turn; a < 360; a += 90)
+  star += `<path class="lit${a ? "" : " north"}" d="M0 0L${pt(a - 45, wide)}L${pt(a, long)}Z"/><path class="dim${a ? "" : " north"}" d="M0 0L${pt(a + 45, wide)}L${pt(a, long)}Z"/>`;
+const rose = `<svg viewBox="-60 -60 120 120" role="img" aria-label="Compass rose. North is up."><circle class="plate" r="59"/><circle class="ring" r="44"/><circle class="ring" r="37"/><path class="ring" d="${ticks}"/>${star}<circle class="hub" r="2.6"/>${[["N", 0], ["E", 90], ["S", 180], ["W", 270]].map(([t, a]) => { const [x, y] = pt(a, 51.5).split(" "); return `<text class="${t === "N" ? "north" : ""}" x="${x}" y="${+y + 4.6}">${t}</text>`; }).join("")}</svg>`;
+document.querySelectorAll(".compass").forEach(e => { e.innerHTML = rose; });
+const latOf = y => (2 * Math.atan(Math.exp(-y * Math.PI / 180)) - Math.PI / 2);
+// The bar covers a round number of nautical miles, measured at the center of the view, and changes as you zoom.
+window.distanceKey = (el, cam, size) => {
+  const perMile = size.w / cam.w / (3440.065 * Math.PI / 180 * Math.cos(latOf(cam.y))), room = Math.min(190, size.w * .42);
+  let n = 1; for (let d = .1; d < 1e4; d *= 10) for (const m of [1, 2, 5]) if (d * m * perMile <= room) n = +(d * m).toPrecision(1);
+  const say = v => v.toLocaleString("en-US", { maximumFractionDigits: v < 10 ? 1 : 0 }), land = n * 1.15078;
+  if (!el.firstChild) el.innerHTML = '<div class="bar"><i></i><i></i><i></i><i></i></div><div class="marks"><span>0</span><span></span><span></span></div><p></p>';
+  const [bar, marks, note] = el.children;
+  bar.style.width = marks.style.width = (n * perMile).toFixed(1) + "px";
+  marks.children[1].textContent = say(n / 2); marks.children[2].textContent = say(n);
+  note.textContent = `nautical miles (${say(n)} = ${say(land)} miles)`;
+};
+}
+</script>
+<script>
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -686,11 +726,6 @@ const map = $("map"), sea = $("sea");
 let grid = "";
 for (let l = -200; l <= -10; l += 10) grid += `M${l} ${Y(-60)}V${Y(83)}`;
 for (let p = -50; p <= 80; p += 10) grid += `M-204 ${Y(p)}H-8`;
-let rose = "";
-for (let d = 0; d < 360; d += 5) {
-  const r1 = d % 30 ? (d % 10 ? 6.5 : 6.2) : 5.6, c = Math.cos(d * rad), s = Math.sin(d * rad);
-  rose += `M${(r1 * c).toFixed(2)} ${(r1 * s).toFixed(2)}L${(7 * c).toFixed(2)} ${(7 * s).toFixed(2)}`;
-}
 const waters = [["Pacific Ocean", 26.5, -134], ["Gulf of Alaska", 57.2, -146], ["Atlantic Ocean", 33, -62], ["Hudson Bay", 60, -85.5]];
 const off = { 0: [12, 18, "start"], 1: [-12, 20, "end"], 2: [13, -6, "start"], 3: [-13, 4, "end"], 4: [24, 4, "start"], 5: [-11, -9, "end"] };
 const last = S.length - 1;
@@ -716,7 +751,6 @@ const coast = [];
 map.innerHTML = `<path class="gr" d="${grid}"/>
 ${["s1", "s2"].map(k => coast.map(c => `<path class="${k}" d="${c.d}"/>`).join("")).join("")}<path class="land" d="${CHART.land}"/>
 <path class="st" d="${CHART.states}"/><path class="st" d="${CHART.borders}"/>
-<g transform="translate(-135 ${Y(37)})"><path class="rose" d="${rose}"/><circle class="rose" r="7"/><circle class="rose" r="5"/><path class="rose" d="M0-9L1 0L0 9L-1 0ZM-5 0H5"/></g>
 ${waters.map(w => `<g class="fix" data-x="${w[2]}" data-y="${Y(w[1])}"><text class="water">${w[0]}</text></g>`).join("")}
 <path class="route" d="${legs.map(line).join("")}"/><path class="done" id="done"/>
 ${S.slice(0, last).map((s, i) => `<g class="fix pin" data-i="${i}" data-x="${s.lon}" data-y="${Y(s.lat)}"><circle class="hit" r="20"/><circle r="6"/><text x="${off[i] ? off[i][0] : 12}" y="${off[i] ? off[i][1] : 5}" text-anchor="${off[i] ? off[i][2] : "start"}">${esc(s.short)}</text></g>`).join("")}
@@ -753,6 +787,7 @@ const show = () => {
   const la = latOf(p.y), f = (v, a, b) => { const q = Math.abs(v), d = Math.floor(q), m = Math.floor((q - d) * 60); return `${d}° ${String(m).padStart(2, "0")}′ ${v < 0 ? b : a}`; };
   $("pos").textContent = f(la, "N", "S") + "  " + f(p.x, "E", "W");
   let sum = 0; dists.forEach((d, i) => { sum += d * Math.max(0, Math.min(1, t - i)); });
+  distanceKey($("seascale"), cam, size);
   $("dist").textContent = Math.round(sum).toLocaleString("en-US") + " nautical miles";
 };
 const here = () => cur === last ? pins.findIndex((g, i) => S[i].lat === S[last].lat && S[i].lon === S[last].lon) : cur;
@@ -852,7 +887,7 @@ map.addEventListener("wheel", e => {
   };
   glide();
 }, { passive: false });
-const fit = () => { const r = sea.getBoundingClientRect(); if (!r.width || !r.height) return; size = { w: r.width, h: r.height }; cancelAnimationFrame(frame); t = cur; cam = free ? keepIn(cam) : viewOf(cur); show(); };
+const fit = () => { const r = sea.getBoundingClientRect(); if (!r.width || !r.height) return; size = { w: sea.clientWidth, h: sea.clientHeight }; cancelAnimationFrame(frame); t = cur; cam = free ? keepIn(cam) : viewOf(cur); show(); };
 // Open on today, with the whole route drawn.
 cur = last; t = last; cam = wideView(); mark(); show(); fit();
 const seaWatch = new ResizeObserver(fit); seaWatch.observe(sea);
@@ -1077,6 +1112,7 @@ const show = () => {
     if (d < .01) { dx = 0; dy = 1; d = 1; }
     a.x -= dx / d * over / 2; a.y -= dy / d * over / 2; b.x += dx / d * over / 2; b.y += dy / d * over / 2;
   }
+  distanceKey($("pscale"), cam, size);
   const names = size.w >= 620, placed = [];
   for (const s of spots) {
     const moved = Math.hypot(s.x - s.x0, s.y - s.y0) > 3, [tie, spot, dot, text] = s.g.children, left = west(s.p);
