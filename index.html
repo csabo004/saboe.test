@@ -72,8 +72,6 @@ nav a:hover{text-decoration:underline}
 .pin text,.water{font-family:B612,"Segoe UI",Verdana,sans-serif}
 .pin text{font-size:14px;font-weight:700;fill:var(--ink);stroke:var(--bg);stroke-width:4px;paint-order:stroke;stroke-linejoin:round}
 .water{font-style:italic;font-size:15px;fill:var(--water);text-anchor:middle}
-.craft *{vector-effect:none}.craft .arm{stroke:var(--ink);stroke-width:4;stroke-linecap:round}
-.craft .prop{fill:var(--bg);fill-opacity:.85;stroke:var(--ink);stroke-width:2}.craft .hull{fill:var(--ink)}.craft .nose{fill:var(--mag)}
 .read{position:absolute;left:0;bottom:0;display:flex;flex-wrap:wrap;background:var(--bar);color:var(--onbar);font-size:13px;line-height:1.35}
 .read div{padding:7px 14px}.read dt{opacity:.78}.read dd{font-weight:700;font-variant-numeric:tabular-nums}
 .tools{position:absolute;right:10px;top:10px;display:flex;gap:8px}
@@ -89,13 +87,14 @@ nav a:hover{text-decoration:underline}
 .step{display:flex;gap:10px}
 .step .btn{flex:1}
 /* the striped border of a sea chart doubles as the timeline */
-.years{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:3px solid var(--ink);border-bottom:3px solid var(--ink)}
+.years{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-top:3px solid var(--ink);border-bottom:3px solid var(--ink)}
 .years button{width:100%;text-align:center;border:0;border-radius:0;padding:10px 2px;font-weight:700;font-size:clamp(13px,1.4vw,16px);background:var(--bg);color:var(--ink);min-height:52px}
 .years button:nth-child(odd){background:var(--ink);color:var(--bg)}
 .years button:hover{text-decoration:underline}
 .years button[aria-current=true]{background:var(--mag);color:var(--onmag)}
 .years span{display:none;font-weight:400}
-@media(min-width:640px){.years span{display:block;font-size:13px}}
+.years button:last-child{grid-column:span 2}
+@media(min-width:640px){.years{grid-template-columns:repeat(11,minmax(0,1fr))}.years button:last-child{grid-column:auto}.years span{display:block;font-size:clamp(10.5px,1.02vw,13px)}}
 @media(min-width:940px){
   .hero{grid-template-columns:minmax(360px,35%) minmax(0,1fr);grid-template-rows:auto 1fr auto;grid-template-areas:"head sea" "cards sea" "step sea";min-height:min(760px,calc(100vh - 130px))}
   .hero header{padding:clamp(28px,3vw,44px) 32px 0 max(5vw,18px)}
@@ -276,6 +275,16 @@ nav a[aria-current]{color:#ff9a4d;border-bottom-color:var(--mag)}
 .scale .marks span{position:absolute;top:1px;transform:translateX(-50%)}.scale .marks span:nth-child(2){left:50%}.scale .marks span:nth-child(3){left:100%}
 .read{flex-direction:column;flex-wrap:nowrap}.read div+div{padding-top:0}
 @media(max-width:700px){.compass{width:78px;height:78px;left:8px;top:8px}.read{flex-direction:row;right:0}#seascale{bottom:60px}.insets{bottom:82px}}
+/* ==== SIGNS: the coin that travels the route and changes along the way. ==== */
+#craft{pointer-events:none}#craft *{vector-effect:none}
+.coin{fill:#0b1723;stroke:#ff7a1a;stroke-width:2.5}.stem{fill:#ff7a1a}
+.gold{fill:#e9b949}.goldline{fill:none;stroke:#e9b949;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.thin{stroke-width:2.6}
+.chain{fill:none;stroke:#fbe3a0;stroke-width:1.9;stroke-dasharray:2.2 1.5}
+.silver{fill:#dfe6ec;stroke:#5d6c79;stroke-width:1}.silverline{fill:none;stroke:#6d7c89;stroke-width:1.3}.star{fill:#5d6c79}
+.chev{fill:#e9b949;stroke:#8a6412;stroke-width:.6}
+.signline dd{white-space:nowrap}
+@media(max-width:700px){.signline{display:none}}
 </style>
 </head>
 <body>
@@ -294,13 +303,14 @@ nav a[aria-current]{color:#ff9a4d;border-bottom-color:var(--mag)}
       <p class="lead">From patrol boats to drones in 11 years of service. Step through the chart to follow the route.</p>
     </header>
     <div class="sea" id="sea">
-      <svg id="map" role="group" aria-label="Chart of North America with seven career stops"></svg>
+      <svg id="map" role="group" aria-label="Chart of North America with the stops of a career"></svg>
       <div class="compass"></div><div class="scale" id="seascale"></div>
       <div class="tools">
         <button class="btn" id="whole" type="button">Whole route</button>
         <button class="btn" id="fly" type="button">Fly it</button>
       </div>
       <dl class="read">
+        <div class="signline"><dt>Symbol</dt><dd id="signname"></dd></div>
         <div><dt>Position</dt><dd id="pos"></dd></div>
         <div><dt>Route so far</dt><dd id="dist"></dd></div>
       </dl>
@@ -481,44 +491,69 @@ const CONTENT = {
 
   // The stops on the career chart, in order.
   // lat / lon place the marker. zoom is how many degrees wide the view is.
+  // sign is the picture that travels the route: cougar, lion, recruit, anchors, third, second or chief.
   stops: [
-    { year: "2014", place: "Norfolk, Virginia", short: "Norfolk", lat: 36.85, lon: -76.29, zoom: 20,
+    { year: "2010", place: "Oakton, Virginia", short: "Oakton", lat: 38.881, lon: -77.301, zoom: 14, sign: "cougar",
+      when: "2010",
+      title: "Oakton High School",
+      text: "Home of the Cougars, and where this route starts.",
+      facts: [] },
+
+    { year: "2014", place: "Norfolk, Virginia", short: "Norfolk", lat: 36.85, lon: -76.29, zoom: 14, sign: "lion",
       when: "Graduated May 2014",
       title: "Old Dominion University",
       text: "A bachelor's degree in corporate communications, with the Dean's List several times over. Less than a year later I joined the Coast Guard.",
       facts: ["B.S. in Corporate Communications", "Golden Key and National Society of Collegiate Scholars"] },
 
-    { year: "2015", place: "Sabine Pass, Texas", short: "Sabine Pass", lat: 29.73, lon: -93.89, zoom: 20,
-      when: "March 2015 to May 2016",
+    { year: "2014", place: "Oakton, Virginia", short: "Oakton", lat: 38.881, lon: -77.301, zoom: 14, sign: "lion",
+      when: "After graduation",
+      title: "Back home in Oakton",
+      text: "Home again after college, until I joined the Coast Guard.",
+      facts: [] },
+
+    { year: "2015", place: "Cape May, New Jersey", short: "Cape May", lat: 38.945, lon: -74.885, zoom: 12, sign: "recruit",
+      when: "Before my first unit",
+      title: "Recruit training",
+      text: "Training Center Cape May is where the Coast Guard trains its recruits, and where my service began.",
+      facts: [] },
+
+    { year: "2015", place: "Sabine Pass, Texas", short: "Sabine Pass", lat: 29.73, lon: -93.89, zoom: 20, sign: "anchors",
+      when: "From March 2015",
       title: "Patrol boat crew, USCGC Pompano",
       text: "My first unit was an 87-foot patrol boat on the Gulf coast. We boarded personal and commercial vessels and enforced the law on a busy shipping waterway.",
       facts: ["87-foot Marine Protector class", "Vessel boardings and waterway law enforcement"] },
 
-    { year: "2016", place: "Boston, Massachusetts", short: "Boston", lat: 42.36, lon: -71.05, zoom: 18,
+    { year: "2015", place: "Yorktown, Virginia", short: "Yorktown", lat: 37.227, lon: -76.464, zoom: 14, sign: "third",
+      when: "2015 to 2016",
+      title: "Training Center Yorktown",
+      text: "Training in Virginia, and my third class petty officer pin.",
+      facts: [] },
+
+    { year: "2016", place: "Boston, Massachusetts", short: "Boston", lat: 42.36, lon: -71.05, zoom: 18, sign: "third",
       when: "May 2016 to July 2019",
       title: "Electrician on a 270-foot cutter",
       text: "Three years on a medium endurance cutter, working on steering, generators and engine overhauls. Underway, the missions ran from search and rescue to drug interdiction, fisheries and disaster relief.",
       facts: ["270-foot Famous class", "Took part in the multinational UNITAS exercise"] },
 
-    { year: "2019", place: "Sitka, Alaska", short: "Sitka", lat: 57.05, lon: -135.34, zoom: 22,
+    { year: "2019", place: "Sitka, Alaska", short: "Sitka", lat: 57.05, lon: -135.34, zoom: 22, sign: "second",
       when: "July 2019 to July 2022",
       title: "Electrical lead, Air Station Sitka",
       text: "I led electrical maintenance for the air station, 60 government houses and remote helicopter pads across southeast Alaska. You reach Sitka by boat or by air, so keeping the lights on through the pandemic's shipping delays took planning.",
       facts: ["Electrical lead supervisor", "“Eagle Eye” Award for Safety"] },
 
-    { year: "2022", place: "Baltimore, Maryland", short: "Baltimore", lat: 39.21, lon: -76.58, zoom: 14,
+    { year: "2022", place: "Baltimore, Maryland", short: "Baltimore", lat: 39.21, lon: -76.58, zoom: 14, sign: "second",
       when: "From July 2022",
       title: "Equipment specialist for patrol boats",
       text: "At the Surface Forces Logistics Center I moved from fixing equipment to keeping a fleet supplied: working with vendors, managing inventory and overseeing contracts for three classes of patrol boat.",
       facts: ["Contracting Officer's Representative", "87-, 110- and 154-foot patrol boats worldwide"] },
 
-    { year: "2026", place: "Pittsburgh, Pennsylvania", short: "Pittsburgh", lat: 40.47, lon: -79.97, zoom: 14,
+    { year: "2026", place: "Pittsburgh, Pennsylvania", short: "Pittsburgh", lat: 40.47, lon: -79.97, zoom: 14, sign: "second",
       when: "Completed February 2026",
       title: "Robotics training at Carnegie Mellon",
       text: "Five weeks at the National Robotics Engineering Center, learning to operate and maintain robotic systems.",
       facts: ["Robotics Operator/Maintainer Training", "National Robotics Engineering Center"] },
 
-    { year: "Now", place: "Baltimore, Maryland", short: "Now", lat: 39.21, lon: -76.58, zoom: 30,
+    { year: "Now", place: "Baltimore, Maryland", short: "Now", lat: 39.21, lon: -76.58, zoom: 14, sign: "chief",
       when: "Today",
       title: "Chief, Robotics Mission Specialist",
       text: "I'm a Chief Petty Officer in the Coast Guard's newest rating, built around uncrewed systems and the technology that counters them. I'm also a system and equipment specialist for the Long Range Enforcer Product Line.",
@@ -721,13 +756,27 @@ const at = t => {
   return { x: L[j][0] + (L[j + 1][0] - L[j][0]) * k, y: L[j][1] + (L[j + 1][1] - L[j][1]) * k, dx: L[j + 1][0] - L[j][0], dy: L[j + 1][1] - L[j][1], i, j };
 };
 
+/* ---------- the signs, each drawn inside a 40 by 40 square ---------- */
+const anchor = '<circle class="goldline" cy="-15.5" r="2.8"/><path class="goldline" d="M0-12.5V15M-7-8.5H7M-12.5 5Q-10 15 0 16Q10 15 12.5 5"/><path class="gold" d="M-16 8L-13.2 0L-7.5 6ZM16 8L13.2 0L7.5 6Z"/>';
+const SIGNS = `
+<g data-sign="cougar"><path fill="#a9723c" d="M-15-15Q-9-17-5-11H5Q9-17 15-15Q18-9 14-4Q16 4 10 10Q6 17 0 17T-10 10Q-16 4-14-4Q-18-9-15-15Z"/><path fill="#5c3a1b" d="M-13-12.500Q-9-13-7.500-9L-12-6ZM13-12.500Q9-13 7.500-9L12-6Z"/><path fill="#d3a066" d="M-4-10H4L3 0H-3Z"/><path fill="#f4e6d0" d="M0 3Q9 2 9 8Q7 15 0 15T-9 8Q-9 2 0 3Z"/><path fill="#5c3a1b" d="M-4 2H4L0 6.500ZM-9 8Q-9 2-4 3L-6 9ZM9 8Q9 2 4 3L6 9Z"/><path fill="none" stroke="#5c3a1b" stroke-width="1.300" stroke-linecap="round" d="M0 6V9.500Q-3 12-5 10.500M0 9.500Q3 12 5 10.500"/><path fill="#16110c" d="M-11.500-4.500L-4-1.500Q-7 1.500-10-.5ZM11.500-4.500L4-1.500Q7 1.500 10-.5Z"/><circle cx="-7.300" cy="-1.700" r="1.500" fill="#ffd84d"/><circle cx="7.300" cy="-1.700" r="1.500" fill="#ffd84d"/></g>
+<g data-sign="lion"><path fill="#8a4b16" d="${Array.from({ length: 28 }, (_, i) => { const a = i * Math.PI / 14, q = i % 2 ? 16.5 : 21.5; return (i ? "L" : "M") + (q * Math.sin(a)).toFixed(1) + " " + (-q * Math.cos(a)).toFixed(1); }).join("")}Z"/><circle r="14.500" fill="#b56a22"/><circle cx="-9" cy="-9" r="3.600" fill="#e3a945"/><circle cx="9" cy="-9" r="3.600" fill="#e3a945"/><path fill="#e9b65a" d="M0-11.500Q10-11 10.500-2Q10 5 6 10Q3 13 0 13T-6 10Q-10 5-10.500-2Q-10-11 0-11.500Z"/><path fill="#f8e7c4" d="M0 2.500Q7 2 7 6.500Q5 11.500 0 11.500T-7 6.500Q-7 2 0 2.500Z"/><path fill="#4a2508" d="M-3.600 1H3.600L0 5Z"/><path fill="none" stroke="#4a2508" stroke-width="1.300" stroke-linecap="round" d="M0 5V7.500Q-2 9.500-4 8.500M0 7.500Q2 9.500 4 8.500M-8-5.500L-3.500-4.500M8-5.500L3.500-4.500"/><circle cx="-5.300" cy="-2" r="1.700" fill="#2a1505"/><circle cx="5.300" cy="-2" r="1.700" fill="#2a1505"/></g>
+<g data-sign="recruit"><g fill="#dfe6ec"><circle cy="-13.500" r="5"/><path d="M-6-7H6Q10-7 10-3V6Q10 7.500 8.500 7.500T7 6V-2H6V18Q6 19.500 4.300 19.500T1 18V7H-1V18Q-1 19.500-2.700 19.500T-6 18V-2H-7V6Q-7 7.500-8.500 7.500T-10 6V-3Q-10-7-6-7Z"/></g></g>
+<g data-sign="anchors">${[45, -45].map(a => `<g transform="rotate(${a})"><path fill="none" stroke="#0b1723" stroke-width="6.500" d="M0-14V15"/><circle class="goldline thin" cy="-18" r="2.300"/><path class="goldline thin" d="M0-15.500V18M-5-11H5M-8 11Q-6 18 0 18.500Q6 18 8 11"/><path class="gold" d="M-11 13L-8.500 7L-4.500 11.500ZM11 13L8.500 7L4.500 11.500Z"/></g>`).join("")}</g>
+<g data-sign="rank"><g id="bigAnchor">${anchor}<path class="chain" d="M2-16C12-17 12-9 3-7.500C-9-6-12-1-7 3C-1 7 9 7 8 12C7 17 1 19-5 18"/></g><path class="chev" id="chev2" d="M-17.500 7.500L0 15L17.500 7.500V12L0 19.500L-17.500 12Z"/><path class="chev" id="chev1" d="M-17.500 7.500L0 15L17.500 7.500V12L0 19.500L-17.500 12Z"/>
+<g id="shield"><path class="silver" d="M-12-15Q-6-13 0-16Q6-13 12-15L14-11.500Q12-9 12.500-4Q13 9 0 16Q-13 9-12.500-4Q-12-9-14-11.500Z"/><path class="silverline" d="M-12.500-5H12.500M-8-5V9.500M-4-5V12.500M0-5V15M4-5V12.500M8-5V9.500"/>${[-9, -4.5, 0, 4.5, 9].map(x => `<circle class="star" cx="${x}" cy="-10.800" r="1"/>`).join("")}${[-6.7, -2.2, 2.2, 6.7].map(x => `<circle class="star" cx="${x}" cy="-7.600" r="1"/>`).join("")}</g></g>`;
+const ORDER = ["cougar", "lion", "recruit", "anchors", "third", "second", "chief"];
+const NAMES = ["Cougar", "Monarch lion", "Recruit", "Non-rate", "Petty officer third class", "Petty officer second class", "Chief petty officer"];
+const signAt = S.map(s => ORDER.indexOf(s.sign));
+const ease = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+
 /* ---------- draw the chart ---------- */
 const map = $("map"), sea = $("sea");
 let grid = "";
 for (let l = -200; l <= -10; l += 10) grid += `M${l} ${Y(-60)}V${Y(83)}`;
 for (let p = -50; p <= 80; p += 10) grid += `M-204 ${Y(p)}H-8`;
 const waters = [["Pacific Ocean", 26.5, -134], ["Gulf of Alaska", 57.2, -146], ["Atlantic Ocean", 33, -62], ["Hudson Bay", 60, -85.5]];
-const off = { 0: [12, 18, "start"], 1: [-12, 20, "end"], 2: [13, -6, "start"], 3: [-13, 4, "end"], 4: [24, 4, "start"], 5: [-11, -9, "end"] };
+const pinOf = S.map(s => S.findIndex(q => q.lat === s.lat && q.lon === s.lon)); // two visits to one town share a pin
 const last = S.length - 1;
 // The shallow-water glow is heavy to draw, so cut the coast into short pieces and draw only those in view.
 const coast = [];
@@ -753,13 +802,13 @@ ${["s1", "s2"].map(k => coast.map(c => `<path class="${k}" d="${c.d}"/>`).join("
 <path class="st" d="${CHART.states}"/><path class="st" d="${CHART.borders}"/>
 ${waters.map(w => `<g class="fix" data-x="${w[2]}" data-y="${Y(w[1])}"><text class="water">${w[0]}</text></g>`).join("")}
 <path class="route" d="${legs.map(line).join("")}"/><path class="done" id="done"/>
-${S.slice(0, last).map((s, i) => `<g class="fix pin" data-i="${i}" data-x="${s.lon}" data-y="${Y(s.lat)}"><circle class="hit" r="20"/><circle r="6"/><text x="${off[i] ? off[i][0] : 12}" y="${off[i] ? off[i][1] : 5}" text-anchor="${off[i] ? off[i][2] : "start"}">${esc(s.short)}</text></g>`).join("")}
-<g id="craft"><g class="craft" id="craftin"><path class="arm" d="M-11-11L11 11M11-11L-11 11"/>${[[-12, -12], [12, -12], [-12, 12], [12, 12]].map(p => `<circle class="prop" cx="${p[0]}" cy="${p[1]}" r="8"/>`).join("")}<rect class="hull" x="-6" y="-9" width="12" height="18" rx="5"/><circle class="nose" cy="-6" r="3"/></g></g>`;
+${S.map((s, i) => pinOf[i] !== i ? "" : `<g class="fix pin" data-i="${i}" data-x="${s.lon}" data-y="${Y(s.lat)}"><circle class="hit" r="20"/><circle r="6"/><text>${esc(s.short)}</text></g>`).join("")}
+<g id="craft"><path class="stem" d="M0 0L-7-13H7Z"/><g transform="translate(0 -37)"><circle class="coin" r="26"/><clipPath id="coinclip"><circle r="24.500"/></clipPath><g id="signs" clip-path="url(#coinclip)">${SIGNS}</g></g></g>`;
 const glow = ["s1", "s2"].map(k => [...map.querySelectorAll("." + k)]);
 const fixed = [...map.querySelectorAll(".fix")], pins = [...map.querySelectorAll(".pin")];
 
 /* ---------- camera and position ---------- */
-let cur = 0, t = 0, whole = true, frame = 0, cam = null, size = { w: 900, h: 600 }, turn = 0;
+let cur = 0, t = 0, whole = true, frame = 0, cam = null, size = { w: 900, h: 600 };
 const box = (() => { // the part of the world the whole route needs
   const xs = legs.flat().map(p => p[0]), ys = legs.flat().map(p => p[1]);
   return { x0: Math.min(...xs) - 9, x1: Math.max(...xs) + 9, y0: Math.min(...ys) - 5, y1: Math.max(...ys) + 9 };
@@ -769,6 +818,56 @@ const wideView = () => {
   return { x: (box.x0 + box.x1) / 2, y: (box.y0 + box.y1) / 2, w: Math.min(w, 140) };
 };
 const viewOf = i => whole ? wideView() : { x: S[i].lon, y: Y(S[i].lat), w: S[i].zoom * Math.max(.75, Math.min(1.3, size.w / 700)) };
+// Names: the current stop first, then the rest wherever they fit without covering another name.
+const words = pins.map(g => ({ g, i: +g.dataset.i, text: g.querySelector("text"), s: S[+g.dataset.i], wide: 0 }));
+const arrange = (k, tight) => {
+  const now = here(), q = S[now], cx = q.lon / k, cy = Y(q.lat) / k, c = tight ? .8 : 1.1;
+  const taken = [[cx - 28 * c, cy - 65 * c, cx + 28 * c, cy - 10 * c]], dots = [];
+  for (const w of [...words].sort((a, b) => (b.i === now) - (a.i === now) || b.i - a.i)) {
+    const x = w.s.lon / k, y = Y(w.s.lat) / k, near = w.i !== now && dots.some(d => Math.hypot(d[0] - x, d[1] - y) < 11);
+    w.g.style.display = near ? "none" : ""; if (near) continue;
+    dots.push([x, y]);
+    if (!w.wide) w.wide = w.s.short.length * 8.6;
+    const spots = [[12, 5, "start"], [-12, 5, "end"], [12, 19, "start"], [-12, 19, "end"], [0, 24, "middle"], [0, -13, "middle"]];
+    const fits = tight && w.i !== now ? null : spots.find(([ox, oy, side]) => {
+      const l = x + ox - (side === "end" ? w.wide : side === "middle" ? w.wide / 2 : 0), b = [l, y + oy - 12, l + w.wide, y + oy + 4];
+      if (taken.some(o => b[0] < o[2] && o[0] < b[2] && b[1] < o[3] && o[1] < b[3]) || dots.some(d => d[0] !== x && d[0] > b[0] - 7 && d[0] < b[2] + 7 && d[1] > b[1] - 7 && d[1] < b[3] + 7)) return false;
+      taken.push(b); return true;
+    });
+    const spot = fits || (w.i === now ? spots[0] : null);
+    if (spot && !fits) taken.push([x + 12, y - 7, x + 12 + w.wide, y + 9]);
+    w.text.style.display = spot ? "" : "none";
+    if (spot) { w.text.setAttribute("x", spot[0]); w.text.setAttribute("y", spot[1]); w.text.setAttribute("text-anchor", spot[2]); }
+  }
+};
+// The sign turns over like a coin soon after leaving a stop. The petty officer pins grow into each other instead.
+const signs = [...$("signs").children];
+let pinned = 1, rising = 0; // pinned runs from 0, second class, to 1, chief
+const drawSign = () => {
+  const i = Math.min(legs.length - 1, Math.floor(t)), f = t - i, a = signAt[i], b = signAt[i + 1];
+  const v = b === 6 ? a + (b - a) * pinned * ease((f - .7) / .3) : a + (b - a) * ease((f - .1) / .4);
+  const which = Math.min(4, Math.round(v)), flip = v < 4 ? Math.abs(Math.cos(Math.PI * (v % 1))) : 1;
+  signs.forEach((g, n) => { g.style.display = n === which ? "" : "none"; });
+  $("signs").setAttribute("transform", `scale(${Math.max(.02, flip).toFixed(3)} 1)`);
+  const two = Math.max(0, Math.min(1, v - 4)), up = Math.max(0, Math.min(1, v - 5)), gone = ease(up / .6);
+  $("shield").setAttribute("transform", `translate(0 ${(-4.5 - 2.5 * two + 8.5 * ease(up)).toFixed(2)}) scale(${(.92 - .14 * two - .18 * ease(up)).toFixed(3)})`);
+  $("chev1").setAttribute("transform", `translate(0 ${(-5.5 * two + 4 * gone).toFixed(2)})`);
+  $("chev2").setAttribute("transform", `translate(0 ${(1.5 * two + 4 * gone).toFixed(2)})`);
+  $("chev1").style.opacity = 1 - gone; $("chev2").style.opacity = two * (1 - gone);
+  $("bigAnchor").style.opacity = ease((up - .15) / .7);
+  $("signname").textContent = NAMES[Math.round(v)];
+};
+// Making chief: seven slow seconds after arriving at the last stop.
+const promote = () => {
+  cancelAnimationFrame(rising); rising = 0;
+  if (cur !== last || t !== last || pinned >= 1) return;
+  const from = pinned, began = performance.now();
+  const go = now => {
+    pinned = still.matches ? 1 : Math.min(1, from + Math.max(0, now - began) / 7000); drawSign();
+    rising = pinned < 1 ? requestAnimationFrame(go) : 0;
+  };
+  go(began);
+};
 const show = () => {
   const h = cam.w * size.h / size.w, k = cam.w / size.w, p = at(t);
   map.setAttribute("viewBox", `${(cam.x - cam.w / 2).toFixed(4)} ${(cam.y - h / 2).toFixed(4)} ${cam.w.toFixed(4)} ${h.toFixed(4)}`);
@@ -778,10 +877,9 @@ const show = () => {
     if (seen !== c.seen) { c.seen = seen; for (const g of glow) g[i].style.display = seen ? "" : "none"; }
   });
   const tight = k > .14; // too small for every name: keep the current one
-  pins.forEach((g, i) => { g.querySelector("text").style.display = tight && i !== here() ? "none" : ""; });
-  $("craft").setAttribute("transform", `translate(${p.x.toFixed(4)} ${p.y.toFixed(4)}) scale(${(k * (tight ? .75 : 1)).toFixed(5)})`);
-  if (t % 1) turn = Math.atan2(p.dx, -p.dy) / rad;
-  $("craftin").setAttribute("transform", `rotate(${turn.toFixed(1)})`);
+  arrange(k, tight);
+  $("craft").setAttribute("transform", `translate(${p.x.toFixed(4)} ${p.y.toFixed(4)}) scale(${(k * (tight ? .8 : 1.1)).toFixed(5)})`);
+  drawSign();
   const path = []; for (let i = 0; i < p.i; i++) path.push(...legs[i]); path.push(...legs[p.i].slice(0, p.j + 1), [p.x, p.y]);
   $("done").setAttribute("d", t ? line(path) : "");
   const la = latOf(p.y), f = (v, a, b) => { const q = Math.abs(v), d = Math.floor(q), m = Math.floor((q - d) * 60); return `${d}° ${String(m).padStart(2, "0")}′ ${v < 0 ? b : a}`; };
@@ -790,12 +888,14 @@ const show = () => {
   distanceKey($("seascale"), cam, size);
   $("dist").textContent = Math.round(sum).toLocaleString("en-US") + " miles";
 };
-const here = () => cur === last ? pins.findIndex((g, i) => S[i].lat === S[last].lat && S[i].lon === S[last].lon) : cur;
+const here = () => pinOf[cur];
 let free = false; // true once a visitor has dragged or zoomed the map by hand
 const move = () => {
   cancelAnimationFrame(frame); free = false;
+  cancelAnimationFrame(rising); rising = 0;
+  if (cur === last && t < last) pinned = still.matches ? 1 : 0;
   const a = { ...cam }, b = viewOf(cur), t0 = t, t1 = cur, began = performance.now();
-  const jump = Math.hypot(b.x - a.x, b.y - a.y), ms = still.matches ? 0 : Math.min(2600, 700 + 500 * Math.abs(t1 - t0) + jump * 14);
+  const jump = Math.hypot(b.x - a.x, b.y - a.y), ms = still.matches ? 0 : Math.min(3600, 1500 + 500 * Math.abs(t1 - t0) + jump * 14);
   const go = now => {
     const r = ms ? Math.min(1, Math.max(0, (now - began) / ms)) : 1, e = r < .5 ? 4 * r ** 3 : 1 - (2 - 2 * r) ** 3 / 2;
     t = t0 + (t1 - t0) * e;
@@ -804,25 +904,25 @@ const move = () => {
     if (c && t0 !== t1 && Math.abs(t1 - t0) === 1) { const m = Math.sin(Math.PI * e); cam.x += (c.x - cam.x) * m; cam.y += (c.y - cam.y) * m; }
     if (r === 1) { t = t1; cam = b; }
     show();
-    if (r < 1) frame = requestAnimationFrame(go);
+    if (r < 1) frame = requestAnimationFrame(go); else promote();
   };
   go(began);
 };
 
 /* ---------- stops, timeline and buttons ---------- */
-$("cards").innerHTML = S.map(s => `<article class="card"><p class="when">${esc(s.when)}</p><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p><ul>${s.facts.map(f => `<li>${esc(f)}</li>`).join("")}</ul></article>`).join("");
+$("cards").innerHTML = S.map(s => `<article class="card"><p class="when">${esc(s.when)}</p><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p>${s.facts.length ? `<ul>${s.facts.map(f => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}</article>`).join("");
 $("years").innerHTML = S.map((s, i) => `<button type="button" data-i="${i}" id="year-${i}" aria-label="${esc(s.year + ", " + s.place)}">${esc(s.year)}<span>${esc(s.short === s.year ? "Chief" : s.short)}</span></button>`).join("");
 const cards = [...$("cards").children], years = [...$("years").children];
 const mark = () => {
   cards.forEach((c, i) => c.classList.toggle("on", i === cur));
   years.forEach((c, i) => c.setAttribute("aria-current", i === cur));
-  pins.forEach((c, i) => c.classList.toggle("on", i === here()));
+  pins.forEach(c => c.classList.toggle("on", +c.dataset.i === here()));
   $("prev").textContent = cur ? "Back" : "Go to now";
   $("nextstop").textContent = cur === last ? "Start over" : "Next stop";
   $("whole").textContent = whole ? "Zoom in" : "Whole route";
 };
 let timer = 0;
-const halt = () => { clearInterval(timer); timer = 0; $("fly").textContent = "Fly it"; };
+const halt = () => { clearTimeout(timer); timer = 0; $("fly").textContent = "Fly it"; };
 const to = (i, zoom) => { cur = (i + S.length) % S.length; if (zoom) whole = false; mark(); move(); };
 $("prev").onclick = () => { halt(); to(cur - 1, true); };
 $("nextstop").onclick = () => { halt(); to(cur + 1, true); };
@@ -831,9 +931,9 @@ map.addEventListener("click", e => { const g = e.target.closest(".pin"); if (g) 
 $("whole").onclick = () => { whole = !whole; mark(); move(); };
 $("fly").onclick = () => {
   if (timer) return halt();
-  if (cur === last) { cur = 0; t = 0; }
-  to(cur + 1, true); $("fly").textContent = "Pause";
-  timer = setInterval(() => { if (cur === last) return halt(); to(cur + 1, true); if (cur === last) halt(); }, 7000);
+  const on = () => { to(cur + 1, true); if (cur === last) halt(); else timer = setTimeout(on, 7000); };
+  if (cur === last) { t = 0; to(0, true); timer = setTimeout(on, 4500); } else on();
+  if (timer) $("fly").textContent = "Pause";
 };
 $("chart").addEventListener("keydown", e => {
   if (e.key === "ArrowRight") { halt(); to(cur + 1, true); e.preventDefault(); }
@@ -844,7 +944,7 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const closest = 6, widest = () => wideView().w; // degrees across, all the way in and all the way out
 const keepIn = c => ({ x: clamp(c.x, box.x0, box.x1), y: clamp(c.y, box.y0, box.y1), w: clamp(c.w, closest, widest()) });
 const takeOver = () => {
-  halt(); cancelAnimationFrame(frame); t = cur; free = true;
+  halt(); cancelAnimationFrame(frame); t = cur; free = true; if (!rising) promote();
   if (whole) { whole = false; mark(); }
 };
 let grab = null, dragged = false;
@@ -887,7 +987,7 @@ map.addEventListener("wheel", e => {
   };
   glide();
 }, { passive: false });
-const fit = () => { const r = sea.getBoundingClientRect(); if (!r.width || !r.height) return; size = { w: sea.clientWidth, h: sea.clientHeight }; cancelAnimationFrame(frame); t = cur; cam = free ? keepIn(cam) : viewOf(cur); show(); };
+const fit = () => { const r = sea.getBoundingClientRect(); if (!r.width || !r.height) return; size = { w: sea.clientWidth, h: sea.clientHeight }; cancelAnimationFrame(frame); t = cur; cam = free ? keepIn(cam) : viewOf(cur); show(); if (!rising) promote(); };
 // Open on today, with the whole route drawn.
 cur = last; t = last; cam = wideView(); mark(); show(); fit();
 const seaWatch = new ResizeObserver(fit); seaWatch.observe(sea);
