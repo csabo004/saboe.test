@@ -62,7 +62,7 @@ nav a:hover{text-decoration:underline}
 .sea{position:relative;height:clamp(300px,46vh,440px);background:var(--bg);overflow:hidden;border-block:3px solid var(--ink)}
 .sea svg{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
 .land{fill:var(--land);stroke:var(--line);stroke-width:1.2;vector-effect:non-scaling-stroke}
-.s1,.s2{fill:none;stroke-linejoin:round}.s1{stroke:var(--shoal1);stroke-width:2.6}.s2{stroke:var(--shoal2);stroke-width:1.1}
+.s1,.s2{fill:none;stroke-linejoin:round;stroke-linecap:round}.s1{stroke:var(--shoal1);stroke-width:2.6}.s2{stroke:var(--shoal2);stroke-width:1.1}
 .st{fill:none;stroke:var(--line);stroke-width:.8;stroke-opacity:.55;vector-effect:non-scaling-stroke}
 .gr{fill:none;stroke:var(--ink);stroke-opacity:.16;stroke-width:1;vector-effect:non-scaling-stroke}
 .rose{fill:none;stroke:var(--mag);stroke-opacity:.55;stroke-width:1;vector-effect:non-scaling-stroke}
@@ -221,6 +221,9 @@ nav a{text-transform:uppercase;letter-spacing:.06em;font-size:14px;padding:14px 
 nav a[aria-current]{color:#ff9a4d;border-bottom-color:var(--mag)}
 main>section{scroll-margin-top:60px}
 .subs{top:72px!important}
+/* ==== MAP: drag with the left mouse button, zoom with the wheel. ==== */
+#map{cursor:grab;user-select:none;-webkit-user-select:none}
+#map.held,#map.held .pin{cursor:grabbing}
 </style>
 </head>
 <body>
@@ -569,14 +572,34 @@ for (let d = 0; d < 360; d += 5) {
 const waters = [["Pacific Ocean", 26.5, -134], ["Gulf of Alaska", 57.2, -146], ["Atlantic Ocean", 33, -62], ["Hudson Bay", 60, -85.5]];
 const off = { 0: [12, 18, "start"], 1: [-12, 20, "end"], 2: [13, -6, "start"], 3: [-13, 4, "end"], 4: [24, 4, "start"], 5: [-11, -9, "end"] };
 const last = S.length - 1;
+// The shallow-water glow is heavy to draw, so cut the coast into short pieces and draw only those in view.
+const coast = [];
+{
+  let X = 0, Y0 = 0, start, run = [];
+  const cut = () => {
+    if (run.length > 1) {
+      const xs = run.map(q => q[0]), ys = run.map(q => q[1]);
+      coast.push({ d: line(run), x0: Math.min(...xs) - 1.4, x1: Math.max(...xs) + 1.4, y0: Math.min(...ys) - 1.4, y1: Math.max(...ys) + 1.4 });
+    }
+    run = run.slice(-1);
+  };
+  for (const m of CHART.land.matchAll(/([Ml])(-?[\d.]+) ?(-?[\d.]+)|z/g)) {
+    if (m[0] === "z") { run.push(start); cut(); run = []; continue; }
+    if (m[1] === "M") { cut(); X = +m[2]; Y0 = +m[3]; start = [X, Y0]; run = [start]; continue; }
+    X += +m[2]; Y0 += +m[3]; run.push([X, Y0]);
+    if (run.length > 40) cut();
+  }
+  cut();
+}
 map.innerHTML = `<path class="gr" d="${grid}"/>
-<path class="s1" d="${CHART.land}"/><path class="s2" d="${CHART.land}"/><path class="land" d="${CHART.land}"/>
+${["s1", "s2"].map(k => coast.map(c => `<path class="${k}" d="${c.d}"/>`).join("")).join("")}<path class="land" d="${CHART.land}"/>
 <path class="st" d="${CHART.states}"/><path class="st" d="${CHART.borders}"/>
 <g transform="translate(-135 ${Y(37)})"><path class="rose" d="${rose}"/><circle class="rose" r="7"/><circle class="rose" r="5"/><path class="rose" d="M0-9L1 0L0 9L-1 0ZM-5 0H5"/></g>
 ${waters.map(w => `<g class="fix" data-x="${w[2]}" data-y="${Y(w[1])}"><text class="water">${w[0]}</text></g>`).join("")}
 <path class="route" d="${legs.map(line).join("")}"/><path class="done" id="done"/>
 ${S.slice(0, last).map((s, i) => `<g class="fix pin" data-i="${i}" data-x="${s.lon}" data-y="${Y(s.lat)}"><circle class="hit" r="20"/><circle r="6"/><text x="${off[i] ? off[i][0] : 12}" y="${off[i] ? off[i][1] : 5}" text-anchor="${off[i] ? off[i][2] : "start"}">${esc(s.short)}</text></g>`).join("")}
 <g id="craft"><g class="craft" id="craftin"><path class="arm" d="M-11-11L11 11M11-11L-11 11"/>${[[-12, -12], [12, -12], [-12, 12], [12, 12]].map(p => `<circle class="prop" cx="${p[0]}" cy="${p[1]}" r="8"/>`).join("")}<rect class="hull" x="-6" y="-9" width="12" height="18" rx="5"/><circle class="nose" cy="-6" r="3"/></g></g>`;
+const glow = ["s1", "s2"].map(k => [...map.querySelectorAll("." + k)]);
 const fixed = [...map.querySelectorAll(".fix")], pins = [...map.querySelectorAll(".pin")];
 
 /* ---------- camera and position ---------- */
@@ -594,6 +617,10 @@ const show = () => {
   const h = cam.w * size.h / size.w, k = cam.w / size.w, p = at(t);
   map.setAttribute("viewBox", `${(cam.x - cam.w / 2).toFixed(4)} ${(cam.y - h / 2).toFixed(4)} ${cam.w.toFixed(4)} ${h.toFixed(4)}`);
   for (const g of fixed) g.setAttribute("transform", `translate(${g.dataset.x} ${g.dataset.y}) scale(${k.toFixed(5)})`);
+  coast.forEach((c, i) => {
+    const seen = c.x1 > cam.x - cam.w / 2 && c.x0 < cam.x + cam.w / 2 && c.y1 > cam.y - h / 2 && c.y0 < cam.y + h / 2;
+    if (seen !== c.seen) { c.seen = seen; for (const g of glow) g[i].style.display = seen ? "" : "none"; }
+  });
   const tight = k > .14; // too small for every name: keep the current one
   pins.forEach((g, i) => { g.querySelector("text").style.display = tight && i !== here() ? "none" : ""; });
   $("craft").setAttribute("transform", `translate(${p.x.toFixed(4)} ${p.y.toFixed(4)}) scale(${(k * (tight ? .75 : 1)).toFixed(5)})`);
@@ -607,8 +634,9 @@ const show = () => {
   $("dist").textContent = Math.round(sum).toLocaleString("en-US") + " nautical miles";
 };
 const here = () => cur === last ? pins.findIndex((g, i) => S[i].lat === S[last].lat && S[i].lon === S[last].lon) : cur;
+let free = false; // true once a visitor has dragged or zoomed the map by hand
 const move = () => {
-  cancelAnimationFrame(frame);
+  cancelAnimationFrame(frame); free = false;
   const a = { ...cam }, b = viewOf(cur), t0 = t, t1 = cur, began = performance.now();
   const jump = Math.hypot(b.x - a.x, b.y - a.y), ms = still.matches ? 0 : Math.min(2600, 700 + 500 * Math.abs(t1 - t0) + jump * 14);
   const go = now => {
@@ -654,7 +682,55 @@ $("chart").addEventListener("keydown", e => {
   if (e.key === "ArrowRight") { halt(); to(cur + 1, true); e.preventDefault(); }
   if (e.key === "ArrowLeft") { halt(); to(cur - 1, true); e.preventDefault(); }
 });
-const fit = () => { const r = sea.getBoundingClientRect(); if (!r.width || !r.height) return; size = { w: r.width, h: r.height }; cancelAnimationFrame(frame); t = cur; cam = viewOf(cur); show(); };
+/* ---------- drag the map with the left mouse button, zoom with the wheel ---------- */
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const closest = 6, widest = () => wideView().w; // degrees across, all the way in and all the way out
+const keepIn = c => ({ x: clamp(c.x, box.x0, box.x1), y: clamp(c.y, box.y0, box.y1), w: clamp(c.w, closest, widest()) });
+const takeOver = () => {
+  halt(); cancelAnimationFrame(frame); t = cur; free = true;
+  if (whole) { whole = false; mark(); }
+};
+let grab = null, dragged = false;
+map.addEventListener("pointerdown", e => {
+  dragged = false;
+  if (e.button !== 0 || e.pointerType === "touch") return; // a finger still scrolls the page
+  grab = { id: e.pointerId, px: e.clientX, py: e.clientY, cam: null };
+});
+map.addEventListener("pointermove", e => {
+  if (!grab || e.pointerId !== grab.id) return;
+  const dx = e.clientX - grab.px, dy = e.clientY - grab.py;
+  if (!grab.cam) {
+    if (Math.hypot(dx, dy) < 4) return; // a small wobble is still a click
+    takeOver(); grab.cam = { ...cam }; dragged = true;
+    map.setPointerCapture(e.pointerId); map.classList.add("held");
+  }
+  const k = grab.cam.w / size.w;
+  cam = keepIn({ x: grab.cam.x - dx * k, y: grab.cam.y - dy * k, w: grab.cam.w }); show();
+});
+const drop = () => { grab = null; map.classList.remove("held"); };
+for (const n of ["pointerup", "pointercancel", "lostpointercapture"]) map.addEventListener(n, drop);
+sea.addEventListener("click", e => { if (dragged) { e.stopPropagation(); dragged = false; } }, true);
+let goal = 0, zoomedAt = -1e4;
+map.addEventListener("wheel", e => {
+  const step = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1), from = free && goal ? goal : cam.w;
+  const next = clamp(from * Math.exp(clamp(step, -240, 240) * (e.ctrlKey ? .01 : .002)), closest, widest());
+  // All the way out already: let the wheel scroll the page, so nobody gets stuck on the map.
+  if (!e.ctrlKey && step > 0 && cam.w >= widest() - .01 && performance.now() - zoomedAt > 400) return;
+  if (!e.cancelable) return;
+  e.preventDefault();
+  if (!step || grab && grab.cam) return;
+  if (next !== cam.w) zoomedAt = performance.now();
+  takeOver(); goal = next;
+  const b = map.getBoundingClientRect(), fx = (e.clientX - b.left) / b.width - .5, fy = ((e.clientY - b.top) / b.height - .5) * size.h / size.w;
+  const X = cam.x + fx * cam.w, Yy = cam.y + fy * cam.w; // the spot under the cursor stays put
+  const glide = () => {
+    const w = still.matches || Math.abs(goal - cam.w) < goal * .004 ? goal : cam.w + (goal - cam.w) * .28;
+    cam = keepIn({ x: X - fx * w, y: Yy - fy * w, w }); show();
+    if (w !== goal) frame = requestAnimationFrame(glide); else goal = 0;
+  };
+  glide();
+}, { passive: false });
+const fit = () => { const r = sea.getBoundingClientRect(); if (!r.width || !r.height) return; size = { w: r.width, h: r.height }; cancelAnimationFrame(frame); t = cur; cam = free ? keepIn(cam) : viewOf(cur); show(); };
 // Open on today, with the whole route drawn.
 cur = last; t = last; cam = wideView(); mark(); show(); fit();
 const seaWatch = new ResizeObserver(fit); seaWatch.observe(sea);
