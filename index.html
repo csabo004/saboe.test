@@ -214,6 +214,13 @@ main>section{margin-bottom:22vh}main>section:last-child{margin-bottom:30vh}
 #next{background:#1c2731e6;border-top:3px solid var(--mag)}
 /* ==== NAME: the cursive font for the name only. ==== */
 .hero h1{font-family:"Great Vibes","Segoe Script",cursive;font-weight:400;font-size:clamp(58px,6.4vw,84px);line-height:1.1;letter-spacing:0}
+/* ==== TABS: centered, all capitals, stay at the top, and the current section lights up orange. ==== */
+nav{position:sticky;top:0;z-index:10;border-bottom:1px solid var(--rule)}
+nav .in{justify-content:safe center;position:relative}
+nav a{text-transform:uppercase;letter-spacing:.06em;font-size:14px;padding:14px 0 11px;border-bottom:3px solid transparent}
+nav a[aria-current]{color:#ff9a4d;border-bottom-color:var(--mag)}
+main>section{scroll-margin-top:60px}
+.subs{top:72px!important}
 </style>
 </head>
 <body>
@@ -816,6 +823,23 @@ const start = () => {
 };
 if (gl) start();
 }
+</script>
+<script>
+/* TABS: light up the tab for the section being read */
+(function(){
+  var bar=document.querySelector('nav .in'),tabs=[].slice.call(bar.querySelectorAll('a')),now=null,due=false;
+  var parts=tabs.map(function(a){return document.querySelector(a.getAttribute('href'))});
+  function mark(){
+    due=false;var at=-1,line=innerHeight*.4;
+    parts.forEach(function(p,i){if(p.getBoundingClientRect().top<=line)at=i});
+    if(scrollY>0&&innerHeight+scrollY>=document.documentElement.scrollHeight-4)at=tabs.length-1;
+    if(at===now)return;now=at;
+    tabs.forEach(function(a,i){if(i===at)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')});
+    var t=tabs[Math.max(at,0)];bar.scrollLeft=t.offsetLeft-(bar.clientWidth-t.offsetWidth)/2;
+  }
+  function ask(){if(!due){due=true;requestAnimationFrame(mark)}}
+  addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);mark();
+})();
 </script>
 </body>
 </html>
