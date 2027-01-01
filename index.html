@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<!--
+  HOW THIS FILE IS PUT TOGETHER
+  1. <style>   how everything looks: colours, sizes, layout
+  2. <body>    the page itself, section by section
+  3. CONTENT   your resume as a simple list. This is the part to edit.
+  4. CHART     the coastlines. One very long block: skip it.
+  5. The last script makes the chart, the buttons and the lists work.
+  To try a change: save a copy, edit it in a text editor, open it in a web browser.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chris Saboe</title>
+<meta name="claude:search" content="Personal resume website for Chris Saboe, a Coast Guard Chief Petty Officer and Robotics Mission Specialist. Visitors step through a career on an interactive nautical chart, pick a subject to see the proof behind it, and re-sort a published port risk study. Also shows life off duty: drones, 3D printing and a dog. A night page with a realistic Earth turning behind it, seen from orbit. Also called a portfolio, online resume or CV.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=B612:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+/* Colours come from paper sea charts by day and a ship's chart display by night. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0a1a24); --ink:light-dark(#14202b,#ece7d6); --soft:light-dark(#4b5a66,#b3b6a8);
+  --land:light-dark(#f4dc98,#3b3722); --line:light-dark(#8a7434,#8b8252);
+  --shoal1:light-dark(#d5ecf8,#0f2b3a); --shoal2:light-dark(#a4d5ee,#164054);
+  --mag:light-dark(#ad0f6c,#ff86c8); --onmag:light-dark(#ffffff,#1d0613);
+  --deep:light-dark(#0c4a75,#072a42); --ondeep:#ffffff; --water:light-dark(#0c4a75,#c9e4f5); --deepsoft:#c9e4f5;
+  --bar:light-dark(#14202b,#030b11); --onbar:light-dark(#ffffff,#ece7d6);
+  --rule:light-dark(#14202b2e,#ece7d633)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 B612,"Segoe UI",Verdana,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}ul,ol{list-style:none}
+h1{font-size:clamp(36px,4.6vw,52px);line-height:1.05;letter-spacing:-.02em}
+h2{font-size:clamp(28px,3.4vw,40px);line-height:1.1;letter-spacing:-.015em;text-wrap:balance}
+h3{font-size:20px;line-height:1.25}
+p{max-width:66ch;text-wrap:pretty}
+a{color:inherit;text-underline-offset:3px}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+.band{padding-block:clamp(40px,5.5vw,76px);padding-inline:max(5vw,18px)}
+.in{max-width:1240px;margin-inline:auto}
+.lead{margin-top:12px;color:var(--soft)}
+
+nav{background:var(--bar);color:var(--onbar);padding-inline:max(5vw,18px)}
+nav .in{display:flex;gap:24px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;padding:12px 0;text-decoration:none;font-size:15px}
+nav a:hover{text-decoration:underline}
+
+/* ---- the career chart ---- */
+#chart{background:var(--land)}
+/* On a phone: name, chart, buttons, story, one under the other.
+   On a computer: the words go in a column on the left and the chart fills the right. */
+.hero{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "sea" "step" "cards"}
+.hero header{grid-area:head;padding:28px max(5vw,18px) 22px}
+.sea{grid-area:sea}
+.step{grid-area:step;padding:18px max(5vw,18px) 0}
+.cards{grid-area:cards;padding:20px max(5vw,18px) 28px}
+.rank{margin-top:10px;font-weight:700}
+.hero .lead{color:var(--ink)}
+.sea{position:relative;height:clamp(300px,46vh,440px);background:var(--bg);overflow:hidden;border-block:3px solid var(--ink)}
+.sea svg{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+.land{fill:var(--land);stroke:var(--line);stroke-width:1.2;vector-effect:non-scaling-stroke}
+.s1,.s2{fill:none;stroke-linejoin:round}.s1{stroke:var(--shoal1);stroke-width:2.6}.s2{stroke:var(--shoal2);stroke-width:1.1}
+.st{fill:none;stroke:var(--line);stroke-width:.8;stroke-opacity:.55;vector-effect:non-scaling-stroke}
+.gr{fill:none;stroke:var(--ink);stroke-opacity:.16;stroke-width:1;vector-effect:non-scaling-stroke}
+.rose{fill:none;stroke:var(--mag);stroke-opacity:.55;stroke-width:1;vector-effect:non-scaling-stroke}
+.route,.done{fill:none;stroke:var(--mag);vector-effect:non-scaling-stroke}
+.route{stroke-width:2;stroke-dasharray:2 7;stroke-linecap:round}.done{stroke-width:3}
+.pin{cursor:pointer}.pin circle{fill:var(--bg);stroke:var(--mag);stroke-width:3}
+.pin .hit{fill:transparent;stroke:none}.pin.on circle:not(.hit){fill:var(--mag)}
+.pin text,.water{font-family:B612,"Segoe UI",Verdana,sans-serif}
+.pin text{font-size:14px;font-weight:700;fill:var(--ink);stroke:var(--bg);stroke-width:4px;paint-order:stroke;stroke-linejoin:round}
+.water{font-style:italic;font-size:15px;fill:var(--water);text-anchor:middle}
+.craft *{vector-effect:none}.craft .arm{stroke:var(--ink);stroke-width:4;stroke-linecap:round}
+.craft .prop{fill:var(--bg);fill-opacity:.85;stroke:var(--ink);stroke-width:2}.craft .hull{fill:var(--ink)}.craft .nose{fill:var(--mag)}
+.read{position:absolute;left:0;bottom:0;display:flex;flex-wrap:wrap;background:var(--bar);color:var(--onbar);font-size:13px;line-height:1.35}
+.read div{padding:7px 14px}.read dt{opacity:.78}.read dd{font-weight:700;font-variant-numeric:tabular-nums}
+.tools{position:absolute;right:10px;top:10px;display:flex;gap:8px}
+.btn{border:2px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:4px;padding:8px 14px;font-weight:700;font-size:15px}
+.btn:hover{background:var(--ink);color:var(--bg)}
+.go{background:var(--mag);border-color:var(--mag);color:var(--onmag)}
+.cards{display:grid}.card{grid-area:1/1;visibility:hidden}.card.on{visibility:visible}
+.card .when{font-weight:700;color:light-dark(#8d0a57,#ff9ad1);font-size:15px}
+.card h3{font-size:24px;margin:4px 0 8px}
+.card li{margin-top:6px;padding-left:20px;position:relative;font-size:15px}
+.card li::before{content:"";position:absolute;left:2px;top:.55em;width:8px;height:8px;border:2px solid currentColor;transform:rotate(45deg)}
+.card ul{margin-top:12px}
+.step{display:flex;gap:10px}
+.step .btn{flex:1}
+/* the striped border of a sea chart doubles as the timeline */
+.years{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:3px solid var(--ink);border-bottom:3px solid var(--ink)}
+.years button{width:100%;text-align:center;border:0;border-radius:0;padding:10px 2px;font-weight:700;font-size:clamp(13px,1.4vw,16px);background:var(--bg);color:var(--ink);min-height:52px}
+.years button:nth-child(odd){background:var(--ink);color:var(--bg)}
+.years button:hover{text-decoration:underline}
+.years button[aria-current=true]{background:var(--mag);color:var(--onmag)}
+.years span{display:none;font-weight:400}
+@media(min-width:640px){.years span{display:block;font-size:13px}}
+@media(min-width:940px){
+  .hero{grid-template-columns:minmax(360px,35%) minmax(0,1fr);grid-template-rows:auto 1fr auto;grid-template-areas:"head sea" "cards sea" "step sea";min-height:min(760px,calc(100vh - 130px))}
+  .hero header{padding:clamp(28px,3vw,44px) 32px 0 max(5vw,18px)}
+  .cards{padding:24px 32px 0 max(5vw,18px)}.step{padding:22px 32px 26px max(5vw,18px)}
+  .sea{height:auto;border-block:0;border-left:3px solid var(--ink)}
+}
+
+/* ---- pick a subject ---- */
+.web{display:grid;gap:22px;margin-top:30px;position:relative}
+.subs{display:flex;flex-wrap:wrap;gap:8px}
+.subs button{border:2px solid var(--ink);background:transparent;border-radius:4px;padding:8px 14px;text-align:left;font-weight:700;font-size:15px}
+.subs button:hover{background:var(--shoal1)}
+.subs button[aria-pressed=true]{background:var(--mag);border-color:var(--mag);color:var(--onmag)}
+.subs b{font-weight:400;margin-left:8px}
+.proof li{display:grid;gap:0 20px;padding:9px 0 9px 24px;border-bottom:1px solid var(--rule);position:relative}
+.proof li::before{content:"";position:absolute;left:3px;top:17px;width:9px;height:9px;border-radius:50%;border:2px solid var(--soft)}
+.proof .hit::before{background:var(--mag);border-color:var(--mag)}
+.proof strong{font-weight:400}.proof .hit strong{font-weight:700}
+.proof span{color:var(--soft);font-size:15px}
+.wires{display:none}
+@media(max-width:799px){.proof li:not(.hit){display:none}}
+@media(min-width:800px){
+  .web{grid-template-columns:270px minmax(0,1fr);column-gap:150px}
+  .subs{flex-direction:column;flex-wrap:nowrap;align-self:start;gap:12px;position:sticky;top:24px}
+  .subs button{display:flex;justify-content:space-between;align-items:center}
+  .proof li{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+  .proof li:not(.hit){color:var(--soft)}
+  .wires{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+  .wires path{fill:none;stroke:var(--mag);stroke-width:2}
+}
+
+/* ---- the port study ---- */
+#research{background:var(--deep);color:var(--ondeep)}
+#research .lead{color:var(--deepsoft)}
+.study{display:grid;gap:34px}
+.sort{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.sort button{border:2px solid #fff;background:transparent;border-radius:4px;padding:8px 14px;font-weight:700;font-size:15px}
+.sort button[aria-pressed=true]{background:#fff;color:#0c4a75}
+#research :focus-visible{outline-color:#fff}
+.bars li{display:grid;grid-template-columns:minmax(0,11.5em) minmax(0,1fr) 3em;gap:12px;align-items:center;padding:5px 0;font-size:15px;line-height:1.25}
+.bars i{display:block;height:20px;background:#7fc3ea;min-width:4px}
+.bars .High i{background:#f4dc98}.bars .Low i{background:#4f8db4}
+.bars b{text-align:right;font-variant-numeric:tabular-nums}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:14px;font-size:15px;color:var(--deepsoft)}
+.key i{display:inline-block;width:14px;height:14px;margin-right:7px;vertical-align:-2px}
+.big{font-size:clamp(56px,8vw,96px);font-weight:700;line-height:1;letter-spacing:-.03em;color:#f4dc98;margin-top:26px}
+.paper{display:inline-block;margin-top:22px;background:#f4dc98;color:#14202b;padding:12px 18px;border-radius:4px;font-weight:700;text-decoration:none}
+.paper:hover{text-decoration:underline}
+@media(min-width:900px){.study{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:70px}}
+@media(max-width:480px){.bars li{grid-template-columns:minmax(0,1fr) 3em;gap:2px 12px}.bars i{height:12px}.bars .track{grid-row:2;grid-column:1/-1}}
+
+/* ---- credentials ---- */
+.edu{margin-top:28px;border-top:3px solid var(--ink)}
+.edu li{display:grid;gap:2px 28px;padding:18px 0;border-bottom:1px solid var(--rule)}
+.edu b{font-size:30px;line-height:1.1;color:var(--mag);font-variant-numeric:tabular-nums}
+.edu span{color:var(--soft)}
+@media(min-width:760px){.edu li{grid-template-columns:110px minmax(0,1.5fr) minmax(0,1.1fr);align-items:baseline}}
+.two{display:grid;gap:40px;margin-top:44px}
+@media(min-width:820px){.two{grid-template-columns:repeat(2,minmax(0,1fr));gap:70px}}
+.two li{padding:9px 0;border-bottom:1px solid var(--rule)}.two h3{margin-bottom:10px}
+
+/* ---- off duty: three full-width colour panels, each with its own drawing ---- */
+#offduty{padding-bottom:0}
+.life{display:grid;margin-top:34px;margin-inline:calc(-1*max(5vw,18px))}
+.life article{padding:0 max(5vw,18px) 34px;display:flex;flex-direction:column;overflow:hidden}
+.life svg{overflow:visible;display:block;width:100%;max-width:440px;height:auto;margin-inline:auto}
+.life h3{font-size:24px;margin:26px 0 8px}
+.life ul{margin-top:12px;font-size:15px}
+.life li{padding:7px 0;border-top:1px solid light-dark(#14202b40,#ece7d640)}
+.life label{display:block;margin-top:16px;font-weight:700;font-size:15px}
+.life input{display:block;width:100%;height:44px;margin:0;accent-color:var(--mag);cursor:pointer}
+.sky{background:light-dark(#a4d5ee,#123a50)}
+.shop{background:light-dark(#f4dc98,#3b3722)}
+.dog{background:light-dark(#d5ecf8,#0f2b3a)}
+@media(min-width:900px){.life{grid-template-columns:repeat(3,minmax(0,1fr))}.life article{padding-inline:clamp(24px,2.6vw,44px)}}
+
+#next{background:light-dark(#ad0f6c,#6d0d47);color:#fff}
+#next :focus-visible{outline-color:currentColor}
+.next{display:grid;gap:30px}
+.next p{font-size:17px}
+.next ul{display:flex;flex-wrap:wrap;gap:10px;align-content:start}
+.next li{border:2px solid currentColor;border-radius:4px;padding:9px 14px;font-weight:700}
+@media(min-width:900px){.next{grid-template-columns:repeat(2,minmax(0,1fr));gap:70px}}
+footer{background:var(--bar);color:var(--onbar);font-size:15px}
+footer.band{padding-block:34px}
+footer .in{display:grid;gap:14px}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}.bars i{transition:width .3s}}
+
+/* ==== NIGHT ORBIT: added on top of the original page. Delete this block to go back. ==== */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+body{background:#02050b}
+#orbit{position:fixed;inset:0;width:100%;height:100%;z-index:-1;display:block;pointer-events:none}
+main{padding-top:44vh}
+main>section{margin-bottom:22vh}main>section:last-child{margin-bottom:30vh}
+#chart,#skills,#credentials,#offduty{background:#050d16d1}
+#chart{border-top:3px solid var(--ink)}
+.sea{background:#0a1a24c7}
+#research{background:#062338d6}
+#orbitplay{position:fixed;right:14px;bottom:14px;z-index:5}
+/* ==== COLOR SCHEME: steel, slate and astronaut-suit orange. Change a color here and the whole page follows. ==== */
+:root{
+  --mag:#ff7a1a; --onmag:#140a02;            /* orange: buttons, route, years */
+  --ink:#e6ebf0; --soft:#a9b4bf;             /* text: cool white and steel gray */
+  --bg:#0b131b; --bar:#05090e; --onbar:#e6ebf0;
+  --land:#2a343e; --line:#64727f;            /* the chart: slate land, steel outlines */
+  --shoal1:#13222f; --shoal2:#1f3a4f; --rule:#e6ebf033}
+.sea{background:#0b131bc7}
+.card .when{color:#ff9a4d}
+#research{background:#0d1a26d9}
+.big{color:#ff7a1a}.paper{background:#ff7a1a;color:#140a02}
+.bars i{background:#8fa3b5}.bars .High i{background:#ff7a1a}.bars .Low i{background:#4d6070}
+.key span:nth-child(1) i{background:#ff7a1a!important}.key span:nth-child(2) i{background:#8fa3b5!important}.key span:nth-child(3) i{background:#4d6070!important}
+.sky{background:#1a2936}.shop{background:#232b33}.dog{background:#15202a}
+.life [fill="#ad0f6c"],.life [fill="#e0499f"]{fill:#ff7a1a}.life [stroke="#e0499f"]{stroke:#ff7a1a}
+#next{background:#1c2731e6;border-top:3px solid var(--mag)}
+</style>
+</head>
+<body>
+<canvas id="orbit" aria-hidden="true"></canvas>
+<nav aria-label="Sections"><div class="in">
+  <a href="#chart">Career chart</a><a href="#skills">Skills</a><a href="#research">Research</a><a href="#credentials">Credentials</a><a href="#offduty">Off duty</a><a href="#next">What's next</a>
+</div></nav>
+
+<main>
+<section id="chart" aria-label="Career chart">
+  <div class="hero">
+    <header>
+      <h1>Chris Saboe</h1>
+      <p class="rank">Chief Petty Officer, US Coast Guard<br>Robotics Mission Specialist</p>
+      <p class="lead">From patrol boats to drones in 11 years of service. Step through the chart to follow the route.</p>
+    </header>
+    <div class="sea" id="sea">
+      <svg id="map" role="group" aria-label="Chart of North America with seven career stops"></svg>
+      <div class="tools">
+        <button class="btn" id="whole" type="button">Whole route</button>
+        <button class="btn" id="fly" type="button">Fly it</button>
+      </div>
+      <dl class="read">
+        <div><dt>Position</dt><dd id="pos"></dd></div>
+        <div><dt>Route so far</dt><dd id="dist"></dd></div>
+      </dl>
+    </div>
+    <div class="step">
+      <button class="btn" id="prev" type="button">Back</button>
+      <button class="btn go" id="nextstop" type="button">Next stop</button>
+    </div>
+    <div class="cards" id="cards" aria-live="polite"></div>
+  </div>
+  <div class="years" id="years" role="group" aria-label="Jump to a year"></div>
+</section>
+
+<section id="skills" class="band"><div class="in">
+  <h2>Pick a subject to see what backs it up</h2>
+  <p class="lead">Every line is a job, a degree, a course or a certificate.</p>
+  <div class="web" id="web">
+    <div class="subs" id="subs" role="group" aria-label="Subjects"></div>
+    <ul class="proof" id="proof"></ul>
+    <svg class="wires" id="wires" aria-hidden="true"></svg>
+  </div>
+</div></section>
+
+<section id="research" class="band"><div class="in study">
+  <div>
+    <h2>The busiest port isn't the riskiest one</h2>
+    <p class="lead">In March 2024 the container ship Dali struck Baltimore's Francis Scott Key Bridge and brought it down. For my Johns Hopkins capstone I scored the 15 most important US container ports on the same kind of risk: what ships have to pass on the way in.</p>
+    <p class="big" id="bignum">6th</p>
+    <p class="lead">Virginia's place by cargo loaded. It came first for risk.</p>
+    <a class="paper" href="https://jscholarship.library.jhu.edu/items/8356fd4b-d08e-485d-a5b6-1b269178062d">Read the published paper</a>
+  </div>
+  <div>
+    <div class="sort" role="group" aria-label="Sort the ports">
+      <button type="button" id="byrisk" aria-pressed="true">Sort by risk score</button>
+      <button type="button" id="bycargo" aria-pressed="false">Sort by cargo loaded</button>
+    </div>
+    <ol class="bars" id="bars"></ol>
+    <p class="key"><span><i style="background:#f4dc98"></i>High risk</span><span><i style="background:#7fc3ea"></i>Medium</span><span><i style="background:#4f8db4"></i>Low</span></p>
+  </div>
+</div></section>
+
+<section id="credentials" class="band"><div class="in">
+  <h2>Two degrees, with one more to come</h2>
+  <ul class="edu" id="edu"></ul>
+  <div class="two">
+    <div><h3>Service awards</h3><ul id="awards"></ul></div>
+    <div><h3>Professional community</h3><ul id="community"></ul></div>
+  </div>
+</div></section>
+
+<section id="offduty" class="band"><div class="in">
+  <h2>Off duty, I fly, I print and I keep up with Dixie</h2>
+  <div class="life">
+    <article class="sky">
+      <svg viewBox="0 0 400 270" role="img" aria-label="A camera drone hovering over the water">
+        <circle cx="318" cy="64" r="30" fill="#f4dc98"/>
+        <path d="M-800 214q50-16 100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0V271H-800Z" fill="#3d8fbd"/><path d="M-800 236q50-14 100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0V271H-800Z" fill="#0c4a75"/>
+        <ellipse cx="196" cy="240" rx="74" ry="6" fill="#072a42" opacity=".55"/>
+        <g fill="none" stroke="#14202b" stroke-width="11" stroke-linecap="round"><path d="M158 124L84 98"/><path d="M234 124L308 98"/><path d="M164 138L104 152"/><path d="M228 138L288 152"/></g>
+        <g fill="#14202b"><rect x="76" y="80" width="16" height="24" rx="5"/><rect x="300" y="80" width="16" height="24" rx="5"/><rect x="97" y="134" width="15" height="34" rx="5"/><rect x="280" y="134" width="15" height="34" rx="5"/></g>
+        <g fill="#ffffff" fill-opacity=".72" stroke="#14202b" stroke-width="2"><ellipse cx="84" cy="79" rx="62" ry="7"/><ellipse cx="308" cy="79" rx="62" ry="7"/><ellipse cx="104" cy="133" rx="54" ry="6"/><ellipse cx="288" cy="133" rx="54" ry="6"/></g>
+        <path d="M150 122q2-20 28-22h36q26 2 28 22l4 18q-2 22-28 22h-44q-26 0-28-22Z" fill="#4b5a66"/><path d="M150 122q2-20 28-22h36q26 2 28 22Z" fill="#7d8c98"/>
+        <rect x="174" y="146" width="44" height="34" rx="10" fill="#14202b"/><circle cx="196" cy="163" r="12" fill="#0c4a75" stroke="#a4d5ee" stroke-width="3"/><circle cx="192" cy="159" r="3.5" fill="#fff"/>
+        <circle cx="163" cy="136" r="4" fill="#ad0f6c"/><circle cx="229" cy="136" r="4" fill="#ad0f6c"/>
+      </svg>
+      <div data-life="drones"></div>
+    </article>
+    <article class="shop">
+      <svg viewBox="0 0 400 270" role="img" aria-label="A 3D printer building an anchor layer by layer">
+        <path d="M84 34h232v206H84Z" fill="#4b5a66"/><path d="M102 52h196v158H102Z" fill="#14202b"/><path d="M84 34h232v10H84Z" fill="#7d8c98"/>
+        <rect x="70" y="238" width="260" height="14" rx="4" fill="#14202b"/>
+        <rect x="128" y="198" width="144" height="8" rx="2" fill="#a4d5ee"/>
+        <clipPath id="printed"><rect id="printclip" x="120" y="78" width="160" height="120"/></clipPath>
+        <g id="anchor" clip-path="url(#printed)"><g fill="none" stroke="#e0499f" stroke-width="13" stroke-linecap="butt"><circle cx="200" cy="95" r="10" stroke-width="9"/><path d="M200 104V190M172 122H228"/><path d="M152 154C154 180 176 191 200 191S246 180 248 154"/></g><path d="M138 164L152 140L167 164ZM233 164L248 140L262 164Z" fill="#e0499f"/><path d="M120 196H280M120 190H280M120 184H280M120 178H280M120 172H280M120 166H280M120 160H280M120 154H280M120 148H280M120 142H280M120 136H280M120 130H280M120 124H280M120 118H280M120 112H280M120 106H280M120 100H280M120 94H280M120 88H280M120 82H280" stroke="#14202b" stroke-opacity=".38"/></g>
+        <g id="head"><path d="M102 54H298" stroke="#7d8c98" stroke-width="6"/><path d="M184 44h32v22l-10 8h-12l-10-8Z" fill="#f6f6f2"/><path d="M196 74h8l-4 6Z" fill="#e0a92e"/></g>
+        <circle cx="352" cy="92" r="30" fill="#e0499f"/><circle cx="352" cy="92" r="12" fill="#14202b"/><path d="M352 62Q300 8 200 40" fill="none" stroke="#e0499f" stroke-width="2.5"/><path d="M316 92h36" stroke="#14202b" stroke-width="5"/>
+      </svg>
+      <div data-life="printing"></div>
+      <label for="layers">Slide to print the anchor</label>
+      <input type="range" id="layers" min="0" max="20" value="13">
+    </article>
+    <article class="dog">
+      <svg viewBox="0 0 400 270" role="img" aria-label="Dixie, a blue heeler, drawn from the front">
+        <path d="M108 270q4-82 92-84 88 2 92 84Z" fill="#64788a"/><path d="M164 270q2-52 36-66 34 14 36 66Z" fill="#c98b52"/><path d="M182 270q2-34 18-46 16 12 18 46Z" fill="#f3ead8"/>
+        <path d="M220 248l4-7M239 261l2-5M273 241l5-3M195 213l4-5M164 260l4-4M219 205l2-6M152 211l5-6M165 263l4-6M152 262l4-7M177 208l2-3M167 238l2-6M173 218l4-5M170 230l4-3M241 255l2-6M178 236l2-3M148 263l3-6M270 262l3-4M204 250l2-6M249 256l2-7M218 260l3-7M207 218l3-4M231 266l2-3M185 213l4-6M193 226l2-7M238 262l4-6M135 226l2-6M166 228l5-6M198 247l3-4M184 206l3-7M275 240l3-4M246 257l3-6M245 245l4-6M178 245l3-5M244 244l3-7M225 237l2-5M159 243l3-6M224 252l3-6M239 254l3-6M261 244l5-7M203 233l2-6M231 246l4-4M246 237l4-5M220 250l4-6M190 242l3-6M221 199l3-4M170 209l3-3M194 223l4-5M157 259l2-5M164 225l2-6M179 199l4-3M207 220l4-7M252 225l4-6M179 206l4-5M275 264l4-4M136 236l4-4M221 258l3-5M155 216l5-5M276 260l4-4M186 218l5-5M165 229l2-5M191 217l4-6M163 261l4-4M162 207l5-4M218 229l4-5M240 204l4-4M205 220l3-5M194 221l4-5M193 260l5-5M188 236l4-6M197 260l3-5" stroke="#2c3a47" stroke-width="2" stroke-linecap="round" fill="none"/>
+        <path d="M150 196q50 30 100 0l6 16q-56 34-112 0Z" fill="#ad0f6c"/><circle cx="200" cy="226" r="10" fill="#f4dc98" stroke="#14202b" stroke-width="2"/>
+        <path d="M140 92L126 22Q128 12 138 18L186 62Z" fill="#2c3a47"/><path d="M260 92L274 22Q272 12 262 18L214 62Z" fill="#2c3a47"/>
+        <path d="M146 76L137 36L170 64Z" fill="#c98b52"/><path d="M254 76L263 36L230 64Z" fill="#c98b52"/>
+        <path d="M200 50C150 50 130 84 134 118C138 148 158 158 168 176C178 200 190 206 200 206S222 200 232 176C242 158 262 148 266 118C270 84 250 50 200 50Z" fill="#64788a"/>
+        <path d="M134 118C138 148 158 158 168 176Q176 150 172 134Q154 122 134 118ZM266 118C262 148 242 158 232 176Q224 150 228 134Q246 122 266 118Z" fill="#c98b52"/>
+        <path d="M184 72C158 66 142 86 146 108C150 126 172 128 182 114Q190 96 184 72ZM216 72C242 66 258 86 254 108C250 126 228 128 218 114Q210 96 216 72Z" fill="#2c3a47"/>
+        <path d="M200 50Q191 92 196 118Q200 124 204 118Q209 92 200 50Z" fill="#f3ead8"/>
+        <path d="M200 122C178 122 170 146 174 170C180 198 190 204 200 204S220 198 226 170C230 146 222 122 200 122Z" fill="#a9b6c0"/>
+        <ellipse cx="164" cy="84" rx="8" ry="5" fill="#c98b52"/><ellipse cx="236" cy="84" rx="8" ry="5" fill="#c98b52"/>
+        <g fill="#5a3517"><circle cx="167" cy="103" r="10"/><circle cx="233" cy="103" r="10"/></g><g fill="#0d141a"><circle cx="167" cy="103" r="5.5"/><circle cx="233" cy="103" r="5.5"/></g><g fill="#fff"><circle cx="170" cy="99" r="2.8"/><circle cx="236" cy="99" r="2.8"/></g>
+        <path d="M182 146Q200 136 218 146Q218 160 200 166Q182 160 182 146Z" fill="#14202b"/><path d="M190 147q6-4 12-2" stroke="#7d8c98" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M200 166V176Q190 188 178 180M200 176Q210 188 222 180" fill="none" stroke="#14202b" stroke-width="3" stroke-linecap="round"/><path d="M191 183Q190 202 200 203T209 183Q200 188 191 183Z" fill="#e57f95"/>
+      </svg>
+      <div data-life="dixie"></div>
+    </article>
+  </div>
+</div></section>
+
+<section id="next" class="band"><div class="in next">
+  <div>
+    <h2>What I'm working toward</h2>
+    <p style="margin-top:14px">My rating covers the whole uncrewed enterprise for national security, from aircraft to vessels to the data behind them. I'm also learning to build websites and dashboards by directing AI with well-written prompts. This site is my first.</p>
+  </div>
+  <ul><li>Uncrewed aircraft</li><li>Counter-drone</li><li>Maritime uncrewed tech</li><li>Emerging technology</li><li>Data analytics</li><li>Building with AI</li></ul>
+</div></section>
+</main>
+
+<footer class="band"><div class="in">
+  <p>This is a personal website. The views here are my own and don't represent the US Coast Guard, the Department of Homeland Security or the US government.</p>
+  <p>The chart uses real coastlines from Natural Earth and straight-line distances between stops. It's not for navigation.</p>
+</div></footer>
+
+<script>
+/* ------------------------------------------------------------------
+   ALL THE WORDS ON THE SITE THAT COME FROM THE RESUME LIVE HERE.
+   To update the site, change the text between the quote marks.
+   The page draws itself from this list.
+   ------------------------------------------------------------------ */
+const CONTENT = {
+
+  // The stops on the career chart, in order.
+  // lat / lon place the marker. zoom is how many degrees wide the view is.
+  stops: [
+    { year: "2014", place: "Norfolk, Virginia", short: "Norfolk", lat: 36.85, lon: -76.29, zoom: 20,
+      when: "Graduated May 2014",
+      title: "Old Dominion University",
+      text: "A bachelor's degree in corporate communications, with the Dean's List several times over. Less than a year later I joined the Coast Guard.",
+      facts: ["B.S. in Corporate Communications", "Golden Key and National Society of Collegiate Scholars"] },
+
+    { year: "2015", place: "Sabine Pass, Texas", short: "Sabine Pass", lat: 29.73, lon: -93.89, zoom: 20,
+      when: "March 2015 to May 2016",
+      title: "Patrol boat crew, USCGC Pompano",
+      text: "My first unit was an 87-foot patrol boat on the Gulf coast. We boarded personal and commercial vessels and enforced the law on a busy shipping waterway.",
+      facts: ["87-foot Marine Protector class", "Vessel boardings and waterway law enforcement"] },
+
+    { year: "2016", place: "Boston, Massachusetts", short: "Boston", lat: 42.36, lon: -71.05, zoom: 18,
+      when: "May 2016 to July 2019",
+      title: "Electrician on a 270-foot cutter",
+      text: "Three years on a medium endurance cutter, working on steering, generators and engine overhauls. Underway, the missions ran from search and rescue to drug interdiction, fisheries and disaster relief.",
+      facts: ["270-foot Famous class", "Took part in the multinational UNITAS exercise"] },
+
+    { year: "2019", place: "Sitka, Alaska", short: "Sitka", lat: 57.05, lon: -135.34, zoom: 22,
+      when: "July 2019 to July 2022",
+      title: "Electrical lead, Air Station Sitka",
+      text: "I led electrical maintenance for the air station, 60 government houses and remote helicopter pads across southeast Alaska. You reach Sitka by boat or by air, so keeping the lights on through the pandemic's shipping delays took planning.",
+      facts: ["Electrical lead supervisor", "“Eagle Eye” Award for Safety"] },
+
+    { year: "2022", place: "Baltimore, Maryland", short: "Baltimore", lat: 39.21, lon: -76.58, zoom: 14,
+      when: "From July 2022",
+      title: "Equipment specialist for patrol boats",
+      text: "At the Surface Forces Logistics Center I moved from fixing equipment to keeping a fleet supplied: working with vendors, managing inventory and overseeing contracts for three classes of patrol boat.",
+      facts: ["Contracting Officer's Representative", "87-, 110- and 154-foot patrol boats worldwide"] },
+
+    { year: "2026", place: "Pittsburgh, Pennsylvania", short: "Pittsburgh", lat: 40.47, lon: -79.97, zoom: 14,
+      when: "Completed February 2026",
+      title: "Robotics training at Carnegie Mellon",
+      text: "Five weeks at the National Robotics Engineering Center, learning to operate and maintain robotic systems.",
+      facts: ["Robotics Operator/Maintainer Training", "National Robotics Engineering Center"] },
+
+    { year: "Now", place: "Baltimore, Maryland", short: "Now", lat: 39.21, lon: -76.58, zoom: 30,
+      when: "Today",
+      title: "Chief, Robotics Mission Specialist",
+      text: "I'm a Chief Petty Officer in the Coast Guard's newest rating, built around uncrewed systems and the technology that counters them. I'm also a system and equipment specialist for the Long Range Enforcer Product Line.",
+      facts: ["E-7, active duty", "Surface Forces Logistics Center"] }
+  ],
+
+  // Subjects a visitor can pick.
+  subjects: [
+    { id: "uncrewed", name: "Uncrewed systems" },
+    { id: "counter",  name: "Counter-drone" },
+    { id: "geo",      name: "Geospatial intelligence" },
+    { id: "data",     name: "Data and AI" },
+    { id: "eng",      name: "Electrical and marine engineering" },
+    { id: "acq",      name: "Acquisition and logistics" },
+    { id: "lead",     name: "Operations and leadership" }
+  ],
+
+  // The proof. "for" lists the subjects each line supports.
+  proof: [
+    { what: "Robotics Mission Specialist rating", where: "US Coast Guard, now", for: ["uncrewed", "counter", "lead"] },
+    { what: "Robotics Operator/Maintainer Training", where: "Carnegie Mellon NREC, 2026", for: ["uncrewed", "eng"] },
+    { what: "FAA Part 107 remote pilot, with DC SFRA certification", where: "FAA", for: ["uncrewed"] },
+    { what: "Extended drone operations over water, hand launch and recovery", where: "Certification", for: ["uncrewed", "lead"] },
+    { what: "Four small-drone and counter-drone certificates", where: "Joint Knowledge Online", for: ["uncrewed", "counter"] },
+    { what: "Site Vulnerability Assessment certificate", where: "DroneSec", for: ["counter"] },
+    { what: "Robotics Foundations 1: Robot Modeling", where: "Certificate", for: ["uncrewed"] },
+    { what: "Drones for Agriculture: Advanced Sensing and Analysis", where: "edX", for: ["uncrewed", "geo"] },
+    { what: "M.S. in Geospatial Intelligence", where: "Johns Hopkins, 2025", for: ["geo", "data"] },
+    { what: "Published research: Port Risk Assessment", where: "Johns Hopkins, 2025", for: ["geo", "lead"] },
+    { what: "ArcGIS Pro, Site Scan, Drone2Map, StoryMaps and Survey123", where: "Esri tools", for: ["geo", "data", "uncrewed"] },
+    { what: "Data Analytics, levels 1 and 2", where: "Coast Guard", for: ["data"] },
+    { what: "Power BI: data models and reports", where: "Microsoft", for: ["data"] },
+    { what: "Artificial Intelligence Concepts", where: "University of Oxford, 2025", for: ["data"] },
+    { what: "Electrical lead supervisor", where: "Air Station Sitka, 2019 to 2022", for: ["eng", "lead"] },
+    { what: "Electrician, 270-foot cutter", where: "Boston, 2016 to 2019", for: ["eng", "lead"] },
+    { what: "Electrician's certificate", where: "Stratford Career Institute", for: ["eng"] },
+    { what: "Equipment specialist, patrol boats", where: "Baltimore, from 2022", for: ["acq", "eng"] },
+    { what: "Contracting Officer's Representative, Tier 2", where: "Defense Acquisition University", for: ["acq"] },
+    { what: "Project management professional training", where: "Training", for: ["acq", "lead"] },
+    { what: "Incident command: ICS 100, 200, 700, 800 and 2200", where: "FEMA", for: ["lead"] },
+    { what: "Patrol boat crew, USCGC Pompano", where: "Sabine Pass, 2015 to 2016", for: ["lead"] }
+  ],
+
+  // Life outside work. The drawings are in the page; the words are here.
+  life: {
+    drones: { title: "Flying drones for fun too",
+      text: "My camera drone is a DJI Air 2S I call Air Saboe. I'm also into first-person view, where you wear goggles and see what the drone sees.",
+      facts: ["Camera drone: DJI Air 2S", "First-person view: CaddxFPV GoFilm 20"] },
+    printing: { title: "Making things on a 3D printer",
+      text: "Family and shipmates send me requests, and I work out how to make them.",
+      facts: ["A chain for a family member's team", "A holder for pool cues", "Files shared with others in my rating"] },
+    dixie: { title: "Dixie, blue heeler",
+      text: "Dixie was a ten-week-old puppy in July 2022, the month I moved from Alaska to Baltimore. I was a new dog owner, so we both had some learning to do.",
+      facts: ["Born in 2022", "Walked by my side off the leash even as a puppy"] }
+  },
+
+  // Scores from the published paper. cargo is the port's place by loaded containers.
+  ports: [
+    { name: "Virginia", score: 38.5, risk: "High", cargo: 6 },
+    { name: "New York and New Jersey", score: 32, risk: "High", cargo: 1 },
+    { name: "Miami", score: 26.5, risk: "High", cargo: 12 },
+    { name: "Houston", score: 24, risk: "High", cargo: 5 },
+    { name: "Los Angeles", score: 21, risk: "High", cargo: 2 },
+    { name: "Savannah", score: 19, risk: "Medium", cargo: 4 },
+    { name: "Long Beach", score: 17, risk: "Medium", cargo: 3 },
+    { name: "Baltimore", score: 13, risk: "Medium", cargo: 15 },
+    { name: "Charleston", score: 11.5, risk: "Medium", cargo: 7 },
+    { name: "Jacksonville", score: 10, risk: "Low", cargo: 11 },
+    { name: "Oakland", score: 7, risk: "Low", cargo: 8 },
+    { name: "Tacoma", score: 3, risk: "Low", cargo: 9 },
+    { name: "Seattle", score: 3, risk: "Low", cargo: 10 },
+    { name: "San Juan", score: 3, risk: "Low", cargo: 13 },
+    { name: "Honolulu", score: 3, risk: "Low", cargo: 14 }
+  ],
+
+  education: [
+    { year: "2025", what: "Master of Science, Geospatial Intelligence", where: "The Johns Hopkins University", note: "3.78 GPA" },
+    { year: "2014", what: "Bachelor of Science, Corporate Communications", where: "Old Dominion University", note: "Dean's List" },
+    { year: "Next", what: "Associate of Science, Uncrewed and Autonomous Systems", where: "Embry-Riddle Aeronautical University", note: "Admitted 2026, not yet earned" }
+  ],
+
+  awards: [
+    "Achievement Medal, two awards",
+    "Commandant's Letter of Commendation",
+    "Good Conduct Medal, three awards",
+    "Unit Commendation",
+    "Meritorious Unit Commendation, including two with the Operational “O” device",
+    "Meritorious Team Commendation, two awards",
+    "Coast Guard “E” Ribbon, two awards",
+    "Sea Service Ribbon",
+    "DHS Outstanding Unit Award",
+    "National Defense Service Medal",
+    "Armed Forces Service Medal",
+    "Air Station Sitka “Eagle Eye” Award for Safety"
+  ],
+
+  community: [
+    "United States Geospatial Intelligence Foundation, and its Young Professionals group",
+    "Esri Young Professionals group",
+    "Society of American Military Engineers",
+    "Coast Guard mentor, and Partners in Education",
+    "Volunteer, Partners In Care Maryland",
+    "Esri User Conference 2024 and 2025, Esri Federal GIS Conference 2023 and 2024, GEOINT 2023"
+  ]
+};
+</script>
+<script>
+/* Real coastlines (Natural Earth 1:50m) and state lines (US Census), drawn in the Mercator projection that sea charts use. You should not need to edit this file. */
+const CHART = {
+  land: "M-25.43-102.19l0.03 0.82l-0.4 0.16l-0.47 0.43l-0.34-0.29l-1.29 0.29l-0.14-0.17l0.33-0.6l0-0.56l0.73 0.1l0.64-0.17l0.52-0.38zM-180-104.1l0.89-0.19l0.76 0.21l0.82 0.84l0.01 0.3l-0.3 0.3l-1.69 0.45l-0.49-0.22l155 0.03l0-1.7zM-61.8-56.51l-0.42 0.02l-0.82-0.22l-0.53-0.27l-0.31-0.4l-0.56-0.26l0.31-0.18l0.84 0.2l0.43 0.17l1.04 0.65zM-61.11-51.85l0.24 0l-0.19 0.35l0.36-0.1l0.24-0.28l-0.27 0.02l0.43-0.52l0.07 0.17l0.36 0.05l0.04 0.28l-0.56 0.45l-0.28 0.09l-0.62 0.02l-0.16-0.2l-0.04-0.32l0.08-0.33l0.17-0.19l0.37-0.72l0.3-0.3l0.16 0l0.08 0.39l-0.25 0.82zM-171.46-83.18l0.59 0.11l0.44-0.24l0.31 0.18l0.1 0.29l0.59 0.32l0.71 0.08l-0.13 0.31l-0.52 0l-0.31 0.48l-0.1-0.31l-0.41-0.22l-0.08-0.2l-0.58-0.36l-0.55 0.24l-0.23-0.03l-0.19-0.28l0.07-0.51zM-166.14-76.23l0.41 0.14l0.02 0.49l0.12 0.32l-0.51 0.12l-0.01 0.15l-0.52-0.18l-0.51-0.28l-0.3-0.4l0.61-0.02l0.36-0.34zM-163.48-66.1l0.12 0.43l-0.22 0.19l-0.49 0.01l-0.52 0.37l-0.23-0.03l-0.07-0.32l0.36-0.48l0.25-0.03l0.41-0.24zM-77.26-18.79l0.35 0.08l0.21 0.14l0.35 0.11l0.14 0.25l-0.31 0.05l-0.33-0.12l-0.22 0.08l-0.13 0.2l-0.16-0.13l-0.41-0.05l-0.3-0.32l-0.23-0.03l0.08-0.24l0.35-0.08zM-66.13-18.77l0.5 0.06l0.01 0.15l-0.35 0.28l-0.44 0.03l-0.79-0.05l0.03-0.24l-0.09-0.15l0.1-0.14l0.97 0.03zM-152.9-71.24l0.47 0l0.02 0.33l0.2 0.13l-0.2 0.23l-0.5-0.1l0.23 0.3l-0.59 0.22l-0.32 0.28l-0.17 0.4l-0.31 0.07l0.28-0.31l-0.46-0.28l-0.01 0.42l-0.24-0.23l-0.21-0.55l0.17-0.42l0.51-0.13l0.22 0.51l-0.03-0.52l0.15-0.05l-0.21-0.29l0.24-0.07l0.13 0.23l0.31-0.12l0.06-0.33l0.31 0.14zM-152.42-72.25l0.1-0.11l0.35 0.2l-0.14 0.28l-0.46-0.01l-0.21 0.29l-0.2 0.03l-0.4-0.17l0.41-0.4l0.2 0.04l-0.07-0.26zM-130.98-66.99l-0.21 0.5l-0.23-0.13l-0.03-0.23l-0.31 0.43l-0.09-0.44l0.2-0.3l0.02-0.44l0.36-0.22l0.3 0.51zM-133.57-68.51l0.37 0.04l0.1 0.41l0.34 0.17l0.23 0.27l0.36 0.65l-0.34-0.21l0.53 0.68l0 0.71l-0.15 0.16l-0.24-0.37l-0.18-0.05l-0.07-0.32l-0.16 0.15l-0.32-0.54l0.14-0.06l-0.07-0.35l-0.27-0.03l-0.38-0.32l0.27-0.02l0.17-0.22l-0.13-0.2l-0.32 0.16l0.16-0.36zM-133.37-69.72l0.3 0.06l0.12 0.17l-0.08 0.47l-0.3-0.38l0.17 0.4l-0.05 0.27l-0.39 0l-0.08-0.61l-0.3-0.39l0.11-0.11zM-134.97-70.36l0.34 1.08l-0.02 0.97l-0.2-0.17l-0.13-0.35l0.11-0.28l-0.46-0.27l0.13-0.38l-0.3-0.4l-0.11 0.32l-0.2 0.11l0.02-0.56l0.44-0.41zM-134.68-71.88l0.44 0.03l0.33 0.68l-0.02 0.22l-0.32-0.71l-0.02 0.31l0.33 0.56l0.01 0.46l-0.59 0.54l-0.1-0.28l0.13-0.53l-0.17-0.29l-0.12-0.83l-0.15-0.47zM-135.73-72.03l0.14 0.18l-0.02 0.29l0.26-0.25l0.35 0.14l0.03 0.44l-0.28 0.16l0.27 0.02l0.05 0.45l-0.57-0.34l-0.11 0.02l-0.08 0.43l-0.22-0.05l-0.17-0.42l-0.49-0.56l0.25-0.47zM-128.55-62.63l0.04 0.7l-0.17 0.37l-0.07-0.78l-0.15 0.15l-0.27-0.48l0.14-0.53l0.4 0.28zM-132.66-64.63l0.32 0.04l0.17 0.25l-0.04 0.24l-0.36 0.22l0.38 0l0.06-0.59l0.46-0.18l-0.25 0.94l-0.09 0.54l-0.51 0.12l-0.23-0.2l0.32-0.06l-0.42-0.27l-0.2-0.45l0-0.65zM-131.75-63.05l0.12 0.45l-0.27 0.09l0.45 0.27l-0.14 0.21l0.26 0.43l0.19 0.04l-0.08 0.22l-0.59-0.63l-0.45-0.61l0.12-0.15l-0.41-0.23zM-63.81-52.6l0.13-0.14l0.55 0.21l0.97-0.1l0.14 0.1l-0.51 0.31l0 0.33l-0.35-0.04l-0.17-0.39l-0.23 0.17l-0.36-0.11l-0.12-0.24l-0.35-0.04l0-0.2l-0.28-0.11l0.03-0.19l0.37-0.43l-0.1 0.42zM-72.51-45.01l0.61-0.1l-0.44 0.22l-0.85 0.32l-0.71 0.11l-0.13-0.09l0.15-0.2l0.31-0.17zM-81.84-23.82l0.57 0.04l0.09 0.07l0.53-0.05l0.28 0.18l0.3 0l0.39 0.22l0.41 0.36l0.58 0.04l0.55 0.28l0.5 0.34l0.14-0.08l0.36 0.24l-0.23 0.04l0.16 0.14l0.11-0.12l0.45 0.33l0.39 0.06l0.19 0.1l0.35 0.03l0.12 0.12l-0.14 0.19l0.1 0.09l0.68 0.06l0.45 0.31l0.34 0.1l-0.08 0.23l-0.38 0.02l-0.49 0.17l-0.43 0.01l-0.61-0.11l-0.84 0.1l-0.72 0.04l0.17-0.24l0.34-0.23l0.1-0.2l-0.12-0.17l-0.77-0.07l-0.49-0.36l-0.15-0.5l-0.18-0.11l-0.45 0.06l-0.64-0.19l-0.32-0.14l-0.27-0.21l-0.46 0.01l-0.23-0.23l-0.03 0.13l-0.6-0.06l-0.26-0.2l0.32-0.09l0.02-0.18l-0.16-0.05l-0.84-0.01l-0.64 0.51l-0.55 0.08l-0.1 0.22l-0.47 0.18l0-0.17l-0.34 0.11l-0.04-0.07l0.55-0.19l-0.03-0.33l0.32-0.31l0.78-0.33l0.59-0.08l0.57-0.16zM-52.73-99.27l0.69 0.4l0.14 0.59l-0.21 0.32l-0.66 0.36l-0.81 0.3l-0.47-0.22l-0.11-0.26l0.5-0.11l-0.17-0.21l-0.67-0.11l-0.42-0.39l0.08-0.55l0.18-0.18l0.34 0.07l-0.45-0.32l0.07-0.61l0.33-0.18l0.99 0.29zM-127.2-58.91l0.5 0.2l0.5 0.09l0.72 0.22l0.55 0.91l0.1 0.31l0.19 0.16l0.65 0.31l0.17 0.22l0.32 0.76l0.09-0.18l0.12 0.37l-0.3 0.18l-0.33-0.08l-0.77-0.32l-0.43-0.25l0.27-0.4l-0.51 0.05l-0.1 0.08l-0.37-0.23l0.19-0.14l-0.6-0.39l-0.31 0.03l0.01-0.26l0.19-0.11l-0.33-0.34l-0.22-0.1l-0.22 0.1l-0.13-0.4l-0.61 0.01l-0.05-0.49l0.27-0.06l0.15 0.12l0.03-0.28l-0.6 0.13l-0.29-0.38l0.43-0.19zM-71.96-20.12l0.22-0.02l0.18-0.17l0.32 0.05l0.29-0.07l0.32 0.15l0.19 0l0.31 0.15l0.17-0.04l0.22 0.39l0.42-0.02l0 0.13l-0.28-0.01l-0.02 0.1l0.72 0.13l0.22 0.09l0.34 0.31l-0.11 0.21l-0.27 0.21l-0.22-0.2l-0.83-0.04l-0.41 0.2l-0.3 0.04l-0.17-0.13l-0.38 0.07l-0.08 0.21l-0.28 0.45l-0.24-0.14l-0.04-0.19l-0.39-0.28l-0.44 0l-0.38 0.08l-0.5-0.11l-0.37 0.07l-0.14 0.15l-0.59-0.43l0.09-0.18l0.16-0.04l0.64 0.15l0.8 0.09l0.44-0.25l-0.46-0.42l0.11-0.39l-0.35-0.19l-0.35-0.05l0.08-0.21l0.44-0.07l0.24 0.03l0.42 0.16zM-180-96.53l1.13 0.64l0.18 0.57l0.59 0.33l0.04 0.43l0.26-0.2l-0.45-0.55l0.84 0.81l0.5 0.33l1.56 1.17l0.12 0.61l0.38 0.26l-0.09 0.66l0.17 0.79l-0.15 0.4l0.42 0.22l0.13 0.47l0.28-0.31l0.07 0.61l0.24-0.51l-0.45-0.5l0.22-0.37l-0.08-0.42l-0.36-0.41l0.77-0.1l0.52 0.19l-0.07 0.26l0.59 0.11l0.06-0.14l0.78 0.12l0.44 0.65l0.43 0.37l0.69 0.9l0.46 0.06l-0.05 0.36l-0.17-0.09l-0.4 0.26l-0.27 0.75l-0.78-0.42l0.4 0.59l-0.86 0.13l-0.53-0.42l-0.34-0.02l0.55 0.54l-0.08 0.43l-0.35 0.07l0.37 0.1l0.08 0.37l-0.38 0.33l-0.41 0.08l0.2 0.2l-0.1 0.38l0.41 0.2l0.09 0.3l-0.34 0l-0.21-0.22l-0.06 0.49l-0.37-0.13l0.05-0.43l-0.27 0.4l-0.4-0.19l-0.32-0.44l-0.72-0.42l-0.36 0.03l-0.45-0.49l-0.01-0.53l-0.23-0.57l-0.97-0.34l-0.43 0.26l-0.82 0.05l-0.2-0.13l0.01-0.49l-0.18-0.13l-0.26-0.59l0.19 0.05l0.22-0.96l-0.39 0.55l-0.19-0.41l-0.23 0.14l0.01 0.31l-0.28 0.09l-0.17 0.27l0.05 0.53l0.36 0.4l0.02 0.29l-0.35 0.79l-0.3 0.29l155 0.03l0-10.13zM-72.81-19.12l-0.01 0.07l-0.46-0.2l0.11-0.07zM-73.56-51.16l-0.4 0.03l0.49-0.37zM-61.92-53.8l-0.01-0.2l0.35-0.2zM-68.19-49.56l-0.22-0.04l0.11-0.13zM-155.58-19.37l-0.3-0.06l-0.01-0.33l-0.16-0.39l0.23-0.28l-0.01-0.28l0.63 0.3l0.13 0.26l0.27 0.24l-0.25 0.21l-0.26 0.07zM-157.22-21.72l0.51 0.07l-0.15 0.1l-0.43-0.06zM-156.49-21.42l0.21-0.01l0.26 0.17l-0.09 0.15l-0.33 0.03l-0.04-0.19l-0.21-0.11zM-157.8-21.98l0.16 0.16l-0.47-0.01l-0.16-0.29l0.31-0.12zM-159.37-22.49l-0.24 0.03l-0.18-0.15l0.21-0.19l0.23 0zM-172.74-76.38l0.35 0.12l0.16 0.2l-0.4-0.06l-0.44-0.33l0.15-0.23zM-160.69-66.68l0.2 0.22l-0.3 0.07l-0.06-0.29zM-159.87-66.36l-0.36 0.36l0.06-0.35l0.25-0.25zM-165.84-64.53l-0.2 0.04l-0.05-0.21l0.2-0.06zM-167.97-63.3l-0.3 0.17l-0.24 0.33l-0.56 0.35l0.43-0.71l0.28-0.07l0.07-0.34l0.3-0.09l0.19 0.12zM-166.62-64.24l0.25-0.17l0.14 0.11l-0.32 0.4l0.24 0l-0.46 0.37l-0.39 0.12l-0.36 0.22l-0.29-0.08l0.67-0.34l0.13-0.29l0.27-0.02l-0.33-0.12l0.09-0.31l0.35-0.05zM-173.55-61.31l0.53 0.1l-0.44 0.06l-0.53-0.1zM-174.68-61.14l-0.61 0.02l0.99-0.32l-0.13-0.16l0.26-0.17l0.15 0.14l-0.1 0.32zM-176.59-60.87l0.15 0.18l-0.52 0.24l0.26-0.61zM-177.15-60.63l-0.51 0.07l0.6-0.37zM-177.88-60.52l-0.31-0.38l0.23-0.06l0.19 0.23zM-25.17-17.2l-0.17-0.15l0.23-0.11l0.11 0.09l0 0.03zM-27.07-41.96l-0.32-0.15l0.35 0.03zM-28.15-41.71l-0.3 0.05l-0.06-0.18zM-25.65-40.94l0.47 0.01l-0.07 0.13l-0.48-0.04zM-51.01-98.14l-0.22 0l-0.12-0.87l0.14-0.17l0.53 0.19l-0.23 0.27zM-37.03-87.58l-0.16 0l-0.03-0.4l0.27 0.08zM-53.53-102.56l-0.43-0.26l0.38-0.53l0.14 0.35zM-55.02-108.2l-0.51 0.75l-0.69-0.5l0.23-0.22zM-51.68-101.99l-0.44-0.04l0.15-0.33zM-46.27-77.04l-0.11 0.25l-0.41-0.24l0.59-0.34zM-122.57-55.09l0.2 0.25l-0.19-0.01l-0.19-0.37zM-124.15-57.18l-0.48-0.32l0.21 0.01zM-126.64-57.3l-0.3-0.17l0.2-0.19zM-125.19-58.06l-0.17-0.33l0.16-0.13l0.13 0.27zM-118.24-30.26l-0.16-0.19l0.09-0.08zM-119.88-36.29l0.32 0.09l-0.25 0.05zM-70.51-45.53l-0.28 0.07l0.12-0.16zM-97.17-27.12l-0.1-0.19l-0.08-0.53zM-77.66-25.01l0.1 0.13l-0.02 0.43l-0.19-0.01l-0.08-0.32l-0.15-0.19zM-77.67-22.51l-0.25-0.15l0.29 0.04zM-77.23-26.83l-0.17-0.14l0.15-0.15l0.05-0.37l-0.33-0.46l0.46 0.42l0.03 0.22l-0.13 0.1zM-74.06-23.34l-0.21 0.01l-0.04-0.14zM-73.03-21.69l-0.14 0.23l-0.49 0.04l-0.02-0.18l0.26-0.1l0.19 0.05l0.17-0.17zM-74.21-22.79l0.27-0.29l-0.01-0.26l0.12 0.2zM-76.65-26.37l0.31 0.17l0.18 0.24zM-74.84-23.53l-0.13-0.19l-0.25-0.1l0.06-0.19zM-77.74-25.51l0 0.27l-0.3 0.19l-0.4-0.37l0.28-0.44l-0.05-0.19l0.24 0.12zM-82.56-22.1l-0.29 0.14l-0.22-0.03l0.1-0.13l-0.11-0.22l0.09-0.16l0.27 0.06zM-78.49-27.76l0.55-0.01l0.02 0.09l-0.31 0.03l-0.44 0.14l-0.13-0.08zM-86.94-20.74l0.01-0.27l0.17 0zM-60.9-13.96l-0.16-0.1l0.15-0.18zM-60.83-14.65l-0.23 0.03l0.05-0.14l-0.21-0.21l0.09-0.07l0.21 0.14zM-61.01-10.19l-0.16 0.06l-0.73 0.01l0.4-0.2l0-0.38l-0.15-0.08l0.73-0.13l-0.11 0.18l0.06 0.35zM-68.2-12.24l-0.05 0.12l-0.12-0.28zM-59.49-13.2l-0.16-0.22l0.22 0.15zM-63.85-11.2l-0.07 0.25l-0.48-0.1l0.19-0.11l0.18 0.09zM-61.28-15.43l-0.1 0.02l-0.1-0.31l0.16-0.06zM-61.33-16.45l-0.19 0l0.05-0.29l0.3 0.26zM-61.59-16.22l-0.17-0.06l0.01-0.3l0.2 0.09zM-68.75-12.15l-0.25-0.08l-0.15-0.16zM-160.92-72.67l-0.21-0.18l0.42-0.24zM-153.01-69.94l-0.28 0.23l0.01-0.34zM-152.48-72.49l-0.16-0.11l0.27-0.14zM-146.39-76.36l0.29 0.08l-0.52 0.28l-0.08-0.28zM-147.74-75.08l-0.08-0.18l0.48-0.57l0.16-0.35l0.19 0.21l-0.33 0.36l-0.22 0.42zM-147.66-76.36l-0.13 0.55l0-0.57zM-132.86-65.95l0.24 0l-0.09 0.36l-0.41-0.49l-0.18-0.62l0.2 0.19zM-133.99-69.43l0.25 0.36l-0.11 0.12l-0.1 0.82l-0.24 0.09l-0.01-0.6l-0.17-0.78l0.23-0.17zM-133.3-67.09l-0.35 0.49l0.01-0.48zM-131.34-66.27l0.11 0.31l-0.18 0.01l-0.13-0.27l-0.03-0.38zM-132.75-68.84l-0.18 0l0.09-0.49l0.27 0.4zM-132.11-68.1l-0.02 0.3l-0.53-0.24l0.28-0.76l0.31 0.46zM-132.78-68.34l-0.25-0.17l0.13-0.2l0.25 0.03zM-128.94-61.92l-0.31-0.35l0.26 0.1zM-130.24-64.34l-0.14 0.19l-0.27-0.25l0.25-0.16zM-129.85-63.01l-0.67-0.63l0.07-0.15l0.5 0.33l0.2 0.32zM-127.93-60.24l-0.22-0.24l0.12-0.14zM-128.37-61.74l-0.07-0.49l0.19-0.14zM-129.17-62.92l-0.15-0.16l0.08-0.2zM-50.47-2l-0.02-0.13l0.15-0.01l0.03 0.14zM-81.6-7.35l-0.25-0.12l0.12-0.17zM-113.15-30.38l-0.43-0.42l-0.01-0.18l0.39 0.31zM-115.17-29.27l-0.18-0.03l0.15-0.26zM-112.2-30.33l-0.08 0.27l-0.23-0.09l0.04-0.37l0.19-0.08zM-112.06-25.33l-0.24-0.27l0.17-0.48l-0.07 0.37zM-86.59-102.46l0.46-0.12l0.49-0.32l0.54 0l0.23 0.47l0.21-1.6l-0.04-0.37l-0.55-0.14l-0.66-0.99l0.59-0.81l0.3 0.05l0.67 0.54l-0.49-0.84l0.22-0.22l-0.72-0.15l-0.3-0.71l0.02-0.62l0.36-0.46l1 0.54l-0.02-0.14l-1.1-0.71l-0.08-0.21l0.44-0.8l0.6-0.42l0.64 0.14l-0.14-0.32l0.19-0.24l1.07-0.55l0.71 0l0.54 0.34l0.26 1.13l0.55 0.67l0.01 0.66l0.31 0.62l-0.95 1.44l0.47-0.48l0.16 0.11l-0.34 0.71l0.25 0.34l-0.25 0.18l0.08 0.45l0.47-0.77l0.27-0.22l0.08-0.59l0.26-0.15l0.13 0.35l0.33-0.19l0.32 0.39l-0.01 0.75l0.43 0.53l-0.28-0.72l0.16-0.82l0.58 0.23l0.39 0.33l0.19-0.12l-0.75-0.46l-0.19-0.5l0.13-0.31l0.78-0.46l0.68 0.06l0.7 0.5l0.49 0l0.41 0.3l0.24 0.84l-0.55 1l0.7-0.59l0.63 0.21l-0.05 0.62l-0.57 0.38l0.19 0.16l-0.14 0.85l-0.19 0.55l0.27-0.34l0.16-0.77l0.2-0.28l0.59-0.32l0.1 0.17l-0.49 1l0.49-0.58l0.53 0.96l-0.1-0.8l0.38-0.45l0.32 0.23l0.46 0.04l0.48 0.24l0.41 0.56l0.01 0.31l-0.27 0.42l-0.36 0l-0.78 0.84l0.32-0.01l0.3-0.55l0.27-0.1l0.55 0.21l0.4-0.39l0.15 0.3l-0.12 0.66l-0.26 0.36l-0.56 0.32l-0.31 0.4l0.21 0.04l0.2-0.38l0.2 0.14l-0.15 1.1l0.45-1.35l0.42-0.47l0.61-0.32l0.26 0.17l0.52 0.07l0.67 0.47l0.14 0.39l-0.48 0.49l-0.46 0.11l-0.76 0.61l0.15 0.12l0.67-0.46l0.49-0.04l-0.26 0.65l0.27 0.11l0.62-1.1l0.26 0.1l0.5 0.73l0.16 0.5l-0.02 0.38l-0.8-0.11l-0.35 0.36l-0.3 0l-0.58 0.38l0.74-0.19l0.45 0.29l0.7 0.01l0.67 0.53l-0.11 0.38l-0.68-0.04l-0.46-0.23l-0.68 0.12l-0.37 0.35l0.57-0.26l0.67 0.38l-0.13 0.7l-0.44-0.16l-0.41 0.09l-0.59-0.13l0.45 0.27l0.54 0.08l0.29 0.5l1.33 0.28l-0.32 0.33l0.2 0.3l-0.07 0.41l0.27-0.4l0.42-0.19l-0.18 1.2l0.45-0.64l-0.04 0.3l0.47-0.02l-0.03 0.54l0.24-0.46l0.32-0.28l0.15 0.14l-0.19 0.54l0.38-0.14l0.48 0.57l0.31 0.15l-0.23 0.18l0.07 0.39l-0.69-0.01l0.34 0.25l0.52-0.02l0.25-0.3l0.55 0.37l-0.22 0.54l-0.44 0.52l0.74-0.32l0.58 0.11l0.26-0.36l0.15 0.07l0.67 0.94l-0.23 0.23l-0.37-0.31l-0.22 0.1l0.47 0.34l0.08 0.33l-0.29 0.15l-0.69-0.23l0.15 0.22l-0.13 0.22l0.54 0.48l-0.6 0l0.21 0.49l-0.28 0.47l-0.51-0.04l-0.29-0.47l0.04 0.35l-0.23 0.08l0.31 0.14l-0.06 1.2l-0.21 0.44l-0.29-0.42l-0.25 0.1l-0.2-0.25l0.08-0.55l-0.28 0.68l-0.56-0.83l-0.27-0.87l0.53-0.47l0.4-0.75l-0.2 0.08l-0.35 0.51l-0.31 0.17l-0.51 0.03l-0.12-0.32l-0.54-0.38l-0.31-0.69l-0.53 0.09l0.13 0.22l-0.12 0.32l-0.56-0.46l0.17 0.55l0.52 0.58l-0.37 0.28l-0.28-0.11l-0.63-0.7l-0.29 0.12l0.53 0.3l-0.04 0.34l0.39 0.41l-0.04 0.51l0.34-0.2l0.45 0.49l-0.21 0.21l0.5 0.67l0.15 0.61l0.01-0.37l0.45 0.28l0.01 0.31l0.27-0.38l0.67 0.59l-0.24 0.25l0.43 0.21l-0.13 0.3l-0.37 0.03l0.23 0.14l0.18 0.47l0.49 0l-0.12 0.25l0.22 0.04l0.17 0.44l-0.15 0.06l0.05 0.93l-0.16 0.04l-0.22-0.68l-0.3-0.48l0.19 0.96l-0.07 0.16l0.35 0.7l-0.03 0.13l-0.41-0.1l0.11 0.51l-0.13 0.11l-0.56-0.62l-0.09 0.05l-0.39-0.44l-0.2 0.18l-0.24-0.52l0.03 0.4l-0.55-0.5l-0.71-0.96l0.17 0.7l-0.77-0.68l-0.42 0.05l0.77 1.19l0.46 0.17l-0.06 0.19l0.27 0.14l0.49 0.54l0.33 0.21l0.37 0.65l0.3 0.2l-0.15 0.23l0.07 0.4l-0.2 0.1l-1.18-0.61l-0.94-0.17l-0.7-0.37l-0.46-0.74l-0.26-0.1l-0.43 0.06l-1.02-0.61l-0.37-0.32l-0.35-0.54l0.51-0.19l-0.27-0.43l-0.49-0.01l-0.01-0.41l-0.27 0.15l-0.14-0.38l-0.8-0.99l0.17-0.37l-0.64 0.01l-0.19 0.31l-0.03-0.38l-0.38-0.15l-0.12-0.36l-0.28 0.08l0.27 0.55l-0.43 0.23l-0.42-0.19l-0.22 0.03l-0.06 0.31l-0.35 0.03l-0.6 0.32l-0.56-0.09l-0.51-0.2l-0.38-0.59l0.07-0.75l0.22-0.32l0.52-0.29l-0.1-0.31l0.13-0.3l0.85 0.2l0.65 0.34l0.31 0.4l-0.07 0.31l0.14 0.2l0.09-0.39l-0.41-0.59l0.06-0.15l0.54 0.08l0.12-0.19l0.66-0.08l0.15-0.21l0.69 0l-0.19-0.69l-0.29-0.26l-0.4-0.65l1.15-1.34l0.25-0.13l0.24-0.77l0.42-0.27l0.15-0.31l-0.35-1.05l-0.49-1.19l-0.27-0.43l0.02-0.28l-0.33 0.2l-0.24-0.36l0.06-0.7l-0.3-0.05l0.16 0.34l-0.46 0l-0.5-1.12l-0.29 0.21l-0.25-0.15l-0.16 0.21l-0.78 0.54l-0.19-0.02l0.03-0.86l0.6-0.06l0.29-0.36l-0.12-0.45l-0.62-0.35l-0.1-0.69l-0.23 0.31l-0.39-0.22l0.26-0.27l-0.15-0.27l-0.57-0.02l-0.18-1.16l-0.51 0.04l-0.34-0.38l-0.45-0.74l-0.28 0.36l0 0.33l0.42 0.23l0.15 0.73l-0.52 0.44l-0.32 0.01l-0.54-0.3l-0.94-0.28l-0.55-0.01l0.45 0.33l0.28 0.38l0 0.35l-0.64-0.61l-0.58 0.29l-0.35-0.07l-0.66-0.42l-0.71 0.14l-0.66-0.13l-0.39-0.21l-0.52-0.1l-0.35 0.22l-0.54-0.32l-0.31-0.76l-0.54 0.01l0.1 0.22l-0.43 0l-0.4 0.22l-0.5-0.57l-0.45-0.24l-0.36-0.72l-0.25-0.92l0.94 0.1l0.67 0.26l0.67-0.13l-0.69-0.68l-1.21-0.25l-0.76-0.64l-0.18-1.46l0.36-0.67l-0.16-0.17l-0.04-0.67l0.5-1.31l0.1-0.9l0.55-1.17l0.99-1.12l0.95-0.4l0.82-0.06l0.84 0.15l0.14 0.41l-0.71 0.82l-0.41 0.71l-0.54 1.33l-0.04 0.37l0.35 1.01l-0.02 1.11l0.12 0.73l0.18 0.41l1.02 1.31l-0.39 0.4l-0.54 0.2zM-94.31-104.83l0.5 0l0.05 0.41l0.5 0.56l0.31 0.62l0.07 0.6l-0.1 0.66l0.59 0.61l0.41 1.1l0.16-0.17l0.25 0.48l-0.42 0.11l-0.33-0.28l-0.19 0.39l0.53 0.2l-0.91 1.07l0.4-0.04l0.58 0.43l0.52-0.33l0.1 0.3l0.74 0.11l-0.27 0.61l-0.42 0.01l0.5 0.51l0.27 0.67l-0.11 1.07l0.38 0.59l0.32-0.71l0.21-1.37l0.32-0.59l0.29-0.11l1.02 1.27l0.23 1.11l-0.04 0.38l-0.5-0.06l0.04 0.91l0.11 0.49l0.93 1.51l0.73-0.86l0.17-0.81l0.42-0.66l0.22-1l0-0.51l0.21-0.39l0.65-0.01l-0.24-0.19l0.25-0.64l-0.53-0.45l-0.03-0.9l-0.08-0.29l0.08-0.57l0.4 0.12l0.37-0.13l0.41 0.05l0.57 0.39l1.05 0.03l0.25 0.14l-0.39 0.42l0.45 0.24l0.16 0.46l0.2-0.08l0.54 0.22l0.08 0.22l-0.63 0.66l0.58 0.09l0.1 0.53l-0.63 0.55l-0.3-0.13l-0.34 0.16l0.33 0.81l0.21-0.07l-0.09 0.49l0.12 0.34l0.57 0.7l0.14 0.36l-0.17 0.95l-0.43 0.27l-0.33 0.57l-0.44 0.45l-0.31 0.09l-0.35 0.39l-0.22 0.06l-0.4-0.78l-0.29-0.14l-0.33-0.6l-0.31-0.15l-0.01 0.23l0.68 0.74l0.35 0.9l-0.07 0.19l-0.39-0.2l-0.19 0.28l-0.71-0.47l-0.41-0.5l-0.46 0.12l-0.57-0.03l-0.12 0.29l0.16 0.24l0.59 0.33l-0.04 0.41l-1.25 1.62l-0.68 0.02l-0.7-0.64l-1.08-0.79l-0.1 0.16l-1.16-0.23l-0.42 0.04l0.39 0.29l0.06-0.21l0.93 0.27l0.26 0.17l0.55 0.7l0.27 0.24l0.77 0.16l0.81 0.05l0.36 0.15l0 0.31l-0.25 0.57l-0.61 0.99l-0.22 0.5l-0.71 0.44l-0.39-0.26l0.1 0.28l-0.51-0.11l-0.19-0.34l-0.27 0.12l0.22 0.39l-0.31-0.05l0.16 0.4l-0.23 0.36l-0.29-0.05l-0.28 0.19l-0.73-0.33l-0.8-0.14l-1.09-0.55l-0.27-0.27l0.14 0.65l0.29 0.05l-0.11-0.24l1.18 0.54l-0.26 0.31l0.17 0.02l0.45-0.31l0.51 0.43l0.58 0.35l0.06 0.54l-0.18 0.36l-0.58 0.31l-0.58-0.13l-0.33 0.1l0.12 0.29l0.28 0.09l-0.59 0.21l-0.22 0.36l0.24 0.46l-0.62-0.43l0.25 0.33l-0.12 0.26l-0.56 0.32l0.27 0.37l-0.4 0.35l-0.38 0.62l-0.06 0.58l-0.5 1.24l-0.14 0.94l0 1.35l-0.08 0.35l0.15 0.36l0.43 0.36l-0.04 0.8l0.12-0.63l0.15-0.25l0.78 0.01l0.58 1.86l0.21 0.57l0.05 0.36l-0.28 0.63l0.35-0.07l1.26-0.5l0.52 0.04l0.8 0.44l0.84 0.24l0.87 0.7l0.52 0.74l1.73 0.71l0.61 0.55l-0.15 0.47l0.31-0.36l0.35 0.04l0.8-0.09l1.04 0.27l0.29 0.02l0.27 0.26l0.09 0.32l-0.2 0.79l0.02 0.3l0.26 0.62l-0.05 0.35l0.03 0.58l-0.1 0.51l0.24 0.24l0.45 0.73l-0.25 0.25l0.27-0.03l0.58 0.43l0.31 0.35l0.22 0.59l-0.04 0.13l0.38 0.04l0.39 0.26l0.02-0.36l0.19-0.36l0.16-0.09l0.3 0.26l0.14 0.42l0.17-0.47l-0.25-0.39l0.15-0.37l0.34-0.47l-0.07-0.39l-0.16-0.22l0-0.38l-0.18-0.31l-0.21-1.13l0.17-0.21l-0.06-0.27l-0.24-0.17l-0.43-1.03l0.76-0.32l0.61-0.32l0.41-0.3l0.73-0.75l0.51-0.79l0.1-0.45l0.03-0.97l-0.13-0.9l-0.24-0.71l-0.27-0.49l-0.52-0.52l-0.33-0.2l-0.5-0.54l0.08-0.42l0.67-0.94l-0.1-0.19l0.13-0.39l0.24-0.02l0.16-0.22l0.02-0.49l-0.37-0.78l0.17-0.27l-0.28-0.16l0.19-0.38l-0.58 0.01l0.45-0.8l-0.01-0.48l0.23-0.24l-0.44-0.44l-0.19-0.73l0.07-0.54l0.7-0.47l0.49 0.11l1.06 0.45l0.15 0.14l0.33-0.13l0.32 0.1l0.39 0.32l-0.01-0.2l0.88-0.56l0.13 0.03l0.75 0.71l0.25 0.16l-0.14 0.45l0.26-0.18l0.28 0.19l0.21 0.47l0.15-0.16l0.23 0.15l-0.21 0.37l0.43 0.59l0.7 0.21l0.44-0.03l0.19 0.39l0.38-0.07l0.24-0.2l0.04 0.4l-0.21 0.26l-0.12 0.51l0.13 0.44l-0.04 0.29l-0.29 0.12l-0.66 0.06l0.81 0.08l0.23 0.54l-0.1 0.66l0.28 0.01l-0.01 0.48l-0.12 0.43l-0.22-0.14l-0.41 0.35l0.37 0.13l0.52-0.37l0.57-0.04l0.29 0.23l0.18 0.74l-0.24 0.61l-0.48 0.21l0.45-0.08l0.15-0.15l0.24-0.73l0.22 0.28l0.14-0.15l0.07 0.78l0.11-0.42l0.55-0.41l0.41-0.23l0.13-0.35l0.18-0.12l0.38 0.43l-0.12-0.48l0.43-0.56l0.2-0.84l0-0.51l0.24-0.22l0.24-0.69l0.22-0.17l0.29 0.33l-0.35 0.32l0.49-0.11l0.1 0.19l-0.05 0.46l0.17-0.16l0.31 0.61l-0.22 0.21l0.22 0.25l0.21-0.1l0.03 0.42l-0.43 0.17l0.54-0.1l0.35 0.39l0.18 0.4l-0.52 0.42l0.26 0.08l0.52-0.17l-0.2 0.57l-0.17 0.2l0.49-0.11l0.19 0.34l0.4 0.21l-0.07 0.47l-0.49 0.28l0.37 0.01l0.24 0.14l-0.13 0.24l0.35 0.12l0.3 0.32l-0.04 0.6l-0.69-0.03l-0.44-0.19l0.76 0.5l-0.27 0.14l0.58 0.16l-0.28 0.24l0.35 0.02l0.06 0.31l-0.15 0.09l0.45 0.24l0.17-0.17l0.24 0.25l0.25 0.05l-0.07 0.24l0.22 0.3l-0.43 0.74l0.41-0.31l0.45-0.12l0.07 0.19l0.25 0.04l-0.31 0.5l0.49-0.54l0.26 0.09l0.22 0.54l0.38 0.11l0.44-0.18l0.03 0.18l0.53 0.35l-0.3 0.32l-0.45 0.06l-0.28 0.21l-0.2 0.31l-0.29 0.02l-0.58 0.34l-0.32 0l-0.32 0.4l-0.26-0.09l0.3 0.28l-0.23 0.37l0.5-0.4l0.51-0.24l0.67-0.56l0.56-0.19l-0.23-0.04l0.13-0.2l0.77 0.11l0.27 0.54l-0.01 0.15l-0.33 0.21l0.16 0.28l0.49-0.46l0.38-0.04l0.11 0.24l0.24 0.06l0.31 0.63l-0.09 0.35l0.09 0.59l-0.52 0.16l0.48 0.06l0.06 0.24l-0.22-0.01l0.31 0.21l0 0.17l-0.33 0.34l-0.96 0.76l-0.32-0.03l-0.47 0.08l-0.25 0.17l-0.42 0.02l-0.72 0.84l-0.45 0.45l-0.47 0.38l-1.21 0.08l-0.43 0.15l-0.2-0.2l-0.79-0.11l-0.53 0.09l-0.49-0.09l-0.44 0.05l-0.34-0.06l-0.36 0.05l-0.4-0.07l-0.86 0.19l-0.36-0.02l-0.45 0.34l-0.43 1l-0.69 0.14l-0.57 0.38l-0.3 0.27l-0.44 0.67l-0.3 0.28l-0.71-0.25l-0.64-0.13l0.18 0.13l0.34 0.02l0.64 0.27l0.09 0.11l-0.14 0.4l-0.54 0.61l-0.26 0.42l-0.56 0.5l-0.61 0.16l-0.8 0.58l-0.3 0.11l-0.49 0.68l-0.24 0.04l-0.33 0.3l0.06 0.22l-0.38 0.2l-0.35 0.29l1.15-0.6l0.1-0.3l0.3-0.54l0.43-0.25l0.23-0.24l0.6-0.41l0.64-0.18l0.74-0.41l0.94-1.17l0.11-0.21l0.48-0.46l0.75-0.53l0.68-0.35l0.96-0.41l0.42-0.13l0.66-0.09l0.69 0.12l0.57 0.41l0.05 0.18l-0.3-0.06l0.27 0.23l-0.11 0.41l-0.28 0.09l-0.13 0.2l-0.5 0.31l-0.22-0.01l-0.45-0.24l-0.5 0.18l0.67 0.31l0.09 0.24l0.19 0.02l0.48-0.24l0.3 0.18l-0.21 0.53l-0.41 0.39l0.49 0.06l-0.08 0.25l0.18 0.32l0.19 0.63l0.62 0.1l-0.14 0.21l0.36 0.24l0.19-0.03l0.22 0.18l0.59 0.02l-0.05 0.13l0.27 0.04l0.53-0.36l0.07 0.22l0.39 0.04l0.21 0.36l-0.18 0.1l0.43 0.11l-0.54 0.19l-0.94 0.44l-0.79 0.29l-0.3-0.06l0.05 0.19l-0.21 0.09l-0.24-0.23l-0.34 0.28l0.06 0.16l-0.3 0.27l-0.28 0.38l-0.47 0.27l-0.02 0.17l-0.39-0.02l-0.15-0.32l-0.24-0.03l-0.06-0.46l0.09-0.31l0.23-0.28l0.37-0.27l-0.16 0l0.76-0.51l0.57-0.27l-0.03 0.24l0.61-0.24l0.38-0.08l-0.72-0.06l-0.82 0.05l0.59-0.66l-0.27 0.03l-0.31 0.27l-0.64 0.41l-0.35 0.16l-0.22-0.04l-0.33 0.23l-0.43 0.04l-0.25-0.15l0.01 0.4l0.12 0.08l-0.2 0.22l-0.18-0.03l-0.28 0.19l-0.19-0.02l-0.22 0.27l-0.06-0.15l-0.33-0.03l-0.08 0.35l-0.28-0.11l0.05-0.32l-0.2 0.19l-0.11 0.47l-0.55 0.3l-0.03-0.16l-0.16 0.31l-0.15-0.12l-0.22 0.13l-0.02 0.19l-0.32 0.38l-0.21 0.38l-0.1 0.34l0.22 0.28l-0.22 0.09l-0.21 0.3l0.3 0.14l0.22 0.57l0.22 0.1l0.3-0.13l0.05 0.2l-0.45 0.07l-0.26 0.12l-0.04-0.24l-0.47 0.3l-0.22-0.41l-0.13 0.56l-0.75 0.12l-0.65 0.01l-0.66 0.34l-0.65 0.55l-0.01 0.2l0.24 0.01l0.04 0.16l-0.22 0.78l-0.25 0.45l-0.17 0.12l-0.2 0.37l-0.15 0.07l0.05-0.25l-0.23-0.08l-0.39-0.37l0.1-0.39l-0.17 0.2l0.18 0.46l0.02 0.25l0.21 0.35l0.14 0.4l-0.31 0.56l-0.25 0.55l-0.21 0.26l-0.12 0.34l-0.07-0.14l0.11-0.45l0.23-0.42l-0.19-0.02l-0.04-0.49l-0.16 0.1l-0.16-0.11l-0.05-0.3l0.26-0.01l-0.28-0.21l0.11-0.11l-0.07-0.43l0.37-0.41l-0.19-0.07l-0.04 0.16l-0.32 0.27l-0.08 0.37l0 0.52l0.11 0.21l-0.25-0.11l0.23 0.24l-0.05 0.12l-0.43-0.15l-0.11-0.19l-0.31 0.06l0.26 0.05l0.14 0.2l0.36 0.13l0.29 0.26l-0.08 0.27l0.08 0.4l-0.35 0.05l0.28 0.22l-0.07 0.19l-0.3-0.28l0.07 0.21l0.23 0.2l0.4-0.03l0.24 0.85l-0.19-0.53l-0.04 0.23l0.11 0.37l-0.27-0.13l0 0.17l-0.23 0.01l-0.18 0.15l-0.18-0.15l0.01 0.22l0.66-0.02l-0.01 0.35l0.1-0.25l0.21-0.01l-0.01 0.31l-0.39 0.36l-0.32-0.05l-0.04-0.14l-0.21 0.1l-0.23-0.04l0.46 0.23l-0.27 0.35l-0.29-0.2l0.17 0.22l0.44-0.02l0.1 0.06l-0.37 0.28l-0.4 0l-0.62 0.51l-0.18 0.42l-0.48 0.03l-0.43 0.23l-0.3 0.38l-0.09 0.27l-0.79 0.67l-0.45 0.23l-0.45 0.57l-0.19 0.08l-0.18 0.72l-0.15 0.07l-0.08 0.38l0.27 1.25l0.35 0.86l0.38 0.64l-0.09 0.35l0-0.39l-0.23-0.27l0.09 0.43l0.52 1.33l0.11 0.14l0.08 0.57l-0.12 0.78l-0.21 0.6l-0.37 0.19l-0.37 0.02l0.01-0.2l-0.27-0.56l-0.35-0.17l-0.15-0.51l-0.17-0.13l-0.03-0.38l-0.22 0.03l-0.15-0.22l-0.2-0.52l0.24-0.35l-0.18-0.14l-0.08 0.27l-0.18-0.14l0.18-0.73l0.01-0.46l-0.12-0.18l-0.52-0.46l-0.41-0.55l-0.34-0.2l-0.27 0.04l-0.07 0.18l-0.42 0.16l-0.52 0.1l-0.04-0.22l-0.39-0.34l-0.7-0.27l-0.75 0.07l0.21-0.1l-0.01-0.16l-0.17 0.03l-0.11 0.23l-0.51 0.06l-0.22-0.47l-0.12 0.38l-0.56 0.02l-0.21-0.07l-0.42 0.08l-0.27 0.21l-0.64-0.25l-0.18 0.27l0.23 0.13l0.44-0.16l-0.08 0.19l0.23 0.1l0.19-0.15l0.05 0.26l-0.37 0.24l0.21 0.22l0.49 0.25l-0.14 0.22l-0.19-0.06l-0.53-0.45l-0.17 0.03l-0.05 0.29l-0.11 0.09l-0.17-0.22l-0.21 0.03l-0.16 0.16l-0.54-0.18l0.14-0.04l-0.18-0.22l-0.18-0.05l-0.16-0.22l-0.22-0.1l-0.37 0.32l-0.41-0.05l-0.5-0.21l-0.53 0.01l-0.24-0.05l0.05 0.14l-0.21 0.03l-0.65 0.29l0.22-0.15l-0.25 0l0.04-0.24l-0.28 0.06l0.13 0.38l-0.25 0.23l-0.13 0.24l-0.58 0.37l-0.79-0.08l0.22 0.29l-0.39 0.27l-0.35 0.08l0.13 0.06l-0.14 0.24l-0.26 0.05l0.14 0.19l-0.09 0.28l-0.14 0.12l-0.25-0.16l0.08 0.19l0.21 0.06l-0.08 0.3l0.12 0.54l0.23 0.46l0.05 0.35l-0.35 0.82l-0.16 0.69l-0.09 1.18l0.01 0.4l-0.11 0.34l0.11 0.65l0.11 0.46l0.14 0.22l0.38 0.83l0.66 0.8l0.17 0.56l0.3 0.31l0.17 0.31l0.64 0.06l0.38 0.19l0.25 0.36l0.36-0.02l0.64-0.25l0.66-0.04l0.18-0.15l0.73-0.11l0.18 0.26l0.27 0.02l0.26-0.18l-0.17-0.28l0.48-0.28l0.22-0.21l0.05-0.4l0.18-0.2l0.02-0.68l0.14-0.49l0.53-0.28l0.94-0.15l0.41-0.17l0.34-0.05l0.88 0.18l0.12-0.18l0.31 0.21l0.05 0.29l-0.09 0.29l-0.36 0.4l-0.25 0.43l0.04 0.22l-0.26 0.28l0.26 0.05l-0.23 0.35l0.16-0.03l-0.26 0.89l-0.09 0.18l-0.21-0.27l0.03-0.33l-0.17 0.13l-0.15 0.38l0.22 0.01l0.03 0.24l-0.17 0.54l0.07 0.09l-0.09 0.34l-0.02 0.59l-0.25 0.35l-0.14 0.05l-0.19 0.37l0.29 0.13l0-0.19l0.47 0.26l0.25-0.19l0.26-0.03l0.13 0.13l0.21-0.05l0.37 0.08l0.55-0.03l0.58-0.23l0.3 0.11l0.51-0.09l0.41 0.19l0.3-0.02l0.49 0.4l-0.2-0.08l0.21 0.31l0.11-0.16l0.28 0.14l0.21 0.25l-0.14 0.2l0.11 0.48l-0.22 0.35l-0.16 0.7l0.05 0.38l0.01 0.55l-0.12-0.05l0.05-0.21l-0.17 0.17l0.1 0.22l-0.03 0.27l-0.15 0.16l0.18 0.23l-0.22 0.35l0.04 0.17l0.19 0.22l0.19 0.46l0.33 0.43l0.34 0.37l0.41 0.25l0.03 0.22l0.13-0.01l-0.03 0.19l0.16 0.1l0.3-0.02l-0.12-0.19l0.35 0.32l0.19 0.04l0.52-0.1l0.29-0.2l0.42-0.13l0.55-0.39l0.56 0.09l0.09 0.08l0.43 0.02l0.42 0.17l0.38 0.36l0.36 0.25l0.6 0.64l-0.08-0.47l-0.1-0.11l0.64-0.42l0.14-0.28l0.24-0.16l0.26-0.02l-0.04-0.29l0.13-0.6l0.1-0.29l0.61-0.51l0.39 0.12l0.05 0.23l0.34-0.58l0.26 0.06l0.49-0.02l0.59-0.42l0.44-0.19l0.14-0.3l0.43-0.24l0.22-0.01l0.23 0.1l0.12 0.29l-0.35 0.34l-0.38 0.09l-0.08 0.22l0.35 0.7l-0.06 0.29l-0.3 0.34l-0.15 0.3l0.13 0.26l0.22 0.22l0.07 0.27l0.39-0.05l0.22-0.23l0.03-0.36l-0.21-0.45l-0.13-0.12l-0.16-0.52l0.08-0.19l0.21-0.04l0.44-0.21l0.59-0.17l0.18-0.16l0.16 0.09l0.07-0.23l-0.37 0.04l-0.1-0.26l0.09-0.22l0.2-0.08l0.17 0.18l0.12 0.45l0.08 0.08l0.4-0.04l0.4 0.09l0.43 0.28l0.08 0.36l0.18 0.32l0.27 0.02l0.88-0.14l0.74-0.02l0.4 0.38l0.72 0.19l0.28-0.03l0.66-0.37l0.36 0.01l-0.03-0.11l-0.44-0.08l0.8-0.01l0.8-0.1l0.46 0.05l0.36-0.04l-0.5 0.19l-0.53 0.02l0.2 0.2l-0.03 0.28l0.22-0.12l0.2 0.4l0.2-0.21l0.35 0.18l0.18-0.08l0.28 0.26l0.3 0.08l0.22 0.2l-0.26 0.27l-0.2 0.5l-0.37 0l0.32 0.19l0.5-0.18l0.32 0.04l0.14-0.08l0.36 0.1l0.14 0.16l0.17 0.01l0.47 0.29l0.39 0.34l0.33 0.41l0 0.29l-0.1 0.2l-0.03 0.34l0.19-0.35l0.44 0.07l0.44 0.46l0.31 0.15l0.06 0.29l-0.04 0.33l0.15-0.38l0.09-0.05l0.51 0.05l0.52 0.14l0.11-0.16l1-0.03l0.47 0.08l0.31 0.1l0 0.2l0.2-0.17l0.39 0.22l0.56 0.14l0.45 0.4l0.39 0.31l0.13 0.28l0.15-0.13l0.13 0.51l0.1-0.26l0.33 0.22l0.14 0.43l0.03 0.39l0.37 1.1l0.12 0.18l-28.03 0l-0.03-0.31l0.09-0.11l0.41-0.07l0.45-0.39l0.31-0.47l0.28-0.57l-0.28-0.03l-0.05-0.3l0.12-0.48l-0.11-0.7l-0.14-0.12l0.29-0.24l-0.22-0.4l0.11-0.33l-0.44-0.64l-0.37-0.41l-0.25-0.52l0.3-0.32l-0.23-0.08l-0.06 0.1l-0.1-0.27l-0.58-0.37l-0.35-0.01l-0.25 0.15l-0.06 0.26l-0.37 0.25l-0.25 0.06l-0.09 0.22l0.39 0.41l0.06 0.17l-0.28 0.07l-0.15 0.16l-0.4 0.05l-0.2-0.5l-0.12-0.14l-0.06 0.24l-0.28-0.1l-0.23-0.42l-0.43-0.06l-0.07-0.12l-0.45-0.01l-0.19 0.07l-0.01 0.18l-0.24-0.28l-0.04-0.24l-0.31-0.12l0.18 0.3l-0.25-0.04l-0.2-0.17l0.13-0.19l-0.03-0.23l-0.26-0.25l-0.76-0.37l-0.05-0.26l-0.55-0.36l0.1 0.24l0.27 0.2l-0.22 0.24l-0.21-0.23l-0.31-0.09l-0.17-0.24l-0.03-0.27l0.16-0.35l-0.24-0.15l0.17-0.2l-0.22-0.25l-0.51-0.41l-0.29-0.43l-0.37-0.28l-0.54-0.48l0.13-0.14l0.11 0.12l0.1-0.17l-0.16-0.27l-0.35-0.04l-0.09 0.21l-0.25 0.02l-0.69-0.12l-0.41-0.2l-0.52-0.09l-0.17-0.13l-0.64-0.25l-0.54 0.01l-0.23-0.07l-0.44-0.25l-0.44-0.35l-0.55-0.59l-1.11-0.95l-0.45-0.24l-0.06 0.06l0.43 0.22l-0.47-0.18l-0.19-0.01l-0.24-0.23l-0.12 0.15l0.23 0.05l-0.34 0.05l-0.33 0.21l-0.75 0.3l-0.3 0.04l-0.3-0.08l-0.37-0.19l-0.57-0.06l-0.39-0.25l-0.38-0.1l-0.24-0.24l-0.93-0.19l-0.34-0.21l-0.82-0.3l-0.75-0.47l-0.25-0.28l-0.85-0.15l-0.74-0.28l-0.47-0.53l-0.5-0.27l-0.53-0.24l-0.17-0.26l-0.37-0.44l-0.19-0.44l0.41-0.21l-0.07-0.18l-0.16-0.03l0.25-0.36l0.03-0.4l-0.22-0.14l-0.22-0.4l0.01-0.36l-0.15-0.33l-0.61-0.62l-0.17-0.27l-0.51-0.62l-0.69-0.5l0.24 0.12l0.02-0.14l-0.44-0.14l-0.26-0.4l0.17-0.06l-0.71-0.43l-0.04-0.13l-0.24 0.07l0.15-0.28l-0.32 0.15l-0.19-0.15l-0.03-0.34l0.22-0.3l-0.08-0.26l-0.2-0.19l-0.28 0.01l-0.18-0.43l-0.34-0.09l-0.2-0.18l-0.14-0.37l0.09-0.24l-0.39-0.03l-0.2-0.09l-0.35-0.47l-0.21-0.1l-0.26-0.4l-0.22-0.23l-0.06-0.28l-0.16-0.09l-0.03-0.22l-0.33-0.52l-0.08-0.36l-0.29-0.57l0.06-0.45l-0.57-0.2l-0.01-0.14l-0.32-0.19l-0.2 0.14l-0.78-0.46l0.14 0.3l-0.09 0.57l0.12 0.23l0.13 0.53l-0.02 0.31l0.1 0.25l0.72 0.67l0.28 0.39l0.05 0.2l0.3 0.15l0.11 0.32l0.22 0.1l0.14 0.68l0.4 0.34l0.14 0.38l0.19 0.12l0.14 0.45l0.07-0.22l0.22 0.19l0.24 0.65l0.04 0.37l0.26 0.29l0.14 0.43l0.21 0.39l-0.06 0.22l0.08 0.27l0.29 0.27l0.11-0.27l0.24 0.18l0.31 0.41l0.03 0.15l0.26 0.2l-0.04 0.29l-0.46 0.36l-0.17-0.13l-0.09-0.36l-0.18-0.29l-0.27-0.15l-0.41-0.4l-0.38-0.24l-0.65-0.57l-0.06-0.22l0.07-0.49l-0.12-0.47l-0.2-0.34l-0.28-0.11l-0.36-0.3l-0.13-0.41l-0.12 0.18l-0.33 0.07l-0.24-0.27l-0.61-0.28l-0.09-0.24l-0.45-0.35l-0.05-0.12l0.47 0.07l0.27-0.1l0.16 0.23l-0.04-0.39l0.13-0.47l-0.09-0.2l-0.85-0.89l-0.18-0.05l-0.5-0.38l-0.14-0.24l0-0.39l-0.18-0.13l-0.07-0.46l-0.24-0.19l-0.03-0.27l-0.33-0.42l0.04-0.34l-0.23-0.17l-0.21-0.41l-0.08-0.37l-0.1-0.01l-0.02-0.33l-0.21-0.42l-0.61-0.52l-0.33-0.02l-0.1-0.33l-0.32-0.01l-0.31-0.11l-0.13-0.17l-0.34-0.2l-0.87-0.06l-0.17-0.13l0.02-0.61l-0.23-0.16l0-0.19l-0.48-0.53l-0.54-0.66l-0.04-0.3l0.13-0.2l-0.09-0.26l-0.29-0.07l-0.23-0.27l-0.11-0.71l0.44 0.37l-0.32-0.61l0.17-0.1l0.5 0.01l-0.31-0.11l-0.12 0.07l-0.33-0.06l-0.04 0.36l-0.41-0.29l-0.19-0.5l-0.17-0.11l-0.41-0.48l-0.12-0.59l0.04-0.32l-0.11-0.32l-0.44-0.51l-0.04-0.32l0.24-0.63l0.06-0.55l-0.18-0.54l0.04-0.26l-0.14-0.19l-0.05-0.62l-0.14-0.31l0.19-0.73l0.2-0.48l0.09-1.51l0.13-1.14l-0.03-0.38l0.05-0.49l0.39-0.06l-0.17-0.11l-0.38 0.03l0.03-0.47l0.09 0.25l0.06-0.33l-0.22-0.3l0.27-0.14l-0.27-0.11l-0.2-0.54l-0.07-0.38l-0.24-0.37l-0.09-0.71l0.73 0.32l0.95 0.13l0.25-0.09l0.12 0.39l-0.16 0.13l-0.31 0.53l0.6-0.72l-0.09 0.31l0.04 0.62l-0.25-0.06l-0.2 0.29l0.4-0.01l0.28-0.33l-0.04-0.67l0.15-0.29l-0.28-0.32l0.12-0.06l-0.27-0.3l0.17-0.06l-0.04-0.39l-0.11 0l-0.28-0.47l-0.13 0.14l-0.17-0.42l0.27-0.11l-0.32-0.03l0.09-0.51l-0.15 0.34l-0.19 0.09l-0.36-0.14l-0.17-0.26l0.3 0l-0.22-0.34l-0.3 0.17l-0.2-0.06l-0.3-0.33l-0.28-0.62l0.2-0.35l-0.02-0.29l-0.18 0.49l-0.9 0.04l-0.49-0.1l0.03-0.09l0.52-0.12l-0.47 0.03l-0.15-0.09l0-0.53l-0.11 0.22l-0.43 0.08l-0.38-0.19l-0.27-0.26l0.08-0.44l0.35-0.37l0.59-0.08l-0.65 0l-0.3 0.37l-0.21-0.32l0.05-0.84l0.36-0.27l0.28-0.06l-0.03-0.23l0.24-0.36l-0.57 0.65l-0.27 0.11l-0.31 0.82l-0.26-0.61l0.32-0.26l0-0.34l-0.23 0.27l0.16-0.9l-0.25 0.14l-0.16-0.52l-0.13-0.18l-0.43-0.2l-0.03-0.46l0.26-0.11l-0.05 0.24l0.36 0.24l-0.21-0.61l0.22-0.13l-0.17-0.1l-0.26 0.13l-0.25 0.34l-0.07 0.41l-0.28 0.24l-0.35-0.5l-0.42-0.29l0.24-0.43l0.05-0.27l0.42-0.16l-0.47 0.08l-0.34-0.41l0.54-1.29l0.33-0.52l-0.23-0.18l-0.05 0.43l-0.21 0.46l0.07-0.53l-0.24 0.52l0.02 0.2l-0.34 0.34l-0.31-0.1l-0.2-0.61l0.3-0.24l-0.11-0.1l-0.06-0.68l-0.22-0.46l0.11-0.16l-0.75 0.37l-0.2 0.61l-0.24-0.33l0.38-0.79l-0.34-0.46l-0.31-0.63l-0.21-0.1l-0.22-0.42l-0.55-0.23l0.03-0.3l-0.12-0.67l0.44 0.24l-0.4-0.39l-0.04-0.28l-0.18 0.13l-0.29-0.41l-0.02-0.41l-0.16 0.11l-0.45-0.29l-0.47-0.88l-0.23-1.12l-0.14 0.42l0.45 1.73l-0.25 0.09l-0.27-0.29l-0.3 0.03l0.01-0.35l-0.19-0.41l-0.1-0.5l-0.08 0.55l-0.34-0.34l-0.42-0.18l0.11 0.29l0.66 0.54l0.17 0.42l-0.41 0.11l-0.12 0.15l-0.96-0.64l-0.49-0.69l-0.32-0.29l-0.99-0.56l-0.46-0.33l0.29-0.31l-0.07-0.36l0.25 0.01l0.04 0.53l0.11-0.46l-0.34-0.35l-0.33 0.37l-0.37 0.21l-0.62-0.05l-0.57-0.3l0.08-0.36l-0.34 0.23l-0.88-0.24l-0.39-0.02l-0.87 0.17l-0.34-0.01l-0.18-0.35l-0.31-0.07l-0.26-0.22l0.11-0.51l-0.37 0.35l-0.22 0.05l-0.52-0.18l0.23-0.35l-0.48-0.02l-0.03-0.15l-0.32 0.07l0.11-0.23l-0.25-0.18l0.06-0.47l-0.4 0.31l-0.41 0.12l-0.18-0.16l-0.32 0.22l-0.12-0.16l0.26-0.52l-0.46 0.39l-0.13 0.37l-0.22 0.1l0.29 0.21l-0.17 0.35l0.39-0.08l0.09 0.17l-0.22 0.18l-0.02 0.46l-0.23 0.35l-0.41 0.08l-0.56-0.31l-0.2 0.67l-0.11-0.29l-0.09 0.36l-0.4 0.34l-0.38 0l-0.35 0.62l-0.25-0.1l-0.56 0.22l-0.22-0.19l0.11-0.24l0.59-0.35l0.22-0.37l-0.36 0.22l-0.36-0.08l-0.09-0.16l0.11-0.41l0.29-0.43l0.14-0.53l-0.05-0.53l0.92-0.61l0.33 0.18l0.48-0.04l0.55 0.16l-0.51-0.24l-0.46-0.37l0.45-0.51l-0.03-0.15l-0.32 0.4l-0.52 0.07l-0.14-0.08l-0.54 0.45l-0.44 0.22l-0.16 0.46l-0.52 0.46l0.01 0.24l-0.39 0.35l-0.38-0.11l0.4 0.42l-0.13 0.32l-0.45 0.16l0.16 0.22l-0.33 0.13l-0.03-0.15l-0.4 0.53l-0.28 0.22l-0.09 0.4l0.76 0.38l0.09 0.2l-0.29 0.39l-0.4 0.31l-0.23 0.64l-0.33 0.19l-0.43 0.08l-0.3 0.39l-0.28 0.14l-0.19 0.31l-0.22 0.04l-0.48 0.4l0.08 0.17l-0.23 0.42l-0.15 0.01l-0.42 0.36l-0.19 0l-0.22 0.33l-0.26-0.03l-0.06 0.2l-0.48 0.18l-0.13 0.18l0.26 0.25l-0.22 0.24l-0.09-0.22l-0.2 0.36l-0.73 0.31l-0.14 0.33l-0.02-0.36l-0.37 0.11l-0.45 0.4l-0.4 0.05l-0.2 0.19l-0.38 0.01l0.02-0.41l-0.22 0.18l-0.06 0.24l-0.34 0.44l-0.25 0.16l-0.21-0.34l-0.08 0.36l-0.24 0.15l-0.26-0.2l-0.01 0.26l-0.21 0.07l0.06-0.43l0.37-0.12l0.75-0.93l0.46-0.33l0.48-0.21l0.32 0.05l-0.11 0.19l0.74 0.1l-0.27-0.31l0.24-0.55l0.51-0.45l0.51-0.23l0.36-0.35l0.25 0.09l0.01-0.38l0.34-0.48l0.58-0.46l0.28 0.07l-0.22-0.24l0.13-0.95l0.36-0.1l-0.3-0.11l-0.03-0.32l0.48-0.68l0.23-0.7l-0.33 0.5l-0.88 0.46l-0.28 0l-0.2-0.41l0.08-0.28l0.34 0.04l-0.34-0.22l-0.35 0.36l-0.09 0.36l0.07 0.53l-0.29-0.05l-0.28-0.49l-0.31-0.36l-0.25 0.17l-0.44-0.44l-0.46 0.34l-0.4 0.14l-0.14 0.25l-0.4 0.11l-0.38-0.06l0.42-0.29l-0.07-0.43l-0.24-0.52l0.2-0.6l-0.41-1.18l-0.18-0.21l0.28-0.81l-0.54 0.84l0.18 0.29l-0.07 0.27l-0.65 0.29l-0.69 0.08l-0.22-0.37l-0.53-0.63l-0.4-0.21l0.03-0.18l-0.33-0.09l0.56-0.72l0.54 0.35l-0.11 0.27l0.37-0.36l0.27 0.36l0.31-0.34l-0.49-0.2l0.32-0.1l-0.16-0.13l-0.24 0.21l-0.45-0.01l-0.74-0.2l0.3-0.25l-0.51-0.26l-0.18 0.23l-0.12-0.41l-0.22-0.21l0.11-0.19l-0.29-0.03l-0.08-0.3l0.36-0.1l-0.18-0.29l0.38-0.08l-0.1-0.49l0.52-0.8l0.41-0.02l-0.06-0.69l0.16-0.49l0.3-0.07l-0.14-0.16l0.41-0.3l0.37 0.15l0.38 0.33l0.3-0.08l0.44-0.41l0.34-0.59l0.31 0.17l0.7-0.09l0.44-0.53l0.05-0.2l-0.21-0.99l-0.23-0.33l-0.27-0.09l0.08-0.21l0.48-0.13l0.04-0.5l-0.3-0.3l-0.28 0.3l-0.29-0.05l-0.41 0.32l-0.64 0.71l-0.06-0.33l-0.27 0.22l-0.57-0.39l-0.59 0.01l-0.6 0.29l-1.24-0.29l-0.34-0.33l0.07-0.47l-0.52-0.54l0.4 0l0.33-0.36l-1.2-0.28l-0.59-0.35l-0.1-0.22l0.51-0.24l0.17-0.25l0.33-0.04l0.33-0.43l0.53-0.29l0.5 0.14l0.16-0.14l-0.28-0.19l0.39-0.41l0.39-0.07l0.6-0.38l0.73-0.07l-0.3 1l0.33 0.33l0.81-0.04l0.3 0.12l0.77-0.01l0.36-0.56l0.42 0.23l-0.08-0.36l-0.43-0.18l-0.28 0.08l-0.06-0.3l-0.3-0.5l-0.28-0.11l-0.14-0.4l0.25-0.14l0.34 0.42l0.11 0.57l0.32 0.24l0.54-0.03l0.4 0.25l0.42-0.12l-0.03-0.38l-0.61-0.24l-0.53 0.29l-0.46-0.37l-0.02-0.26l0.26-0.45l-0.34-0.18l-1.04 0.06l-0.53-0.2l-0.19-0.24l-0.4-1.07l-1.27-1.16l-0.57-0.3l-0.28-0.32l-0.55-0.22l0.41-0.18l0.2-1.02l-0.03-0.25l0.7 0.05l1.21-0.19l0.43-0.28l0.71-0.99l0.21-1.06l1.07-1.68l0.12 0.22l-0.28 0.24l1.04-0.38l0.88-0.86l0.16 0.08l-0.14 0.7l0.24 0.16l0.11-0.75l-0.33-0.32l0.77-0.74l0.06 0.4l0.25-0.16l1-0.13l0.81-0.77l0.41-0.7l0.31-0.27l0 0.36l0.89 0.53l-0.22 0.38l-0.35 0.21l0.28 0.29l0.29-0.18l0.41-0.63l0.5 0.34l-0.12 0.29l0.6 0.28l0.27-0.24l0.69-0.16l0.74 0.15l0.26 0.22l-0.24 0.47l0.3 0.3l0.4-0.01l-0.17 0.32l0.72 0.1l0.56-0.27l0.26 0.2l0.53-0.2l0.6 0.02l0.58 0.26l0.21 0.29l0.23-0.12l0.55 0.42l0.64 0.14l0.31-0.07l0.93 0.1l0.62 0.44l0.58 0.08l0.2-0.17l1.2-0.22l0.51 0.24l0.41 0.48l0.6 0.29l0.29 0.34l1 0.14l0.43-0.05l0.8 0.3l0.49 0.56l0.56 0.47l0.87 0.53l0.54 0.2l0.6 0.02l0.76 0.52l-0.05-0.37l-0.47-0.24l0.01-0.24l0.28-0.02l-0.32-0.29l0.22-0.56l0.4 0.01l0.15-0.46l0.68-0.02l0.05-0.59l0.53 0.5l-0.3 0.72l0.49-0.32l0.53-0.19l0.32-0.62l0.39 0.01l-0.09-0.23l0.38 0.07l0.72-0.62l0.3 0.03l0.21-0.42l0.43-0.27l0.55 0.15l0.22-0.3l0.19 0.26l-0.11 0.31l-1.31 1.07l-0.9 0.23l-0.47 0.69l-0.36 0.13l-0.69 1.05l0.67 0.2l-0.01-0.74l0.8-0.59l0.13-0.4l0.78 0.01l0.04 0.62l0.31-0.77l0.31-0.5l0.78-0.5l0.46-0.16l0.14 0.5l0.58-0.72l0.11-0.44l0.6-0.45l-0.29-0.1l-0.2-0.37l0.18-0.46l0.24 0.17l0.61 0.82l0.53 1.49l0.55 0.76l0.67 0.33l0.22-0.22l-0.19-0.57l0.16-0.59l0.12 0.04l0.31-0.5l-0.22-0.11l0.43-0.36l0.12 0.11l0.03 1.01l0.29 0.22l-0.36 0.76l0.14 0.17l0.73-0.04l0.4-0.47l0.18-0.77l0.96-0.02l0.54 0.12l0.57 0.33l0.67 0.69l0.44 0.22l0.98 0.24l0.78 0.6l0.78 0.3l1.25 0.28l-0.19-0.34l0.62-0.04l1.01 0.63l0.66 0.95l-0.14 0.36l-0.66-0.01l-0.37 0.37l-0.04 0.3l-0.26 0.31l0.3 0.22l0.86 0.24l0.59 0.08l1.25 0.04l0.86-0.19l0.28-0.16l0.3 0.07l0.89-0.54l0.47 0.69l0.55 0.06l0.26 0.72l0.23-0.4l0.68 1.11l-0.31 0.29l-0.28-0.11l1.22 1.69l-0.43-0.79l-0.04-0.57l0.13-0.1l0.46 0.31l-0.48-1.3l-0.01-0.33l-0.32-0.58l0.21-0.46l-0.04-0.34l0.45-0.07l0.92-0.38l0.03-0.32l0.62-0.56l-0.15-0.3l-0.53 0.33l-0.15 0.43l-0.33-0.05l-0.21 0.2l-0.47-0.08l-0.11 0.43l-0.53 0.06l-0.46-0.39l0.41-0.86l0.87-0.21l1.28-0.64l0.48 0.25l0.14 0.3l0.11 0.72l0.24 0.35l0.54 0.26l0.16 0.46l0.3 0.08l0.72-0.22l0.78 0.8l0.48 0.21l0.65 0.11l1.1-0.39l0.69 0.07l0.74 0.25l0.61-0.28l-0.28-0.37l0.07-0.29l0.7 0.96l0.48 0.25l0.29-0.29l-0.05-0.34l-0.53-0.33l-0.37 0.2l-0.33-0.43l0.06-0.18l-0.27-0.62l0.43 0.12l0.43-0.19l-0.14-0.37l0.66 0.19l0.29 0.54l0.55-0.15l-0.29 0.67l0.75-0.51l-0.26 1.52l-0.14 0.45l0.2 0.57l0.45-0.07l-0.06 0.34l0.25-0.06l0.11 0.5l-0.35 0.12l-0.25-0.13l-0.34 0.07l0.47 0.64l-0.08-0.54l0.34 0.09l0.28-0.16l0.09-0.73l-0.2-0.91l-0.19-0.33l0.19-0.75l0.33-0.17l0.27 0.11l0.61-0.68l0.32-0.48l0.48-0.4l-0.19-0.04l-0.04-0.7l-0.2-0.31l-0.18 0.59l-0.42 0.12l-0.08-0.47l0.48-0.62l-0.17-0.05l0-0.46l0.63-0.29l-0.13 0.54l0.32-0.42l-0.22-0.41l-0.62 0.18l-0.36-0.55l-0.19 0.2l-1.23-0.73l-0.44-0.86l-0.05-0.6l0.31-0.64l0.35-0.02l-0.03-0.45l-0.28 0.18l-0.36-0.51l0.14-1.44l0.42-0.42l0.43 0.23l0.15-0.49l-0.42-0.11l-0.01-0.23l0.64-0.97l0.64-0.24zM-80.73-62.31l-0.28-0.02l-0.83-0.33l-0.2-0.15l0.19-0.23l0.71-0.03l0.37 0.47zM-73.62-93.27l-0.75-0.02l-0.2-0.1l-0.14-0.64l0.33-0.07l0.94 0.33l0.03 0.47zM-77.88-82.79l0.34 0.41l-0.05 0.22l-0.35 0.16l-0.53-0.54l-0.04-0.21zM-82-81.65l-0.12 0.66l-0.45 0.54l-0.45 0.42l-0.36-0.06l-0.32 0.17l-0.2-0.68l0.52-0.94l0.42 0.07l0.25-0.16zM-79.54-80.47l0.25 0.36l-0.03 0.47l-0.35 0.81l-0.23 0.03l-0.38-0.48l0.04-0.63l0.37-0.54zM-105.29-108.63l-0.28-0.24l-0.5-0.71l-0.11-0.37l-0.74-0.62l0.31-0.77l1.1-0.24l0.39 0.07l0.47 0.46l0.07 0.92l-0.21 0.65zM-100-112.23l0.84 0.76l1.58-0.56l0.36 0.17l0.22 0.63l-0.16 0.26l-0.44 0.2l0.33 0.53l-0.53 0.35l-0.64 0.98l0.07 0.23l0.43-0.35l0.46 0.15l0.1 0.44l0.3 0.34l-0.05 0.45l0.59-0.24l0.1 0.71l-0.36 0.58l0.21 0.35l-0.18 0.52l0.16 0.69l-0.34 0.13l-0.27 0.38l-0.36 0.14l-0.6-0.11l-0.12-0.59l-0.16 0.24l0.26 1.05l-0.46 0.44l-0.51-0.21l-0.56-1.23l-0.86-1.28l-0.39-0.18l-0.27-0.37l-0.47 0.02l-0.25-0.56l-0.43-0.37l-0.31-0.63l0.16-0.66l0.21-0.3l0.42 0.03l0.57 1.06l0.26 0.11l0.6-0.2l0.09-0.7l0.3 0.05l-0.18-0.54l-0.25-0.06l0.09-0.4l0.47 0.18l-0.29-0.48l-0.63 0.22l-0.56-0.54l0.13-0.5l0.34-0.1l0.46 0.54l-0.09-0.45l-0.29-0.29l-0.01-0.53l0.43-0.13l0.49 0.17l-0.24-0.34zM-84.92-86.93l0.31-0.45l0.34 0.19l0.19 0.36l0.67 0.27l0.19 0.32l0.55 0.45l0.62 0.31l0.26 0.51l0.11 0.65l-0.22 0.26l0.56-0.11l0.33 0.1l0.18-0.13l0.53 0.75l-0.75 0.68l-0.91-0.46l-0.42-0.09l-0.09-0.5l-0.56-0.22l-0.04-0.32l-0.51 0.24l-0.15 0.56l-0.58 0.51l-0.32 0.62l-0.33 0.25l-0.54 0.12l-0.22-1.16l-0.09-0.1l-0.77 0.1l-0.27 0.19l-0.33-0.04l0.02-0.27l0.27-0.48l0.64-0.48l-0.12-0.99l0.18-1.05l0.08-0.97l0.15-0.69l0.41-0.52l0.31 0.3l0.13 0.41l-0.13 0.28zM-75.67-94.71l0.52 0.23l0.02 1.85l-0.27 0.45l-0.38 0.22l-0.91 0.12l-0.32-0.08l-0.3-1.09l0.08-0.44l0.49-1.02l0.37-0.24zM-79.54-111.19l1.25-0.04l1.08 0.59l0.2 0.5l0.25 0.16l0.19 0.53l0.28 0.26l0.2 0.69l-0.31 0.2l-1.43-0.26l-0.48 0.06l-0.82 0.37l-0.37 0.05l-0.44-0.36l-0.24-1.24l-0.44-0.16l-0.2-0.39l0-1.28l0.41-0.07zM-92.31-112.43l0.09 0.1l0.3-0.1l0.89 0l0.67 0.47l-0.2 0.66l-0.38 0.56l-0.68 1.75l-0.5 0.92l-0.27 0.12l-0.95-0.28l-0.87 0.15l0.44 0.3l0.2 0.36l0.01 0.46l-0.31 0.55l-0.17 0.73l-1.15 0.01l-0.06-1.56l-0.3-0.93l-0.08-3.18l0.25-0.21l0.56 0.33l-0.24-0.51l-0.06-0.65l0.07-0.05zM-97.44-98.39l0.2-0.09l0.36 0.46l0.58 0.48l0.44 1.1l0.27 0.32l0.32 0.03l-0.42 0.25l-0.71 0.72l-0.61-0.18l-0.46-0.01l-0.77-0.54l-0.08-0.29l-0.51 0.01l-0.61-0.22l-0.12-0.32l0.1-0.27l0.55-0.11l0.45-0.47l-0.09-0.68l0.39 0.18l-0.11-0.7l0.48-0.31l0.38 0.36zM-114.52-107.53l1.02-0.34l0.01-0.43l0.28-0.54l0.46-0.02l0.7 0.33l0.78 0.6l-0.08 0.47l-0.54 0.72l0.22 0.18l0.41-0.53l0.12 0.31l0.36-0.56l0.57-0.42l0.01-0.33l-0.36-0.34l-0.1-0.51l0.65 0.09l0.89 0.87l0.13 0.44l0.29 0.32l0.49 2.44l0.29 0.36l0.57-0.58l0.05-0.24l-0.4-0.82l-0.54-3.21l0.31-0.38l-0.1-0.46l0.31 0.07l0.61 0.47l0.16-0.29l0.47 0.28l0.67 0.64l0.4 0.75l0.18 1.25l0.46 1.79l0.39 0.92l0 0.75l-0.18 0.65l0.61 1.13l0.85 0.76l0.05-0.44l0.3 0.4l0.76 0.71l0.35 0.06l0.08 0.38l0.41-0.03l0.18 0.34l0.03 0.92l-0.28 0.1l-0.29-0.45l-0.14 0.4l-0.59-0.42l-0.36 0.36l-0.02 0.47l-0.3-0.03l-0.44-0.35l-0.1 0.12l0.4 0.46l-0.03 0.77l0.21-0.37l0.43-0.38l0.3-0.03l0.17 0.23l-0.08 0.35l0.24 0.19l-0.04 0.54l-1.03 0.55l-0.58 0.05l-0.88-0.34l-0.22 0.16l-0.53-0.13l0.08-0.45l-0.99-0.19l-0.26-0.13l-0.15-0.62l-0.24-0.07l-0.37 0.73l-0.41 0.5l-0.93 0.18l-0.58 0.49l-1.01 0.36l-1.35 0.24l-1.82 0.13l-0.49-0.95l-0.07-0.99l-0.63-0.21l-1.3-0.04l-0.92-0.43l-0.58-1.13l-0.02-0.8l0.59-0.22l1.96-0.4l1.95 0.26l1.01-0.25l-0.48-0.42l-1.03-0.5l-0.62-0.23l-1.08 0.21l-1.15 0.11l-0.34-0.11l-0.66 0.06l-0.6-0.08l-0.67-0.79l-0.12-0.24l0.44-0.51l1.52-0.64l0.53-0.13l-0.09-0.28l0.64-0.01l-0.25-0.23l-1.19 0.32l-0.94 0.17l-0.47-0.14l0.04-0.29l0.41-0.42l-0.63 0.06l-0.5-0.15l-0.12-0.24l0.05-0.71l0.35-0.6l0.38-0.31l-0.27-0.54l0.35-0.69l0.88-0.95l0.68-0.48l1.93-1.1l0.48 0.36l0.11 0.69l-0.06 0.72zM-116.7-112.43l0.74 0.91l0.45 0.46l0.06 0.63l-1.03 0.65l-0.98 0.74l-1.5 1.21l-0.45 1.07l-0.36 0.38l-0.41 0.11l-0.26 1.87l-0.18 0.4l-0.85 0.37l-0.28-0.18l-0.41 0.56l-0.68 0.52l-0.25 0.01l-0.3-0.38l-0.2-0.64l-0.42-0.8l-1.29-0.96l-0.54-0.01l0.08-0.51l0.38-0.95l0.39-0.54l0.06-0.93l0.35-0.22l-0.26-0.51l0.42-1.18l0.31-0.39l0.31-0.86l-0.46-0.66l-0.05-0.17zM-79.38-61.01l-0.27-0.09l0.38-0.13zM-78.83-68.16l0.03-0.43l0.13 0.22zM-78.94-68.38l-0.23 0.69l-0.1-0.07l0.09-0.52l-0.23 0.5l-0.35 0.23l0.26-0.51l-0.07-0.05l-0.33 0.44l-0.1-0.11l0.48-0.71l0.06 0.21l0.19-0.7l0.31 0.32zM-79.98-68.27l-0.03-0.2l0.33-0.15zM-96.78-108.69l-0.31-0.2l0.02-0.46l0.21-0.21l0.26 0.4zM-98.27-111.96l-0.7 0.21l-0.45-0.3l0.48-0.38l1.17 0zM-90.2-97.76l-0.13 0.48l-0.16-0.34zM-74-80.91l-0.63-0.21l0.61 0.11zM-74.88-94.79l-0.52-0.48l0.11-0.44l0.31 0.11l0.16 0.42zM-78.98-94.36l-0.17-0.39l0.32 0.18zM-76.68-82.62l-0.38-0.13l-0.3-0.31l0.23-0.21l0.48 0.4zM-64.82-80.79l0.4 0.16l-0.24 0.22l-0.24-0.07zM-62.68-91.38l0.06-0.31l0.22 0zM-68.23-75.94l-0.11-0.24l0.25-0.46l0.25 0.4zM-70.34-80.76l-0.43-0.11l-0.36-0.61l0.69 0.31zM-64.83-78.25l-0.56-0.41l-0.04-0.18l0.64-0.03l0.12 0.15zM-67.92-98.11l-0.3-0.21l0.23-0.18l0.24 0.14zM-79.43-98.82l-0.12 0.46l-0.5-0.01l0.07 0.35l-0.47-0.39l-0.33-0.08l0.57-0.37l0.24 0.19zM-78.03-98.6l0.06 0.22l-0.58 0.42l-0.3 0.02l0.27-0.44zM-79.21-96.15l-0.19-0.21l0.16-0.35l0.34-0.24l0.3-0.67l0.37 0.19l-0.62 1.09zM-77-96.98l-0.22 0.02l-0.16-0.39l0.19-0.47l0.52 0.21zM-65.03-79.33l0.18 0.25l-0.32-0.07zM-86.91-99.76l0.3 0.02l-0.12 0.38l-0.46-0.13l-0.13-0.24zM-83.72-88.23l0.49 0.2l-0.1 0.21l-0.46-0.1l0.09-0.21l-0.42-0.04l-0.02-0.35l-0.31-0.36l0.04-0.17l0.71 0.52zM-86.6-93.15l-0.26-0.19l0.01-0.53l-0.11-0.25l0.26-0.55l0.25 0.22l0.07 0.8zM-84.67-87.69l-0.4-0.39l-0.08-0.68l0.21 0.01l0.34 0.86zM-55.46-60.34l-0.12 0.24l-0.45 0.1l0.19 0.19l0.04 0.28l-0.9 1.53l-0.15 0.46l0.03 0.23l0.45-0.49l0.12-0.25l0.09 0.24l0.23-0.13l0.4 0.04l-0.05 0.16l-0.46 0.29l0.17 0.05l-0.22 0.34l0.27-0.1l0.14 0.13l0.47-0.08l-0.03 0.44l0.22-0.09l0.55-0.42l0.02 0.31l0.18-0.14l0.31-0.03l0.34 0.18l0.05 0.28l-0.33 0.38l-0.26 0.16l0.46 0.16l-0.09 0.23l-0.28 0.16l0.52-0.09l0.49-0.27l-0.07 0.39l-0.48 0.29l0.07 0.15l-0.32 0.46l0.1 0.22l0.16-0.02l0.32-0.5l0.42-0.17l-0.31 0.69l0.05 0.29l0.34-0.47l0.13 0.33l-0.26 0.66l-0.05 0.42l-0.15 0.23l-0.18-0.08l-0.33 0.05l0.04-0.66l-0.49 0.45l-0.11-0.08l0.31-0.75l-0.12-0.55l-0.2-0.15l-0.37 0.72l-0.3-0.01l-0.46 0.7l-0.47 0.06l-0.16-0.09l0.11-0.21l0.35-0.13l0.3-0.43l0.32-0.18l-0.5-0.13l-0.07 0.23l-0.42-0.04l0-0.43l-0.26 0.05l-0.1 0.17l-0.73 0.15l-0.98-0.15l-0.4-0.01l-0.79 0.16l-0.24-0.44l0.09-0.19l0.67-0.63l0.27-0.16l-0.84 0l0.26-0.2l0.2 0.08l0.3-0.74l0.31 0.01l0.12-0.23l-0.21-0.04l-0.02-0.2l0.19-0.24l0.23 0.08l-0.14-0.32l0.63-1.56l0.17-0.14l0.09-0.36l0.29-0.42l0.72-0.47l0.34 0.16zM-54.55-57.27l-0.24 0.14l-0.07-0.12zM-54.09-57.51l0.11 0.13l-0.31 0.1zM-100.22-96.04l-0.18 0.23l-0.22-0.16l0.02-0.63l0.27 0.03zM-100-96.61l-0.19 0.06l0.04-0.39zM-100.31-100.9l-0.34-0.2l0.02-0.32l0.35 0.22zM-95.51-98.2l0.13 0.19l-0.12 0.45l-0.23 0.01l-0.08-0.61l-0.08 0.59l-0.05-0.61zM-101.17-97.69l-0.14-0.52l0.31 0.33zM-101.85-95.43l-0.42-0.21l0.26-0.45l0.29 0.28zM-104.54-94.94l-0.51-0.42l0.45-0.01zM-107.9-92.27l-0.25-0.07l0.02-0.52l0.14 0.02zM-108.09-91.25l0.29 0.02l-0.15 0.36zM-61.74-70.74l0.1 0.26l-0.37-0.25zM-69.16-73.56l-0.19 0.15l0.02-0.31zM-64.41-76.19l-0.03 0.14l-0.37-0.23l0.16-0.21zM-25-112.43l0 1.07l-0.35-0.4l-0.08 0.07l0.43 0.68l0 0.46l-0.45 0.29l-0.22 0.34l-0.39 0.14l-1.21-0.64l0.1 0.22l0.57 0.33l-0.13 0.37l-0.83 0.12l0.21 0.24l0.16-0.22l0.44 0.04l1.35-0.54l0.13-0.3l0.27-0.08l0 1.34l-0.17 0.06l-0.09 0.19l-1.4 0.7l0.27 0.15l0.7-0.42l0.69-0.3l0 1.5l-0.2 0.15l0.08 0.16l0.12-0.08l0 3.31l-0.89-0.73l-0.8-0.04l-0.32-0.14l-0.1 0.3l1.04 0.11l0.31 0.18l0.02 0.8l-0.42 0.42l-0.56 0.3l-0.62 0l-0.96-0.17l0.31 0.34l-0.16 0.73l-0.89 0.58l0.5-0.04l0.53 0.22l0.41-0.01l0.85-0.21l0.24 0.24l-0.56 0.34l-0.49 0.46l-0.07 0.29l0.25 0.1l0.35-0.61l0.61-0.06l0.89-0.4l0.53 0.12l0 3l-0.19 0.05l0.11 0.19l-0.46 0.42l-0.16 0.43l-0.78 0.59l-0.33 0.06l-1.04 0.44l-0.51 0.13l-0.89 0.4l-0.62-0.04l-0.33 0.31l-0.52-0.14l0.11 0.36l-0.37 0.15l-0.44-0.18l-0.91-0.84l0.15 0.49l-0.19 0.12l0.21 0.6l-1 0.96l-0.36 0.71l-0.09 0.47l-0.49 1.14l-0.32 0.25l-0.21 0.49l-0.56 0.46l-0.22-0.03l-0.46-0.45l0.24 0.75l-0.75 0.76l-0.15-0.43l-0.11 0.47l-0.29 0.08l-0.13-0.22l-0.26 0.2l-0.09 0.32l-0.35 0.16l-0.24-0.29l0.21-0.65l0.5-0.86l-0.86-0.15l0.4 0.31l-0.22 0.3l-0.17 0.58l-0.38-0.26l0.3 0.42l0.02 0.31l-0.44 0.21l-1.32 0.17l-0.23 0.08l0.61 0.44l-0.45 0.56l-0.22 0.13l-0.42-0.14l-0.42 0.02l0.12 0.55l0.31-0.11l0.48 1.02l-0.6 0.59l-0.8-0.18l0.55 0.41l0.41-0.02l-0.03 0.47l0.1 0.45l-0.23 0.44l-0.27 0.04l-0.06 0.53l-0.28 0.47l-0.46-0.01l0.21 0.21l-0.42 0.61l-0.88-0.06l0.47 0.27l0.32 0.07l-0.17 0.89l0.21 0.63l-0.48 0.3l0.27 0.07l-0.32 1.29l-0.08 0.61l-0.32 0.5l-0.31 0.01l-0.57-0.16l0.09 0.15l0.53 0.16l0.14 0.22l0.04 0.55l-0.2 0.27l-0.63-0.2l0.29 0.34l-0.46 0.05l0.05-0.18l-0.31 0.04l-0.08-0.22l0.24-0.52l-0.31 0.48l-0.28-0.04l-0.57-0.3l0.01-0.35l0.52-0.32l0.09-0.27l-0.32 0.32l-0.3 0.13l-0.67-0.35l-0.09-0.33l0.29-0.83l-0.16 0.17l-0.57 0.28l-0.29 0.3l-0.35 0.07l-0.58-0.09l0.07 0.2l-0.29 0.01l-0.19-0.27l0.44-0.29l-0.62-0.02l-0.1-0.45l-0.43-0.11l-0.13-0.52l-0.24-0.14l-0.09-0.63l0.55-0.4l-0.37-0.04l-0.42 0.21l0.07-0.5l-0.77-0.52l0.02-0.54l0.51-0.71l-0.3 0.15l-0.3 0.34l-0.35-0.5l-0.73-1.32l0.02-0.59l-0.1-0.23l1.06-0.47l0.05-0.24l-0.63 0.35l-0.51 0.14l-0.13-0.24l0.48-0.82l0.4 0l-0.02-0.2l0.49-0.09l0.35 0.55l-0.11-0.6l-0.4-0.14l-0.44-1.03l0.24 0.96l-0.5 0.39l0.08-0.37l-0.26 0.38l-0.36 0.8l-0.16 0.14l-0.17-0.46l0-0.62l-0.17-1.11l-0.28-0.41l0.36-0.28l0.56-0.65l0.53-0.1l-0.3-0.07l-0.33 0.14l-0.63 0.63l-0.2 0l-0.21-0.31l-0.44 0l-0.04-0.43l0.13-0.51l-0.28-0.17l1.34-1.14l0.16-0.3l0.63-0.55l-0.02-0.12l-0.54 0.49l-1.1 1.14l-0.24 0.16l-0.45 0.05l-0.03-0.64l0.22-0.59l0.38-0.45l0.55-0.06l-0.07-0.15l-0.88-0.04l-0.44-0.54l0.08-0.73l1.13-0.87l0.29-0.01l0.47 0.24l0.73 0.06l0.48 0.34l0.06-0.13l-0.53-0.36l0.2-0.29l-0.8 0.18l-0.58-0.26l-0.63 0.2l-0.44 0.49l-0.32 0.07l0.16-0.76l0.23-0.36l0.2-0.64l0.71 0.17l0.38 0.19l0.46 0.05l0.39-0.72l-0.25-0.19l-0.17 0.33l-0.57 0.14l-0.58-0.24l-0.6 0.04l0.34-0.86l0.43-0.27l0.31 0.02l0.68 0.46l0.49-0.18l0.32-0.6l-0.44 0.22l0.16-1.08l0.7-0.03l-0.15-0.31l-0.54 0.11l0.36-1.47l0.37-0.21l-0.15-0.4l0.21-0.23l-0.51 0.03l-0.3-0.16l-0.32 0.2l-0.84-0.2l-0.5-0.52l-0.6-0.36l-0.65-0.2l-0.49-0.71l0.34-0.49l0.65 0.16l0.71 0.05l0.4 0.19l0.87 0.75l0.58 0.22l0.27-0.09l-0.64-0.58l0.06-0.8l-0.49-0.43l0.73-0.02l-0.36-0.37l-0.68 0l-0.47-0.25l-0.48 0.07l-0.11-0.41l0.37-0.6l0.78-0.31l-0.69-0.23l-0.51 0.43l-0.27-0.14l0.29-0.72l-0.18 0.06l-0.09-0.68l-0.48-1.12l0.11 0.69l0.28 0.5l0.03 0.41l-0.3 0.55l-0.24 0.07l0.06 0.62l-0.73 0.29l-0.65-0.18l-0.25-0.4l0.04-0.69l0.23-1.1l0.45-0.7l-0.03-0.23l-0.42 0.64l-0.26 0.07l-0.01-0.46l0.3-0.12l-0.31-0.32l0.48-0.16l0.33-0.47l0.05-0.78l-0.33-0.49l-0.22 0.28l-0.38-0.26l-0.02-0.35l0.39-0.52l-0.15-0.7l-0.29 0.28l-0.36-0.62l0.17-1.2l-0.17-0.38z",
+  states: "M-88.4-31.9l-0.07-1.78l0.37-3.59l-0.1-0.13l2.59 0.01l0.42 2.55l0.3 0.72l-0.25 0.5l0.09 0.38l-0.06 0.39l0.11 0.22l-2.6 0l0.23 0.65l-0.15 0.18M-114.72-34.66l0.19-0.04l0.01-0.33l-0.19-0.07l-0.02-0.38l0.23-0.35l0.06-0.47l0.31-0.21l-0.21-0.23l-0.29-0.67l-0.13-1.34l0.39-0.06l0.22 0.15l0.1-0.21l0-1.01l5.01 0l-0.01 6.86M-85-32.63l0.14 0.33l2.65 0.17l0.17 0.23l0.09-0.53l0.51 0.13M-85.61-37.39l1.29 0l1.21-0.02l-0.23 0.39l0.46 0.25l0.32 0.65l0.65 0.6l0.17 0.36l0.25 0.16l0.08 0.46l0.13 0.08l0.17 0.52l0.22 0.09M-86.82-46.04l2.01 0l0 0.09l-0.01 3.4l0.01 0.4l-0.64 0.11l0.03 0.21l-0.41 0.34l-0.09 0.32l-0.35-0.04l-0.24 0.16l-0.28-0.07l-0.34 0.26l-0.47-0.24l-0.43 0.22l-0.07-0.13l0.61-1.07l-0.15-0.55l0.11-0.23l0.01-3.11M-102.05-43.72l6.74 0.01l0.43 0.22l-0.22 0.39l0.27 0.4l0.22 0.13l-0.01 2.69l-5.58 0l-1.84 0.01M-70.7-47.8l-0.29-0.44l0.02-0.26l-0.11-2.43M-71.22-45.97l-0.16-0.42l-0.42 0.02l-1.69-0.06l0.23-0.94l0.8 0.02l1.17 0.05l0.47-0.24M-71.12-45.69l-0.08-0.24M-92.01-52.95l-0.28 0.06l0 0.86l-0.42 0.26l-0.18 0.45l0.24 0.19l-0.11 0.22l-0.05 0.74l0.27 0.28l0.62 0.33l0.04 0.18l0.6 0.51l0.06 0.47l-5.23 0l0-2.53l-0.41-0.43l0.3-0.47l-0.04-0.57l-0.2-0.49l-0.06-1.39l-0.27-0.79l0.03-0.82l-0.13-0.48M-75.51-43.3l0.09-0.15l0.7-0.46l-0.34-0.35l-0.14-0.36l0.06-0.37l0.44-0.51l0.79 0.48l-0.14 0.4M-74.07-44.58l-0.19 0.21M-75.56-43.2l0-0.03M-84.32-37.39l0.03-0.29l0.27-0.09l0.25-0.32l0.28-0.01l1.28-0.73l0.18 0.04l0.35-0.57l1.39 0.05l4.42-0.01M-78.54-36.01l-1.13-1.16l-1.13-0.02l-0.24-0.4l-1.25-0.06l-0.82 0.24M-96.56-51.83l-7.48-0.02l-0.01-4.52M-94.62-39.88l0 0.63l0.19 1.36l-0.06 2.13l-0.38-0.12l-0.36-0.26l-0.6 0.15l-0.32-0.01l-0.17 0.18l-0.59-0.31l-0.25 0.26l-0.05-0.22l-0.23 0.11l-0.25-0.2l-0.26 0l-0.41-0.2l-0.13 0.11l-0.72-0.33l-0.5-0.06l-0.29-0.21l0-2.38l-3 0l0-0.63M-79.76-46.73l0 0.37l4.4 0l0.25 0.21l0.03 0.32l0.38 0.33M-75.42-43.45l-0.37 0.1l-3.69 0l-1.04 0l0-1.2l0-1.78M-96.45-48.4l-0.18 1.08l0.18 0.3l-0.24-0.23l-0.62-0.29l-0.54 0l-0.17 0.15l-0.48-0.33l-5.55 0l-0.01-2.78l0.02-1.35M-94.49-35.76l0.44 0.11l0 0l0.01 0.63l0 1.22l0.51 0.95l-0.02 0.42l-0.22 0.57l0.07 0.31l-0.22 0.29l0.08 0.14M-106.53-33.55l-0.09-0.26l3.55 0l0.03-2.32l0-3.12l0.04 0M-104.05-47.72l0 2.69M-109.05-45.03l5 0l2 0l0 1.31l0.01 3.85l-0.96-0.01l-3.87 0.01l-2.17-0.01l-0.01-5.15l-2 0.01l0-1.34l0-3.4l0-0.74l6.99 0M-71.8-46.37l-0.06 0.92M-73.66-45.01l0.11-0.41l0.06-1.01M-95.31-43.71l-0.45-0.77l1.17 0.02l2.86-0.06l0.31 0.31l-0.07 0.45l0.12 0.4l0.65 0.65l0.06 0.39l0.55 0.1l-0.25 0.81l0.84 0.66l0 0.51l0.23 0.37l0.16 0.01l-0.03 0.4l-0.26 0.21l-0.07 0l-0.05 0l0 0.28l-0.19 0.34l-0.65 0l0.3-0.34l-0.07-0.28l-4.47 0M-79.48-43.35l-0.01 0.67l0.71-0.54l0.31 0.14l0.29-0.23l0.29 0.17l0.17 0.31l-0.11 0.24l-0.52-0.43l-0.05 0.39l-0.47 0.52l-0.13-0.11l-0.31 0.56l-0.34-0.23l-0.04 0.2l-0.6 0.94l-0.01 0.23l-0.92 0.35l-0.14-0.13l-0.32 0.17l-0.29-0.42l-0.32-0.17l-0.35-0.59l0.04-0.37l0.28-0.03l0.1-0.44l0.19-0.3l0.14 0.2l0.13-0.4l0.29-0.29l0.26 0.02l0.38-0.42l0.23-0.79l-0.07-0.33l0.15-0.09M-91.42-44.21l0.06-0.29l0.24-0.09l0.17-0.56l-0.09-0.43l0.7-0.23l0.16-0.3l0.02-0.41l-0.48-0.53l2.84 0.02M-88.03-40.88l-0.05 0.41l-0.4 0.11l0.02 0.39l-0.46-0.19l-0.21 0.3M-89.73-38.63l0.07 0.14l-0.3 0.2l0.11 0.1l-0.32 0.27l0.11 0.35l-0.25 0.17l-0.2 0.24l-0.06 0.45l-0.18 0.07l-0.12 0.36l-0.22 0.14l0.1 0.2l-0.24 0.28l0.11 0.1l-0.05 0.56l-2.87-0.02M-124.21-46.36l1.06-0.01l3.15 0.01l0 0.01l0 3.94l2.17 1.95l1.58 1.48l1.62 1.57M-75.05-41.71l-0.64-0.01l-0.1-1.63M-91.22-48.4l0.16 0.34l-0.12 0.16l0.12 0.54l0.42 0.31M-95.76-44.48l-0.17-1.16l-0.16-0.09l0.02-0.36l-0.2-0.34l-0.18-0.59M-84.82-42.55l0.38-0.01l0.23 0.39l0.55 0.23l0.35 0.04l0.42-0.2l0.29 0.42M-81.97-40.55l-0.38 0.34l-0.37 0.19l-0.42 0.46l-0.54 0.18l-1.81-0.02l-1.1-0.04l-1.26 0.02l-0.2 0.17l-1.37 0M-89.49-39.25l-0.05 0M-75.99-41.08l-0.05 0M-75.24-41.17l-0.43 0.09M-77.13-41.95l0.09-0.2M-77.12-42.33l0.08 0.18l-0.08-0.18l-0.4-0.24l-0.2-0.26M-83.45-46l-1.36 0.05M-87.59-50.63l-0.26-0.35l0 0l0.07-0.48l-0.36-0.21l0.04-0.14l-0.68-0.14l-0.31-0.18l-1.03-0.28l-0.23-0.29l0 0l-0.07-0.04M-90.31-37.4l2.11 0M-89.53-31.68l-0.32-0.56l0.1-0.4l-1.89 0.01l0.12-0.62l0.61-0.96l-0.2-0.16l0.04-0.49l-0.1-0.14M-111.05-49.76l-0.34-0.39l-0.08 0.3l-0.82-0.04l-0.1 0.17l-0.61-0.01l-0.13-0.45l-0.33-0.13l0.01-0.27l-0.29-0.39l-0.07-0.39l-0.18-0.14l-0.36 0.35l-0.2-0.15l-0.02-0.3l0.25-1.21l-0.63-0.36l-0.38-0.58l-0.39-0.25l0-0.41l-0.33-0.41l0-1.55M-72.46-47.35l0.08-1.16l0.35-0.71l0-0.32l0.45-0.26l-0.05-0.34l0.13-0.38M-73.34-50.51l-0.05 0.52l0.1 0.28l-0.15 0.55l0.19 0.68l-0.01 1.11M-123.55-52.3l0.44 0.11l0.3 0.32l0.05 0.44l0.49 0.16l0.74-0.26l0.35 0.17l0.62-0.19l1.43-0.28l0.14-0.1l2.07 0.01l0.46 0.56l-0.39 0.83l-0.08 0.33l-0.29 0.43l0 0.27l0.32 0.15l-0.13 0.52l0 2.47l-2.97 0M-83.68-39.38l2 0.02M-114.05-39.88l0.01-6.47l2.99-0.01M-117.03-56.37l-0.01 3.86l0.12 0.59M-114.04-46.35l-2.99-0.01",
+  borders: "M-130.22-66.18L-130.58-65.73M-141.00-98.42L-141.00-76.06L-140.53-75.90L-140.45-76.06L-139.97-75.82L-139.68-76.12L-139.08-76.15L-139.19-75.62L-138.70-75.26L-138.63-75.01L-137.59-73.93L-137.44-73.30L-136.81-73.78L-136.58-73.78L-136.32-74.67L-135.47-75.04L-135.05-74.62L-134.95-74.05L-134.44-73.65L-134.30-73.29L-133.82-72.92L-132.23-70.08L-132.34-69.85L-132.03-69.76L-132.11-69.45L-131.87-69.33L-131.82-68.96L-131.58-68.98L-130.74-68.51L-130.41-68.12L-130.10-68.10L-130.02-67.70M-122.79-56.36L-95.16-56.36L-95.15-56.93L-94.86-56.83L-94.81-56.37L-94.62-55.98L-94.06-55.85L-93.71-55.65L-93.00-55.78L-92.50-55.51L-92.41-55.27L-92.17-55.37L-91.52-54.95L-90.84-55.16L-90.74-55.02L-90.09-55.03L-89.99-54.88L-89.27-54.89L-88.38-55.31L-86.43-54.17L-84.88-53.23L-84.56-52.59L-84.19-52.72L-83.98-52.05L-83.62-52.10L-83.47-51.92L-83.59-51.66L-82.55-50.99L-82.14-48.50L-82.41-47.82L-82.55-47.21L-83.07-46.77L-83.14-46.33L-82.69-45.93L-82.44-45.93L-81.28-46.64L-80.25-46.86L-79.04-47.45L-78.91-47.59L-79.17-48.36L-78.72-48.58L-76.82-48.58L-76.46-49.18L-75.18-50.36L-74.71-50.50L-71.52-50.51L-71.33-50.91L-70.90-50.87L-70.70-51.28L-70.30-51.79L-70.25-52.29L-70.01-52.95L-69.24-54.06L-68.83-53.68L-68.24-53.89L-67.81-53.50L-67.78-51.50L-67.43-51.36L-67.47-50.89L-67.12-50.74M-97.15-26.90L-97.36-26.80L-97.80-26.99L-98.28-27.07L-99.11-27.44L-99.44-28.10L-99.51-28.67L-99.76-28.88L-100.30-29.56L-100.66-30.40L-101.57-31.25L-102.27-31.33L-102.73-31.06L-102.89-30.57L-103.26-30.32L-104.11-30.77L-104.50-31.10L-104.68-31.63L-104.98-32.22L-105.52-32.61L-106.45-33.53L-108.21-33.55L-108.22-33.02L-111.04-33.01L-114.84-34.41L-114.72-34.65L-117.13-34.44M-77.37-8.69L-77.48-8.53L-77.21-8.06L-77.35-7.73L-77.54-7.59L-77.70-7.71L-77.90-7.25M-82.88-8.10L-83.02-8.35L-82.86-8.48L-82.92-8.77L-82.73-8.95L-82.94-9.10L-82.94-9.49L-82.57-9.62M-83.64-10.98L-83.81-10.81L-84.17-10.85L-84.35-11.05L-84.70-11.12L-84.91-11.01L-85.59-11.26L-85.74-11.13M-87.34-13.09L-87.06-13.10L-86.71-13.44L-86.73-13.90L-86.33-13.91L-86.04-14.19L-85.79-13.98L-85.37-14.37L-84.98-14.92L-84.86-14.98L-84.54-14.80L-83.87-14.96L-83.54-15.15L-83.16-15.17M-88.30-18.80L-88.52-18.77L-88.81-18.27L-89.14-18.27L-89.16-18.11L-90.99-18.11L-90.99-17.52L-91.41-17.52L-90.71-16.95L-90.42-16.62L-90.45-16.29L-91.74-16.29L-92.19-15.51L-92.08-15.25L-92.23-14.70M-87.81-13.52L-87.72-13.95L-88.15-14.13L-88.45-13.99L-89.06-14.48L-89.36-14.57L-89.17-14.77L-89.22-15.04L-88.98-15.32L-88.23-15.93M-71.78-20.12L-71.66-19.50L-71.81-19.34L-71.74-19.08L-72.00-18.93L-71.76-18.66L-71.77-18.35M-89.16-18.11L-89.24-16.10L-88.89-16.10M-89.36-14.57L-90.10-13.97L-90.10-13.87M-51.65-4.06L-51.99-3.70L-52.70-2.36L-52.97-2.18L-53.77-2.36L-54.13-2.12L-54.62-2.33M-63.01-18.38L-63.12-18.38"
+};
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+const S = CONTENT.stops, rad = Math.PI / 180;
+
+/* ---------- geography: one map unit is one degree of longitude ---------- */
+const Y = lat => -Math.log(Math.tan(Math.PI / 4 + lat * rad / 2)) / rad;
+const latOf = y => (2 * Math.atan(Math.exp(-y * rad)) - Math.PI / 2) / rad;
+const arc = (a, b) => 2 * Math.asin(Math.sqrt(Math.sin((b.lat - a.lat) * rad / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin((b.lon - a.lon) * rad / 2) ** 2));
+const miles = (a, b) => arc(a, b) * 3440.065;
+// Points along the shortest path between two stops.
+const leg = (a, b) => {
+  const d = arc(a, b), pts = [], n = 48;
+  for (let i = 0; i <= n; i++) {
+    const f = i / n, A = Math.sin((1 - f) * d) / Math.sin(d), B = Math.sin(f * d) / Math.sin(d);
+    const x = A * Math.cos(a.lat * rad) * Math.cos(a.lon * rad) + B * Math.cos(b.lat * rad) * Math.cos(b.lon * rad);
+    const y = A * Math.cos(a.lat * rad) * Math.sin(a.lon * rad) + B * Math.cos(b.lat * rad) * Math.sin(b.lon * rad);
+    const z = A * Math.sin(a.lat * rad) + B * Math.sin(b.lat * rad);
+    pts.push([Math.atan2(y, x) / rad, Y(Math.atan2(z, Math.hypot(x, y)) / rad)]);
+  }
+  return pts;
+};
+const legs = S.slice(1).map((s, i) => leg(S[i], s));
+const dists = S.slice(1).map((s, i) => miles(S[i], s));
+const line = pts => pts.length ? "M" + pts.map(p => p[0].toFixed(3) + " " + p[1].toFixed(3)).join("L") : "";
+// t runs from 0 (first stop) to the last stop's number.
+const at = t => {
+  const i = Math.min(legs.length - 1, Math.floor(t)), f = (t - i) * 48, j = Math.min(47, Math.floor(f)), k = f - j, L = legs[i];
+  return { x: L[j][0] + (L[j + 1][0] - L[j][0]) * k, y: L[j][1] + (L[j + 1][1] - L[j][1]) * k, dx: L[j + 1][0] - L[j][0], dy: L[j + 1][1] - L[j][1], i, j };
+};
+
+/* ---------- draw the chart ---------- */
+const map = $("map"), sea = $("sea");
+let grid = "";
+for (let l = -170; l <= -30; l += 10) grid += `M${l} ${Y(5)}V${Y(73)}`;
+for (let p = 10; p <= 70; p += 10) grid += `M-178 ${Y(p)}H-26`;
+let rose = "";
+for (let d = 0; d < 360; d += 5) {
+  const r1 = d % 30 ? (d % 10 ? 6.5 : 6.2) : 5.6, c = Math.cos(d * rad), s = Math.sin(d * rad);
+  rose += `M${(r1 * c).toFixed(2)} ${(r1 * s).toFixed(2)}L${(7 * c).toFixed(2)} ${(7 * s).toFixed(2)}`;
+}
+const waters = [["Pacific Ocean", 26.5, -134], ["Gulf of Alaska", 57.2, -146], ["Atlantic Ocean", 33, -62], ["Hudson Bay", 60, -85.5]];
+const off = { 0: [12, 18, "start"], 1: [-12, 20, "end"], 2: [13, -6, "start"], 3: [-13, 4, "end"], 4: [24, 4, "start"], 5: [-11, -9, "end"] };
+const last = S.length - 1;
+map.innerHTML = `<path class="gr" d="${grid}"/>
+<path class="s1" d="${CHART.land}"/><path class="s2" d="${CHART.land}"/><path class="land" d="${CHART.land}"/>
+<path class="st" d="${CHART.states}"/><path class="st" d="${CHART.borders}"/>
+<g transform="translate(-135 ${Y(37)})"><path class="rose" d="${rose}"/><circle class="rose" r="7"/><circle class="rose" r="5"/><path class="rose" d="M0-9L1 0L0 9L-1 0ZM-5 0H5"/></g>
+${waters.map(w => `<g class="fix" data-x="${w[2]}" data-y="${Y(w[1])}"><text class="water">${w[0]}</text></g>`).join("")}
+<path class="route" d="${legs.map(line).join("")}"/><path class="done" id="done"/>
+${S.slice(0, last).map((s, i) => `<g class="fix pin" data-i="${i}" data-x="${s.lon}" data-y="${Y(s.lat)}"><circle class="hit" r="20"/><circle r="6"/><text x="${off[i] ? off[i][0] : 12}" y="${off[i] ? off[i][1] : 5}" text-anchor="${off[i] ? off[i][2] : "start"}">${esc(s.short)}</text></g>`).join("")}
+<g id="craft"><g class="craft" id="craftin"><path class="arm" d="M-11-11L11 11M11-11L-11 11"/>${[[-12, -12], [12, -12], [-12, 12], [12, 12]].map(p => `<circle class="prop" cx="${p[0]}" cy="${p[1]}" r="8"/>`).join("")}<rect class="hull" x="-6" y="-9" width="12" height="18" rx="5"/><circle class="nose" cy="-6" r="3"/></g></g>`;
+const fixed = [...map.querySelectorAll(".fix")], pins = [...map.querySelectorAll(".pin")];
+
+/* ---------- camera and position ---------- */
+let cur = 0, t = 0, whole = true, frame = 0, cam = null, size = { w: 900, h: 600 }, turn = 0;
+const box = (() => { // the part of the world the whole route needs
+  const xs = legs.flat().map(p => p[0]), ys = legs.flat().map(p => p[1]);
+  return { x0: Math.min(...xs) - 9, x1: Math.max(...xs) + 9, y0: Math.min(...ys) - 5, y1: Math.max(...ys) + 9 };
+})();
+const wideView = () => {
+  const a = size.w / size.h, w = Math.max(box.x1 - box.x0, (box.y1 - box.y0) * a);
+  return { x: (box.x0 + box.x1) / 2, y: (box.y0 + box.y1) / 2, w: Math.min(w, 140) };
+};
+const viewOf = i => whole ? wideView() : { x: S[i].lon, y: Y(S[i].lat), w: S[i].zoom * Math.max(.75, Math.min(1.3, size.w / 700)) };
+const show = () => {
+  const h = cam.w * size.h / size.w, k = cam.w / size.w, p = at(t);
+  map.setAttribute("viewBox", `${(cam.x - cam.w / 2).toFixed(4)} ${(cam.y - h / 2).toFixed(4)} ${cam.w.toFixed(4)} ${h.toFixed(4)}`);
+  for (const g of fixed) g.setAttribute("transform", `translate(${g.dataset.x} ${g.dataset.y}) scale(${k.toFixed(5)})`);
+  const tight = k > .14; // too small for every name: keep the current one
+  pins.forEach((g, i) => { g.querySelector("text").style.display = tight && i !== here() ? "none" : ""; });
+  $("craft").setAttribute("transform", `translate(${p.x.toFixed(4)} ${p.y.toFixed(4)}) scale(${(k * (tight ? .75 : 1)).toFixed(5)})`);
+  if (t % 1) turn = Math.atan2(p.dx, -p.dy) / rad;
+  $("craftin").setAttribute("transform", `rotate(${turn.toFixed(1)})`);
+  const path = []; for (let i = 0; i < p.i; i++) path.push(...legs[i]); path.push(...legs[p.i].slice(0, p.j + 1), [p.x, p.y]);
+  $("done").setAttribute("d", t ? line(path) : "");
+  const la = latOf(p.y), f = (v, a, b) => { const q = Math.abs(v), d = Math.floor(q), m = Math.floor((q - d) * 60); return `${d}° ${String(m).padStart(2, "0")}′ ${v < 0 ? b : a}`; };
+  $("pos").textContent = f(la, "N", "S") + "  " + f(p.x, "E", "W");
+  let sum = 0; dists.forEach((d, i) => { sum += d * Math.max(0, Math.min(1, t - i)); });
+  $("dist").textContent = Math.round(sum).toLocaleString("en-US") + " nautical miles";
+};
+const here = () => cur === last ? pins.findIndex((g, i) => S[i].lat === S[last].lat && S[i].lon === S[last].lon) : cur;
+const move = () => {
+  cancelAnimationFrame(frame);
+  const a = { ...cam }, b = viewOf(cur), t0 = t, t1 = cur, began = performance.now();
+  const jump = Math.hypot(b.x - a.x, b.y - a.y), ms = still.matches ? 0 : Math.min(2600, 700 + 500 * Math.abs(t1 - t0) + jump * 14);
+  const go = now => {
+    const r = ms ? Math.min(1, Math.max(0, (now - began) / ms)) : 1, e = r < .5 ? 4 * r ** 3 : 1 - (2 - 2 * r) ** 3 / 2;
+    t = t0 + (t1 - t0) * e;
+    const c = whole ? null : at(t), bump = whole ? 0 : Math.sin(Math.PI * e) * jump * .9;
+    cam = { x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e, w: a.w + (b.w - a.w) * e + bump };
+    if (c && t0 !== t1 && Math.abs(t1 - t0) === 1) { const m = Math.sin(Math.PI * e); cam.x += (c.x - cam.x) * m; cam.y += (c.y - cam.y) * m; }
+    if (r === 1) { t = t1; cam = b; }
+    show();
+    if (r < 1) frame = requestAnimationFrame(go);
+  };
+  go(began);
+};
+
+/* ---------- stops, timeline and buttons ---------- */
+$("cards").innerHTML = S.map(s => `<article class="card"><p class="when">${esc(s.when)}</p><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p><ul>${s.facts.map(f => `<li>${esc(f)}</li>`).join("")}</ul></article>`).join("");
+$("years").innerHTML = S.map((s, i) => `<button type="button" data-i="${i}" id="year-${i}" aria-label="${esc(s.year + ", " + s.place)}">${esc(s.year)}<span>${esc(s.short === s.year ? "Chief" : s.short)}</span></button>`).join("");
+const cards = [...$("cards").children], years = [...$("years").children];
+const mark = () => {
+  cards.forEach((c, i) => c.classList.toggle("on", i === cur));
+  years.forEach((c, i) => c.setAttribute("aria-current", i === cur));
+  pins.forEach((c, i) => c.classList.toggle("on", i === here()));
+  $("prev").textContent = cur ? "Back" : "Go to now";
+  $("nextstop").textContent = cur === last ? "Start over" : "Next stop";
+  $("whole").textContent = whole ? "Zoom in" : "Whole route";
+};
+let timer = 0;
+const halt = () => { clearInterval(timer); timer = 0; $("fly").textContent = "Fly it"; };
+const to = (i, zoom) => { cur = (i + S.length) % S.length; if (zoom) whole = false; mark(); move(); };
+$("prev").onclick = () => { halt(); to(cur - 1, true); };
+$("nextstop").onclick = () => { halt(); to(cur + 1, true); };
+$("years").onclick = e => { const b = e.target.closest("button"); if (b) { halt(); to(+b.dataset.i, true); } };
+map.addEventListener("click", e => { const g = e.target.closest(".pin"); if (g) { halt(); to(+g.dataset.i, true); } });
+$("whole").onclick = () => { whole = !whole; mark(); move(); };
+$("fly").onclick = () => {
+  if (timer) return halt();
+  if (cur === last) { cur = 0; t = 0; }
+  to(cur + 1, true); $("fly").textContent = "Pause";
+  timer = setInterval(() => { if (cur === last) return halt(); to(cur + 1, true); if (cur === last) halt(); }, 7000);
+};
+$("chart").addEventListener("keydown", e => {
+  if (e.key === "ArrowRight") { halt(); to(cur + 1, true); e.preventDefault(); }
+  if (e.key === "ArrowLeft") { halt(); to(cur - 1, true); e.preventDefault(); }
+});
+const fit = () => { const r = sea.getBoundingClientRect(); if (!r.width || !r.height) return; size = { w: r.width, h: r.height }; cancelAnimationFrame(frame); t = cur; cam = viewOf(cur); show(); };
+// Open on today, with the whole route drawn.
+cur = last; t = last; cam = wideView(); mark(); show(); fit();
+const seaWatch = new ResizeObserver(fit); seaWatch.observe(sea);
+
+/* ---------- pick a subject ---------- */
+let sub = CONTENT.subjects[0].id;
+$("subs").innerHTML = CONTENT.subjects.map(s => `<button type="button" id="sub-${s.id}" data-id="${s.id}">${esc(s.name)}<b>${CONTENT.proof.filter(p => p.for.includes(s.id)).length}</b></button>`).join("");
+$("proof").innerHTML = CONTENT.proof.map(p => `<li><strong>${esc(p.what)}</strong><span>${esc(p.where)}</span></li>`).join("");
+const rows = [...$("proof").children], subs = [...$("subs").children];
+const wire = () => {
+  const o = $("web").getBoundingClientRect(), b = subs.find(x => x.dataset.id === sub).getBoundingClientRect();
+  const x1 = b.right - o.left, y1 = b.top + b.height / 2 - o.top;
+  $("wires").innerHTML = rows.filter(r => r.classList.contains("hit")).map(r => {
+    const c = r.getBoundingClientRect(), x2 = c.left - o.left + 2, y2 = c.top - o.top + 22, m = (x1 + x2) / 2;
+    return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)}C${m.toFixed(1)} ${y1.toFixed(1)} ${m.toFixed(1)} ${y2.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}"/>`;
+  }).join("");
+};
+const pick = id => {
+  sub = id;
+  subs.forEach(b => b.setAttribute("aria-pressed", b.dataset.id === id));
+  rows.forEach((r, i) => r.classList.toggle("hit", CONTENT.proof[i].for.includes(id)));
+  wire();
+};
+$("subs").onclick = e => { const b = e.target.closest("button"); if (b) pick(b.dataset.id); };
+pick(sub);
+const webWatch = new ResizeObserver(wire); webWatch.observe($("web"));
+let queued = 0; addEventListener("scroll", () => { if (!queued) queued = requestAnimationFrame(() => { queued = 0; wire(); }); }, { passive: true });
+
+/* ---------- port study ---------- */
+const top1 = Math.max(...CONTENT.ports.map(p => p.score));
+const bars = key => {
+  const list = [...CONTENT.ports].sort((a, b) => key === "risk" ? b.score - a.score || a.cargo - b.cargo : a.cargo - b.cargo);
+  $("bars").innerHTML = list.map(p => `<li class="${p.risk}"><span>${esc(p.name)}</span><span class="track"><i style="width:${(p.score / top1 * 100).toFixed(1)}%"></i></span><b>${p.score}</b></li>`).join("");
+  $("byrisk").setAttribute("aria-pressed", key === "risk"); $("bycargo").setAttribute("aria-pressed", key !== "risk");
+};
+$("byrisk").onclick = () => bars("risk"); $("bycargo").onclick = () => bars("cargo");
+bars("risk");
+
+/* ---------- off duty ---------- */
+document.querySelectorAll("[data-life]").forEach(box => {
+  const l = CONTENT.life[box.dataset.life];
+  box.innerHTML = `<h3>${esc(l.title)}</h3><p>${esc(l.text)}</p><ul>${l.facts.map(f => `<li>${esc(f)}</li>`).join("")}</ul>`;
+});
+// The slider shows more or less of the finished anchor, one layer at a time.
+const print = () => {
+  const n = +$("layers").value, tall = n * 6;
+  $("printclip").setAttribute("y", 198 - tall); $("printclip").setAttribute("height", tall);
+  $("head").setAttribute("transform", `translate(${n % 20 ? (n % 2 ? 22 : -22) : 0} ${118 - tall})`);
+};
+$("layers").oninput = print; print();
+
+/* ---------- lists ---------- */
+$("edu").innerHTML = CONTENT.education.map(e => `<li><b>${esc(e.year)}</b><h3>${esc(e.what)}</h3><span>${esc(e.where)}<br>${esc(e.note)}</span></li>`).join("");
+for (const id of ["awards", "community"]) $(id).innerHTML = CONTENT[id].map(x => `<li>${esc(x)}</li>`).join("");
+}
+</script>
+<button class="btn" id="orbitplay" type="button" hidden>Start the orbit</button>
+<script>
+/* NIGHT ORBIT: draws the Earth behind the page. It reads nothing from the page and changes nothing on it.
+   The three pictures of the Earth are based on NASA imagery and come with the three.js examples. */
+{
+const SECONDS_PER_ORBIT = 240; // smaller is faster
+const canvas = document.getElementById("orbit"), playButton = document.getElementById("orbitplay");
+const gl = canvas.getContext("webgl2", { antialias: false, alpha: false, powerPreference: "low-power" });
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const paint = `#version 300 es
+precision highp float;
+uniform vec2 size; uniform mat3 view; uniform float drift, ready;
+uniform sampler2D day, lights, clouds;
+out vec4 color;
+const float PI = 3.14159265;
+float hash(vec2 p){ uvec2 q = uvec2(p) * uvec2(1597334673u, 3812015801u); uint k = (q.x ^ q.y) * 1597334673u; k ^= k >> 15; k *= 2246822519u; k ^= k >> 13; return float(k >> 8) / 16777216.; }
+vec3 look(sampler2D t, vec2 uv, vec2 dx, vec2 dy){ return textureGrad(t, uv, dx, dy).rgb; }
+void main(){
+  vec2 px = gl_FragCoord.xy;
+  float radius = max(size.y * .86, size.x * .52);
+  vec2 centre = vec2(size.x * .5, size.y * .80 - radius);
+  vec2 p = (px - centre) / radius;
+  float d = length(p);
+  vec3 sun = normalize(vec3(-.86, .48, -.16));
+  // stars
+  vec3 c = vec3(.004, .008, .018);
+  vec2 cell = floor(px / 3.0); float s = hash(cell);
+  if (s > .9965) { vec2 q = fract(px / 3.0) - .5; c += vec3(.85, .92, 1.) * pow((s - .9965) / .0035, 2.) * smoothstep(.5, .1, length(q)); }
+  vec3 n = vec3(p, sqrt(max(0., 1. - d * d)));
+  vec3 g = view * n;
+  vec2 uv = vec2(atan(g.y, g.x) / (2. * PI) + .5, .5 - asin(clamp(g.z, -1., 1.)) / PI);
+  vec2 dx = dFdx(uv), dy = dFdy(uv); dx.x -= round(dx.x); dy.x -= round(dy.x);
+  float lit = dot(vec3(d > 1. ? p / d : p, n.z), sun);
+  if (d < 1.) {
+    vec3 land = look(day, uv, dx, dy), lamp = look(lights, uv, dx, dy);
+    float cloud = smoothstep(.12, .95, look(clouds, uv + vec2(drift, 0.), dx, dy).r);
+    float sunlit = smoothstep(-.10, .30, lit);
+    float water = smoothstep(.02, .12, land.b - land.r);
+    vec3 h = normalize(sun + vec3(0., 0., 1.));
+    vec3 bright = min(pow(land, vec3(.85)) * 1.15, vec3(.74, .78, .84)) + water * vec3(1., .85, .65) * pow(max(dot(n, h), 0.), 40.) * .45;
+    bright = mix(bright, vec3(.96, .97, 1.), cloud * .88) * (.12 + .95 * max(lit, 0.) + .1 * sunlit);
+    bright *= mix(vec3(1.25, .8, .55), vec3(1.), smoothstep(0., .28, lit));
+    float town = smoothstep(.20, .75, lamp.g);
+    vec3 dark = land * vec3(.030, .045, .085) + cloud * vec3(.018, .024, .038) + town * vec3(1., .74, .38) * 1.25 * (1. - cloud * .65);
+    vec3 earth = mix(dark, bright, sunlit);
+    float rim = pow(1. - n.z, 3.2);
+    earth += rim * vec3(.25, .55, 1.) * (.10 + .95 * smoothstep(-.3, .5, lit));
+    float edge = smoothstep(1., 1. - 1.5 / radius, d);
+    c = mix(c, earth * ready, edge);
+  }
+  // the thin blue line of air
+  float air = exp(-max(d - 1., 0.) * 38.) * step(1. - 1.5 / radius, d);
+  c += air * vec3(.22, .52, 1.) * (.10 + .85 * smoothstep(-.35, .5, lit));
+  color = vec4(pow(c, vec3(.92)), 1.);
+}`;
+const start = () => {
+  const make = (type, text) => { const s = gl.createShader(type); gl.shaderSource(s, text); gl.compileShader(s); return s; };
+  const prog = gl.createProgram();
+  gl.attachShader(prog, make(gl.VERTEX_SHADER, "#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}"));
+  gl.attachShader(prog, make(gl.FRAGMENT_SHADER, paint));
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { console.warn(gl.getProgramInfoLog(prog)); return; }
+  gl.useProgram(prog); gl.bindVertexArray(gl.createVertexArray());
+  const at = name => gl.getUniformLocation(prog, name);
+  const where = { size: at("size"), view: at("view"), drift: at("drift"), ready: at("ready") };
+  let loaded = 0, shown = 0, clock = 2, before = 0, moving = !calm.matches, loop = 0;
+  ["day", "lights", "clouds"].forEach((name, i) => {
+    const t = gl.createTexture(), img = new Image();
+    gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array(3));
+    gl.uniform1i(at(name), i);
+    img.onload = () => {
+      gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      const ext = gl.getExtension("EXT_texture_filter_anisotropic");
+      if (ext) gl.texParameteri(gl.TEXTURE_2D, ext.TEXTURE_MAX_ANISOTROPY_EXT, 4);
+      if (++loaded === 3 && !moving) { shown = 1; draw(); }
+    };
+    img.src = "earth-" + name + ".jpg";
+  });
+  const draw = () => {
+    // Fly the space station's path: tilted 51.6 degrees, with the ground coming toward you.
+    const a = clock / SECONDS_PER_ORBIT * 2 * Math.PI, tilt = 51.6 * Math.PI / 180, turn = -2.07 - a / 7;
+    const spot = (x, y, z) => [x * Math.cos(turn) - y * Math.sin(turn), x * Math.sin(turn) + y * Math.cos(turn), z];
+    const over = spot(Math.cos(a), Math.sin(a) * Math.cos(tilt), Math.sin(a) * Math.sin(tilt));
+    const ahead = spot(-Math.sin(a), Math.cos(a) * Math.cos(tilt), Math.cos(a) * Math.sin(tilt));
+    const right = [ahead[1] * over[2] - ahead[2] * over[1], ahead[2] * over[0] - ahead[0] * over[2], ahead[0] * over[1] - ahead[1] * over[0]];
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform2f(where.size, canvas.width, canvas.height);
+    gl.uniformMatrix3fv(where.view, false, [...right, ...ahead, ...over]);
+    gl.uniform1f(where.drift, clock * .00012); gl.uniform1f(where.ready, shown);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+  const tick = now => {
+    loop = requestAnimationFrame(tick);
+    if (now - before < 30) return; // about 30 pictures a second is smooth and easy on a battery
+    const gap = Math.min(.1, (now - before) / 1000); before = now;
+    clock += gap; if (loaded === 3) shown = Math.min(1, shown + gap);
+    draw();
+  };
+  const run = on => { cancelAnimationFrame(loop); moving = on; if (on) loop = requestAnimationFrame(tick); playButton.textContent = on ? "Pause the orbit" : "Start the orbit"; };
+  const fitOrbit = () => { const q = Math.min(1.5, devicePixelRatio || 1); canvas.width = Math.round(innerWidth * q); canvas.height = Math.round(innerHeight * q); draw(); };
+  addEventListener("resize", fitOrbit); fitOrbit();
+  playButton.hidden = !calm.matches; // only for people whose device asks for less motion
+  playButton.onclick = () => run(!moving);
+  run(moving);
+};
+if (gl) start();
+}
+</script>
+</body>
+</html>
