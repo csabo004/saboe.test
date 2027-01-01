@@ -129,13 +129,13 @@ nav a:hover{text-decoration:underline}
 }
 
 /* ---- the port study ---- */
-#research{background:var(--deep);color:var(--ondeep)}
-#research .lead{color:var(--deepsoft)}
+.study-bg{background:var(--deep);color:var(--ondeep)}
+.study-bg .lead{color:var(--deepsoft)}
 .study{display:grid;gap:34px}
 .sort{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
 .sort button{border:2px solid #fff;background:transparent;border-radius:4px;padding:8px 14px;font-weight:700;font-size:15px}
 .sort button[aria-pressed=true]{background:#fff;color:#0c4a75}
-#research :focus-visible{outline-color:#fff}
+.study-bg :focus-visible{outline-color:#fff}
 .bars li{display:grid;grid-template-columns:minmax(0,11.5em) minmax(0,1fr) 3em;gap:12px;align-items:center;padding:5px 0;font-size:15px;line-height:1.25}
 .bars i{display:block;height:20px;background:#7fc3ea;min-width:4px}
 .bars .High i{background:#f4dc98}.bars .Low i{background:#4f8db4}
@@ -189,12 +189,11 @@ footer .in{display:grid;gap:14px}
 :root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 body{background:#02050b}
 #orbit{position:fixed;inset:0;width:100%;height:100%;z-index:-1;display:block;pointer-events:none}
-main{padding-top:44vh}
-main>section{margin-bottom:22vh}main>section:last-child{margin-bottom:30vh}
-#chart,#skills,#credentials,#offduty{background:#050d16d1}
+.panel{min-height:100vh}#tab-career{padding-top:44vh}
+.panel>section{margin-bottom:22vh}.panel>section:last-child{margin-bottom:30vh}
+#chart,#skills,#honors,#credentials,#offduty{background:#050d16d1}
 #chart{border-top:3px solid var(--ink)}
 .sea{background:#0a1a24c7}
-#research{background:#062338d6}
 #orbitplay{position:fixed;right:14px;bottom:14px;z-index:5}
 /* ==== COLOR SCHEME: steel, slate and astronaut-suit orange. Change a color here and the whole page follows. ==== */
 :root{
@@ -205,7 +204,7 @@ main>section{margin-bottom:22vh}main>section:last-child{margin-bottom:30vh}
   --shoal1:#13222f; --shoal2:#1f3a4f; --rule:#e6ebf033}
 .sea{background:#0b131bc7}
 .card .when{color:#ff9a4d}
-#research{background:#0d1a26d9}
+.study-bg{background:#0d1a26d9}
 .big{color:#ff7a1a}.paper{background:#ff7a1a;color:#140a02}
 .bars i{background:#8fa3b5}.bars .High i{background:#ff7a1a}.bars .Low i{background:#4d6070}
 .key span:nth-child(1) i{background:#ff7a1a!important}.key span:nth-child(2) i{background:#8fa3b5!important}.key span:nth-child(3) i{background:#4d6070!important}
@@ -219,20 +218,61 @@ nav{position:sticky;top:0;z-index:10;border-bottom:1px solid var(--rule)}
 nav .in{justify-content:safe center;position:relative}
 nav a{text-transform:uppercase;letter-spacing:.06em;font-size:14px;padding:14px 0 11px;border-bottom:3px solid transparent}
 nav a[aria-current]{color:#ff9a4d;border-bottom-color:var(--mag)}
-main>section{scroll-margin-top:60px}
 .subs{top:72px!important}
 /* ==== MAP: drag with the left mouse button, zoom with the wheel. ==== */
 #map{cursor:grab;user-select:none;-webkit-user-select:none}
 #map.held,#map.held .pin{cursor:grabbing}
+/* ==== PAGES: each tab at the top shows its own page. ==== */
+.panel[hidden]{display:none}
+.top{min-height:42vh;background:linear-gradient(to top,#02050bd9,#02050b00 75%);display:flex;flex-direction:column;justify-content:flex-end;padding:0 max(5vw,18px) 34px;text-shadow:0 2px 18px #02050b,0 0 4px #02050b}
+.top h1{font-size:clamp(44px,7vw,92px);line-height:1;letter-spacing:-.03em}
+.top p{font-size:clamp(17px,1.6vw,21px);margin-top:12px}
+#honors .two{margin-top:0}
+.sub{font-size:24px;margin:52px 0 12px}
+.train{border-top:1px solid var(--rule)}
+.train li{display:grid;gap:2px 28px;padding:11px 0;border-bottom:1px solid var(--rule)}.train span{color:var(--soft)}
+@media(min-width:760px){.train li{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
+/* ==== RESEARCH: the port map and the scoring form. ==== */
+.panel>#findings,.panel>#portmapbox,.panel>#grading{margin-bottom:0}
+.split{display:grid;gap:30px}.split .big{margin-top:0}
+@media(min-width:900px){.split{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:70px}}
+.mapgrid{display:grid;border-block:3px solid var(--ink)}
+.psea{position:relative;height:clamp(400px,68vh,640px);overflow:hidden;background:var(--bg)}
+#pmap{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+#pmap.held,#pmap.held *{cursor:grabbing}
+.port{cursor:pointer}.port circle{stroke:#05090e;stroke-width:1.5;fill-opacity:.9}
+.port.High circle,.key .h{fill:#ff7a1a;background:#ff7a1a}.port.Medium circle,.key .m{fill:#8fa3b5;background:#8fa3b5}.port.Low circle,.key .l{fill:#5d7388;background:#5d7388}
+.bars .Low i{background:#5d7388}
+.port.on circle{stroke:#fff;stroke-width:3}
+.port text{font:700 14px B612,"Segoe UI",Verdana,sans-serif;fill:var(--ink);stroke:#0b131b;stroke-width:4px;paint-order:stroke;stroke-linejoin:round}
+.port .tie{stroke:var(--ink);stroke-width:1.5}.port .spot{fill:var(--ink);stroke:none;fill-opacity:1}
+.port:focus{outline:none}.port:focus-visible circle{stroke:#fff;stroke-width:4}
+.insets{position:absolute;left:10px;bottom:10px;display:flex;gap:8px}
+.insets figure{margin:0;cursor:pointer;border:2px solid var(--line);background:var(--bg);border-radius:4px;overflow:hidden}
+.insets svg{display:block;width:clamp(96px,13vw,150px);height:clamp(64px,8vw,92px)}
+.insets figcaption{font-size:12px;padding:2px 8px 4px}
+.pinfo{padding:26px max(5vw,18px);display:grid;gap:26px;align-content:space-between;background:#0b131be8}
+.pinfo h3{font-size:26px;line-height:1.15}.pinfo .num{font-size:60px;font-weight:700;line-height:1.05;letter-spacing:-.03em;margin-top:10px;font-variant-numeric:tabular-nums}
+.pinfo .lvl{font-weight:700}.pinfo .rankline{color:var(--soft);font-size:15px}.pinfo .why{margin-top:14px}
+.legend{border-top:1px solid var(--rule);padding-top:18px;font-size:15px}.legend svg{display:block;height:96px;width:100%;max-width:300px}
+.legend text{font:13px B612,"Segoe UI",Verdana,sans-serif;fill:var(--soft)}.legend circle{fill:none;stroke:var(--ink);stroke-width:1.5}
+@media(min-width:940px){.psea{height:auto;min-height:clamp(400px,68vh,640px)}.mapgrid{grid-template-columns:minmax(0,1fr) minmax(300px,27%)}.pinfo{border-left:3px solid var(--ink);padding:26px 28px}}
+.qs{counter-reset:q;margin:30px 0 0;border-top:3px solid var(--ink)}
+.qs li{counter-increment:q;display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:2px 10px;padding:13px 0;border-bottom:1px solid var(--rule)}
+.qs li::before{content:counter(q);font-weight:700;font-size:20px;color:#ff9a4d;line-height:1.3}
+.qs span{display:block;color:var(--soft);font-size:15px}.qs b{grid-column:2;color:#ffb27a;font-size:15px}
+@media(min-width:760px){.qs li{grid-template-columns:2.6em minmax(0,1.6fr) minmax(0,1fr);gap:2px 24px}.qs b{grid-column:3}}
+#ranking .sort{margin-top:26px}
 </style>
 </head>
 <body>
 <canvas id="orbit" aria-hidden="true"></canvas>
-<nav aria-label="Sections"><div class="in">
-  <a href="#chart">Career chart</a><a href="#skills">Skills</a><a href="#research">Research</a><a href="#credentials">Credentials</a><a href="#offduty">Off duty</a><a href="#next">What's next</a>
+<nav aria-label="Pages"><div class="in">
+  <a href="#career">Career</a><a href="#education">Education</a><a href="#research">Research</a><a href="#personal">Personal life</a>
 </div></nav>
 
 <main>
+<div class="panel" id="tab-career">
 <section id="chart" aria-label="Career chart">
   <div class="hero">
     <header>
@@ -270,33 +310,91 @@ main>section{scroll-margin-top:60px}
   </div>
 </div></section>
 
-<section id="research" class="band"><div class="in study">
-  <div>
-    <h2>The busiest port isn't the riskiest one</h2>
-    <p class="lead">In March 2024 the container ship Dali struck Baltimore's Francis Scott Key Bridge and brought it down. For my Johns Hopkins capstone I scored the 15 most important US container ports on the same kind of risk: what ships have to pass on the way in.</p>
-    <p class="big" id="bignum">6th</p>
-    <p class="lead">Virginia's place by cargo loaded. It came first for risk.</p>
-    <a class="paper" href="https://jscholarship.library.jhu.edu/items/8356fd4b-d08e-485d-a5b6-1b269178062d">Read the published paper</a>
-  </div>
-  <div>
-    <div class="sort" role="group" aria-label="Sort the ports">
-      <button type="button" id="byrisk" aria-pressed="true">Sort by risk score</button>
-      <button type="button" id="bycargo" aria-pressed="false">Sort by cargo loaded</button>
-    </div>
-    <ol class="bars" id="bars"></ol>
-    <p class="key"><span><i style="background:#f4dc98"></i>High risk</span><span><i style="background:#7fc3ea"></i>Medium</span><span><i style="background:#4f8db4"></i>Low</span></p>
-  </div>
-</div></section>
-
-<section id="credentials" class="band"><div class="in">
-  <h2>Two degrees, with one more to come</h2>
-  <ul class="edu" id="edu"></ul>
+<section id="honors" class="band"><div class="in">
   <div class="two">
     <div><h3>Service awards</h3><ul id="awards"></ul></div>
     <div><h3>Professional community</h3><ul id="community"></ul></div>
   </div>
 </div></section>
 
+<section id="next" class="band"><div class="in next">
+  <div>
+    <h2>What I'm working toward</h2>
+    <p style="margin-top:14px">My rating covers the whole uncrewed enterprise for national security, from aircraft to vessels to the data behind them. I'm also learning to build websites and dashboards by directing AI with well-written prompts. This site is my first.</p>
+  </div>
+  <ul><li>Uncrewed aircraft</li><li>Counter-drone</li><li>Maritime uncrewed tech</li><li>Emerging technology</li><li>Data analytics</li><li>Building with AI</li></ul>
+</div></section>
+</div>
+
+<div class="panel" id="tab-education">
+<header class="top"><h1>Education</h1><p>Degrees, training and certificates</p></header>
+<section id="credentials" class="band"><div class="in">
+  <h2>Two degrees, with one more to come</h2>
+  <ul class="edu" id="edu"></ul>
+  <h3 class="sub">Training and certificates</h3>
+  <ul class="train" id="train"></ul>
+</div></section>
+
+</div>
+
+<div class="panel" id="tab-research">
+<header class="top"><h1>Research</h1><p>Port Risk Assessment, Johns Hopkins, 2025</p></header>
+<section id="findings" class="band study-bg"><div class="in">
+  <div class="split">
+    <div>
+      <h2>The busiest port isn't the riskiest one</h2>
+      <p class="lead">In March 2024 the container ship Dali struck Baltimore's Francis Scott Key Bridge and brought it down. For my Johns Hopkins capstone I scored the 15 most important US container ports on the same kind of risk: what ships have to pass on the way in.</p>
+    </div>
+    <div>
+      <p class="big">38.5</p>
+      <p class="lead">Virginia's risk score, the highest of the 15. It ranks 6th by cargo loaded.</p>
+      <a class="paper" href="https://jscholarship.library.jhu.edu/items/8356fd4b-d08e-485d-a5b6-1b269178062d">Read the published paper</a>
+    </div>
+  </div>
+</div></section>
+
+<section id="portmapbox" class="study-bg" aria-label="Map of the 15 ports">
+  <div class="mapgrid">
+    <div class="psea" id="psea">
+      <svg id="pmap" role="group" aria-label="Map of the United States. Each circle is a port, and its size shows the risk score."></svg>
+      <div class="insets"><figure data-n="Honolulu"><svg id="inset-hi" aria-hidden="true"></svg><figcaption>Hawaii</figcaption></figure><figure data-n="San Juan"><svg id="inset-pr" aria-hidden="true"></svg><figcaption>Puerto Rico</figcaption></figure></div>
+      <div class="tools"><button class="btn" id="pwhole" type="button">Whole map</button></div>
+    </div>
+    <div class="pinfo">
+      <div id="pcard" aria-live="polite"></div>
+      <div class="legend">
+        <svg id="plegend" role="img" aria-label="Circle sizes for scores of 3, 20 and 38.5"></svg>
+        <p>A bigger circle means a higher score. Twice the score gets twice the area.</p>
+        <p class="key"><span><i class="h"></i>High, 21 and up</span><span><i class="m"></i>Medium, 11 to 20</span><span><i class="l"></i>Low, 1 to 10</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="grading" class="band study-bg"><div class="in">
+  <h2>How I graded each port</h2>
+  <p class="lead">Every port got the same 11 questions about the trip from the ocean to its terminals. Each answer adds points, and the total is the score. More points mean more things a ship could hit, or that could go wrong, on the way in.</p>
+  <ol class="qs" id="qs"></ol>
+  <div class="two">
+    <div><h3>A score of 3: Seattle</h3><p>No bridge or tunnel crosses the way in, so most questions add nothing. The 3 points are for cargo, because Seattle loads more than the average port.</p></div>
+    <div><h3>A score of 38.5: Virginia</h3><p>Six bridges and tunnels are in the way. The trip to the Richmond terminal also has 14.5 miles of narrow channel. At half a point per half mile, the channel alone adds 14.5 points.</p></div>
+  </div>
+</div></section>
+
+<section id="ranking" class="band study-bg"><div class="in">
+  <h2>All 15 ports, side by side</h2>
+  <div class="sort" role="group" aria-label="Sort the ports">
+    <button type="button" id="byrisk" aria-pressed="true">Sort by risk score</button>
+    <button type="button" id="bycargo" aria-pressed="false">Sort by cargo loaded</button>
+  </div>
+  <ol class="bars" id="bars"></ol>
+  <p class="key"><span><i class="h"></i>High risk</span><span><i class="m"></i>Medium</span><span><i class="l"></i>Low</span></p>
+</div></section>
+
+</div>
+
+<div class="panel" id="tab-personal">
+<header class="top"><h1>Personal life</h1><p>Drones, 3D printing and a blue heeler</p></header>
 <section id="offduty" class="band"><div class="in">
   <h2>Off duty, I fly, I print and I keep up with Dixie</h2>
   <div class="life">
@@ -350,13 +448,7 @@ main>section{scroll-margin-top:60px}
   </div>
 </div></section>
 
-<section id="next" class="band"><div class="in next">
-  <div>
-    <h2>What I'm working toward</h2>
-    <p style="margin-top:14px">My rating covers the whole uncrewed enterprise for national security, from aircraft to vessels to the data behind them. I'm also learning to build websites and dashboards by directing AI with well-written prompts. This site is my first.</p>
-  </div>
-  <ul><li>Uncrewed aircraft</li><li>Counter-drone</li><li>Maritime uncrewed tech</li><li>Emerging technology</li><li>Data analytics</li><li>Building with AI</li></ul>
-</div></section>
+</div>
 </main>
 
 <footer class="band"><div class="in">
@@ -429,29 +521,29 @@ const CONTENT = {
     { id: "lead",     name: "Operations and leadership" }
   ],
 
-  // The proof. "for" lists the subjects each line supports.
+  // The proof. "for" lists the subjects each line supports. Lines marked course also show on the Education tab.
   proof: [
     { what: "Robotics Mission Specialist rating", where: "US Coast Guard, now", for: ["uncrewed", "counter", "lead"] },
-    { what: "Robotics Operator/Maintainer Training", where: "Carnegie Mellon NREC, 2026", for: ["uncrewed", "eng"] },
-    { what: "FAA Part 107 remote pilot, with DC SFRA certification", where: "FAA", for: ["uncrewed"] },
-    { what: "Extended drone operations over water, hand launch and recovery", where: "Certification", for: ["uncrewed", "lead"] },
-    { what: "Four small-drone and counter-drone certificates", where: "Joint Knowledge Online", for: ["uncrewed", "counter"] },
-    { what: "Site Vulnerability Assessment certificate", where: "DroneSec", for: ["counter"] },
-    { what: "Robotics Foundations 1: Robot Modeling", where: "Certificate", for: ["uncrewed"] },
-    { what: "Drones for Agriculture: Advanced Sensing and Analysis", where: "edX", for: ["uncrewed", "geo"] },
+    { course: true, what: "Robotics Operator/Maintainer Training", where: "Carnegie Mellon NREC, 2026", for: ["uncrewed", "eng"] },
+    { course: true, what: "FAA Part 107 remote pilot, with DC SFRA certification", where: "FAA", for: ["uncrewed"] },
+    { course: true, what: "Extended drone operations over water, hand launch and recovery", where: "Certification", for: ["uncrewed", "lead"] },
+    { course: true, what: "Four small-drone and counter-drone certificates", where: "Joint Knowledge Online", for: ["uncrewed", "counter"] },
+    { course: true, what: "Site Vulnerability Assessment certificate", where: "DroneSec", for: ["counter"] },
+    { course: true, what: "Robotics Foundations 1: Robot Modeling", where: "Certificate", for: ["uncrewed"] },
+    { course: true, what: "Drones for Agriculture: Advanced Sensing and Analysis", where: "edX", for: ["uncrewed", "geo"] },
     { what: "M.S. in Geospatial Intelligence", where: "Johns Hopkins, 2025", for: ["geo", "data"] },
     { what: "Published research: Port Risk Assessment", where: "Johns Hopkins, 2025", for: ["geo", "lead"] },
     { what: "ArcGIS Pro, Site Scan, Drone2Map, StoryMaps and Survey123", where: "Esri tools", for: ["geo", "data", "uncrewed"] },
-    { what: "Data Analytics, levels 1 and 2", where: "Coast Guard", for: ["data"] },
-    { what: "Power BI: data models and reports", where: "Microsoft", for: ["data"] },
-    { what: "Artificial Intelligence Concepts", where: "University of Oxford, 2025", for: ["data"] },
+    { course: true, what: "Data Analytics, levels 1 and 2", where: "Coast Guard", for: ["data"] },
+    { course: true, what: "Power BI: data models and reports", where: "Microsoft", for: ["data"] },
+    { course: true, what: "Artificial Intelligence Concepts", where: "University of Oxford, 2025", for: ["data"] },
     { what: "Electrical lead supervisor", where: "Air Station Sitka, 2019 to 2022", for: ["eng", "lead"] },
     { what: "Electrician, 270-foot cutter", where: "Boston, 2016 to 2019", for: ["eng", "lead"] },
-    { what: "Electrician's certificate", where: "Stratford Career Institute", for: ["eng"] },
+    { course: true, what: "Electrician's certificate", where: "Stratford Career Institute", for: ["eng"] },
     { what: "Equipment specialist, patrol boats", where: "Baltimore, from 2022", for: ["acq", "eng"] },
-    { what: "Contracting Officer's Representative, Tier 2", where: "Defense Acquisition University", for: ["acq"] },
-    { what: "Project management professional training", where: "Training", for: ["acq", "lead"] },
-    { what: "Incident command: ICS 100, 200, 700, 800 and 2200", where: "FEMA", for: ["lead"] },
+    { course: true, what: "Contracting Officer's Representative, Tier 2", where: "Defense Acquisition University", for: ["acq"] },
+    { course: true, what: "Project management professional training", where: "Training", for: ["acq", "lead"] },
+    { course: true, what: "Incident command: ICS 100, 200, 700, 800 and 2200", where: "FEMA", for: ["lead"] },
     { what: "Patrol boat crew, USCGC Pompano", where: "Sabine Pass, 2015 to 2016", for: ["lead"] }
   ],
 
@@ -468,23 +560,53 @@ const CONTENT = {
       facts: ["Born in 2022", "Walked by my side off the leash even as a puppy"] }
   },
 
-  // Scores from the published paper. cargo is the port's place by loaded containers.
+  // The 11 questions from the paper's scoring form, in plain words.
+  grading: [
+    { ask: "Is there a bridge or tunnel between the ocean and the terminals?", points: "1 if yes" },
+    { ask: "How many bridges and tunnels are directly in the way?", points: "1 each" },
+    { ask: "How many of the bridges are 44 years old or older?", note: "That was the average age of a US bridge in the 2021 infrastructure report card.", points: "1 each" },
+    { ask: "How many of the tunnels are more than 50 years old?", note: "That's longer than they're expected to last.", points: "1 each" },
+    { ask: "Do any lack protection from a ship strike?", points: "1 if so, plus 1 for each" },
+    { ask: "Are any too tight for the largest New-Panamax ships?", note: "Those need room for 190 feet of height, 1,200 feet of length, 160 feet of width and 50 feet of depth.", points: "1 if so, plus 1 for each" },
+    { ask: "Do any lack modern navigation aids, such as air gap, current or wind sensors?", points: "1 if so, plus 1 for each" },
+    { ask: "What other hazards are on the way in?", note: "Narrow means less than 1,200 feet wide, the length of the largest ships.", points: "1 per set of jetties, 1 per chokepoint, half a point per half mile of narrow channel" },
+    { ask: "Are more bridges or tunnels at risk past the main terminals?", note: "Only for ships still loading or unloading at the same port.", points: "1 if so, plus 1 for each" },
+    { ask: "How many of those have no strike protection?", points: "1 each" },
+    { ask: "How much cargo does the port load?", note: "The 2022 average was 415,876 containers, counted in 20-foot units.", points: "1 below average, 2 average, 3 above" }
+  ],
+
+  // Scores, places and reasons from the published paper. cargo is the port's place by loaded containers.
   ports: [
-    { name: "Virginia", score: 38.5, risk: "High", cargo: 6 },
-    { name: "New York and New Jersey", score: 32, risk: "High", cargo: 1 },
-    { name: "Miami", score: 26.5, risk: "High", cargo: 12 },
-    { name: "Houston", score: 24, risk: "High", cargo: 5 },
-    { name: "Los Angeles", score: 21, risk: "High", cargo: 2 },
-    { name: "Savannah", score: 19, risk: "Medium", cargo: 4 },
-    { name: "Long Beach", score: 17, risk: "Medium", cargo: 3 },
-    { name: "Baltimore", score: 13, risk: "Medium", cargo: 15 },
-    { name: "Charleston", score: 11.5, risk: "Medium", cargo: 7 },
-    { name: "Jacksonville", score: 10, risk: "Low", cargo: 11 },
-    { name: "Oakland", score: 7, risk: "Low", cargo: 8 },
-    { name: "Tacoma", score: 3, risk: "Low", cargo: 9 },
-    { name: "Seattle", score: 3, risk: "Low", cargo: 10 },
-    { name: "San Juan", score: 3, risk: "Low", cargo: 13 },
-    { name: "Honolulu", score: 3, risk: "Low", cargo: 14 }
+    { name: "Virginia", score: 38.5, risk: "High", cargo: 6, lat: 36.9266, lon: -76.326,
+      why: "Six bridges and tunnels are in the way. Reaching the Richmond terminal is an 80-mile trip, with 14.5 miles of it in a narrow channel." },
+    { name: "New York and New Jersey", score: 32, risk: "High", cargo: 1, lat: 40.6761, lon: -74.1484,
+      why: "Five bridges and a tunnel are directly in the way, and ships have two narrow channels to travel." },
+    { name: "Miami", score: 26.5, risk: "High", cargo: 12, lat: 25.7671, lon: -80.1469,
+      why: "The main terminals are just inside the jetties. More berths are 5.5 miles up the Miami River, past 13 bridges, two with no visible strike protection." },
+    { name: "Houston", score: 24, risk: "High", cargo: 5, lat: 29.6787, lon: -94.9913,
+      why: "Ships make a long trip up Buffalo Bayou, with many chokepoints past the main terminals." },
+    { name: "Los Angeles", score: 21, risk: "High", cargo: 2, lat: 33.7413, lon: -118.254,
+      why: "It shares its approach with Long Beach but scored higher. It's the last port in the high group." },
+    { name: "Savannah", score: 19, risk: "Medium", cargo: 4, lat: 32.1218, lon: -81.1399,
+      why: "The Savannah River has chokepoints, jetties and just over 7 miles of channel narrower than a large ship is long." },
+    { name: "Long Beach", score: 17, risk: "Medium", cargo: 3, lat: 33.7511, lon: -118.2145,
+      why: "Ships enter, travel and leave the same way as at Los Angeles, but it scored 4 points lower." },
+    { name: "Baltimore", score: 13, risk: "Medium", cargo: 15, lat: 39.2559, lon: -76.533,
+      why: "Ships cross the Chesapeake Bay Bridge-Tunnel, then pass under the Bay Bridge. Wreckage from the Key Bridge was still beside the channel, but the form has no question for that, so it added no points." },
+    { name: "Charleston", score: 11.5, risk: "Medium", cargo: 7, lat: 32.8337, lon: -79.8832,
+      why: "Two bridges are in the way, and 2.5 miles of slim waterway lead to a smaller terminal." },
+    { name: "Jacksonville", score: 10, risk: "Low", cargo: 11, lat: 30.3973, lon: -81.5676,
+      why: "There is one main bridge to consider, and about a mile of narrow channel on the winding St. Johns River." },
+    { name: "Oakland", score: 7, risk: "Low", cargo: 8, lat: 37.8067, lon: -122.3401,
+      why: "Two bridges are in the direct path, and the port loads more cargo than average." },
+    { name: "Tacoma", score: 3, risk: "Low", cargo: 9, lat: 47.2656, lon: -122.4123,
+      why: "No bridge or tunnel crosses the way in. The channels are deep, wide and fairly easy to navigate." },
+    { name: "Seattle", score: 3, risk: "Low", cargo: 10, lat: 47.5861, lon: -122.3466,
+      why: "No bridge or tunnel crosses the way in. The channels are deep, wide and fairly easy to navigate." },
+    { name: "San Juan", score: 3, risk: "Low", cargo: 13, lat: 18.4535, lon: -66.0997,
+      why: "No bridge or tunnel crosses the way in. The channels are deep, wide and fairly easy to navigate." },
+    { name: "Honolulu", score: 3, risk: "Low", cargo: 14, lat: 21.3103, lon: -157.8856,
+      why: "No bridge or tunnel crosses the way in. The channels are deep, wide and fairly easy to navigate." }
   ],
 
   education: [
@@ -784,6 +906,8 @@ $("layers").oninput = print; print();
 
 /* ---------- lists ---------- */
 $("edu").innerHTML = CONTENT.education.map(e => `<li><b>${esc(e.year)}</b><h3>${esc(e.what)}</h3><span>${esc(e.where)}<br>${esc(e.note)}</span></li>`).join("");
+$("train").innerHTML = CONTENT.proof.filter(p => p.course).map(p => `<li><strong>${esc(p.what)}</strong><span>${esc(p.where)}</span></li>`).join("");
+$("qs").innerHTML = CONTENT.grading.map(q => `<li><div><strong>${esc(q.ask)}</strong>${q.note ? `<span>${esc(q.note)}</span>` : ""}</div><b>${esc(q.points)}</b></li>`).join("");
 for (const id of ["awards", "community"]) $(id).innerHTML = CONTENT[id].map(x => `<li>${esc(x)}</li>`).join("");
 }
 </script>
@@ -901,21 +1025,137 @@ if (gl) start();
 }
 </script>
 <script>
-/* TABS: light up the tab for the section being read */
+/* PAGES: show one tab at a time */
 (function(){
-  var bar=document.querySelector('nav .in'),tabs=[].slice.call(bar.querySelectorAll('a')),now=null,due=false;
-  var parts=tabs.map(function(a){return document.querySelector(a.getAttribute('href'))});
-  function mark(){
-    due=false;var at=-1,line=innerHeight*.4;
-    parts.forEach(function(p,i){if(p.getBoundingClientRect().top<=line)at=i});
-    if(scrollY>0&&innerHeight+scrollY>=document.documentElement.scrollHeight-4)at=tabs.length-1;
-    if(at===now)return;now=at;
-    tabs.forEach(function(a,i){if(i===at)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')});
-    var t=tabs[Math.max(at,0)];bar.scrollLeft=t.offsetLeft-(bar.clientWidth-t.offsetWidth)/2;
+  var tabs=[].slice.call(document.querySelectorAll('nav a')),names=tabs.map(function(a){return a.getAttribute('href').slice(1)});
+  var panel=function(n){return document.getElementById('tab-'+n)};
+  function open(name){
+    if(names.indexOf(name)<0)name=names[0];
+    names.forEach(function(n,i){
+      panel(n).hidden=n!==name;
+      if(n===name)tabs[i].setAttribute('aria-current','page');else tabs[i].removeAttribute('aria-current');
+    });
+    var bar=document.querySelector('nav .in'),t=document.querySelector('nav a[aria-current]');
+    bar.scrollLeft=t.offsetLeft-(bar.clientWidth-t.offsetWidth)/2;
+    scrollTo({top:0,behavior:'instant'});
   }
-  function ask(){if(!due){due=true;requestAnimationFrame(mark)}}
-  addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);mark();
+  tabs.forEach(function(a,i){a.addEventListener('click',function(e){
+    if(e.ctrlKey||e.metaKey||e.shiftKey)return;
+    e.preventDefault();open(names[i]);
+    try{history.pushState(null,'','#'+names[i])}catch(x){}
+  })});
+  function fromAddress(){open(location.hash.slice(1))}
+  addEventListener('popstate',fromAddress);fromAddress();
 })();
+</script>
+<script>
+/* PORT MAP: circle area follows the risk score. Drag with the left mouse button, zoom with the wheel. */
+{
+const $ = id => document.getElementById(id), rad = Math.PI / 180;
+const Y = lat => -Math.log(Math.tan(Math.PI / 4 + lat * rad / 2)) / rad;
+const P = CONTENT.ports, top1 = Math.max(...P.map(p => p.score));
+const rank = p => P.filter(q => q.score > p.score).length + 1, tied = p => P.filter(q => q.score === p.score).length > 1;
+const nth = n => n + (n % 100 > 10 && n % 100 < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+const sea = $("psea"), map = $("pmap"), home = { x0: -134, x1: -61, y0: Y(50), y1: Y(23.5) };
+const land = `<path class="land" d="${CHART.land}"/><path class="st" d="${CHART.states}"/><path class="st" d="${CHART.borders}"/>`;
+const main = P.filter(p => p.lon > -130 && p.lat > 24), west = p => p.lon < -110;
+const pinOf = p => `<g class="port ${p.risk}" data-n="${p.name}" tabindex="0" role="button" aria-label="${p.name}, risk score ${p.score}, ${p.risk.toLowerCase()}"><line class="tie"/><circle class="spot" r="2.5"/><circle class="dot"/><text>${p.name === "New York and New Jersey" ? "New York / NJ" : p.name} ${p.score}</text></g>`;
+map.innerHTML = land + `<g id="pins">${[...main].sort((a, b) => b.score - a.score).map(pinOf).join("")}</g>`;
+let size = { w: 900, h: 560 }, cam = null, free = false, frame = 0, chosen = P[0];
+const R = s => Math.sqrt(s / top1) * Math.max(19, Math.min(38, size.w * .042));
+const pinEls = [...map.querySelectorAll(".port")].map(g => ({ g, p: P.find(p => p.name === g.dataset.n) }));
+const wide = () => { const a = size.w / size.h, w = Math.max(home.x1 - home.x0, (home.y1 - home.y0) * a); return { x: (home.x0 + home.x1) / 2, y: (home.y0 + home.y1) / 2, w }; };
+const show = () => {
+  const h = cam.w * size.h / size.w, k = size.w / cam.w, L = cam.x - cam.w / 2, T = cam.y - h / 2;
+  map.setAttribute("viewBox", `${L.toFixed(4)} ${T.toFixed(4)} ${cam.w.toFixed(4)} ${h.toFixed(4)}`);
+  const spots = pinEls.map(({ g, p }) => { const x = (p.lon - L) * k, y = (Y(p.lat) - T) * k; return { g, p, x0: x, y0: y, x, y, r: R(p.score) }; });
+  // Neighbors such as Los Angeles and Long Beach would cover each other, so nudge them apart and tie each to its true place.
+  for (let n = 0; n < 60; n++) for (let i = 0; i < spots.length; i++) for (let j = i + 1; j < spots.length; j++) {
+    const a = spots[i], b = spots[j]; let dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+    const over = a.r + b.r + 3 - d; if (over <= 0) continue;
+    if (d < .01) { dx = 0; dy = 1; d = 1; }
+    a.x -= dx / d * over / 2; a.y -= dy / d * over / 2; b.x += dx / d * over / 2; b.y += dy / d * over / 2;
+  }
+  const names = size.w >= 620, placed = [];
+  for (const s of spots) {
+    const moved = Math.hypot(s.x - s.x0, s.y - s.y0) > 3, [tie, spot, dot, text] = s.g.children, left = west(s.p);
+    s.g.setAttribute("transform", `translate(${L + s.x / k} ${T + s.y / k}) scale(${1 / k})`);
+    dot.setAttribute("r", s.r.toFixed(1));
+    for (const [n, v] of [["x2", s.x0 - s.x], ["y2", s.y0 - s.y]]) tie.setAttribute(n, v.toFixed(1));
+    spot.setAttribute("cx", (s.x0 - s.x).toFixed(1)); spot.setAttribute("cy", (s.y0 - s.y).toFixed(1));
+    tie.style.display = spot.style.display = moved ? "" : "none";
+    // Try each side for the name, sea side first, and keep the first that covers nothing.
+    const len = text.textContent.length * 8.4, spotFor = side => side === "r" ? [s.r + 6, 5, "start", s.x + s.r + 6, s.y - 9] : side === "l" ? [-s.r - 6, 5, "end", s.x - s.r - 6 - len, s.y - 9] : side === "b" ? [0, s.r + 17, "middle", s.x - len / 2, s.y + s.r + 4] : [0, -s.r - 7, "middle", s.x - len / 2, s.y - s.r - 21];
+    const order = left ? ["l", "b", "r", "t"] : ["r", "l", "b", "t"];
+    const clear = ([, , , bx, by]) => bx > 4 && bx + len < size.w - 4 && by > 2 && by + 18 < size.h - 2
+      && spots.every(o => { const nx = Math.max(bx, Math.min(o.x, bx + len)), ny = Math.max(by, Math.min(o.y, by + 18)); return o === s || Math.hypot(o.x - nx, o.y - ny) > o.r + 1; })
+      && placed.every(q => bx > q[0] + q[2] + 4 || bx + len + 4 < q[0] || Math.abs(by - q[1]) > 17);
+    const put = spotFor(order.find(o => clear(spotFor(o))) || order[0]);
+    text.setAttribute("x", put[0]); text.setAttribute("y", put[1]); text.setAttribute("text-anchor", put[2]);
+    if (names || s.p === chosen) placed.push([put[3], put[4], len]);
+    text.style.display = names || s.p === chosen ? "" : "none";
+  }
+};
+const choose = p => {
+  chosen = p;
+  document.querySelectorAll("#tab-research .port").forEach(g => g.classList.toggle("on", g.dataset.n === p.name));
+  $("pcard").innerHTML = `<h3>${p.name}</h3><p class="num">${p.score}</p><p class="lvl">${p.risk} risk</p><p class="rankline">${tied(p) ? "Tied for " : ""}${nth(rank(p))} of 15 for risk, ${nth(p.cargo)} by cargo loaded</p><p class="why">${p.why}</p>`;
+  if (cam) show();
+};
+// Hawaii and Puerto Rico sit in small boxes of their own.
+const boxes = [["inset-hi", "Honolulu", -157.6, 20.6, 7], ["inset-pr", "San Juan", -66.3, 18.2, 4]];
+const insets = () => boxes.forEach(([id, name, lon, lat, w]) => {
+  const el = $(id), b = el.getBoundingClientRect(); if (!b.width) return;
+  const h = w * b.height / b.width, p = P.find(q => q.name === name), k = w / b.width;
+  el.setAttribute("viewBox", `${lon - w / 2} ${Y(lat) - h / 2} ${w} ${h}`);
+  el.innerHTML = `<path class="land" d="${CHART.land}"/><g class="port ${p.risk}${chosen === p ? " on" : ""}" data-n="${name}" transform="translate(${p.lon} ${Y(p.lat)}) scale(${k})"><circle r="${R(p.score).toFixed(1)}"/><text x="0" y="${(-R(p.score) - 6).toFixed(1)}" text-anchor="middle">${name} ${p.score}</text></g>`;
+});
+const legend = () => {
+  const el = $("plegend"), m = R(top1); let x = 2;
+  el.setAttribute("viewBox", "0 0 300 96");
+  el.innerHTML = [3, 20, top1].map(s => { const r = R(s), c = x + Math.max(r, 12); x = c + Math.max(r, 12) + 22; return `<circle cx="${c}" cy="${76 - r}" r="${r}"/><text x="${c}" y="93" text-anchor="middle">${s}</text>`; }).join("");
+};
+/* drag, wheel and buttons */
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const keep = c => ({ x: clamp(c.x, home.x0, home.x1), y: clamp(c.y, home.y0, home.y1), w: clamp(c.w, .6, wide().w) });
+let grab = null, dragged = false, goal = 0, zoomedAt = -1e4;
+map.addEventListener("pointerdown", e => { dragged = false; if (e.button === 0 && e.pointerType !== "touch") grab = { id: e.pointerId, px: e.clientX, py: e.clientY, cam: null }; });
+map.addEventListener("pointermove", e => {
+  if (!grab || e.pointerId !== grab.id) return;
+  const dx = e.clientX - grab.px, dy = e.clientY - grab.py;
+  if (!grab.cam) { if (Math.hypot(dx, dy) < 4) return; cancelAnimationFrame(frame); goal = 0; free = dragged = true; grab.cam = { ...cam }; map.setPointerCapture(e.pointerId); map.classList.add("held"); }
+  const k = grab.cam.w / size.w; cam = keep({ x: grab.cam.x - dx * k, y: grab.cam.y - dy * k, w: grab.cam.w }); show();
+});
+for (const n of ["pointerup", "pointercancel", "lostpointercapture"]) map.addEventListener(n, () => { grab = null; map.classList.remove("held"); });
+sea.addEventListener("click", e => {
+  if (dragged) { dragged = false; return; }
+  const g = e.target.closest(".port, .insets figure"); if (g) choose(P.find(p => p.name === g.dataset.n));
+});
+map.addEventListener("keydown", e => { const g = e.target.closest(".port"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); choose(P.find(p => p.name === g.dataset.n)); } });
+map.addEventListener("wheel", e => {
+  const step = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1), max = wide().w;
+  if (!e.ctrlKey && step > 0 && cam.w >= max - .01 && performance.now() - zoomedAt > 400) return; // all the way out: scroll the page
+  if (!e.cancelable) return;
+  e.preventDefault(); if (!step || grab && grab.cam) return;
+  const next = clamp((goal || cam.w) * Math.exp(clamp(step, -240, 240) * (e.ctrlKey ? .01 : .002)), .6, max);
+  if (next !== cam.w) zoomedAt = performance.now();
+  cancelAnimationFrame(frame); free = true; goal = next;
+  const b = map.getBoundingClientRect(), fx = (e.clientX - b.left) / b.width - .5, fy = ((e.clientY - b.top) / b.height - .5) * size.h / size.w;
+  const on = e.target.closest(".port"), q = on && P.find(p => p.name === on.dataset.n); // over a circle, zoom in on that port
+  const X = q ? q.lon : cam.x + fx * cam.w, Z = q ? Y(q.lat) : cam.y + fy * cam.w;
+  const glide = () => {
+    const w = still.matches || Math.abs(goal - cam.w) < goal * .004 ? goal : cam.w + (goal - cam.w) * .28;
+    cam = keep({ x: X - fx * w, y: Z - fy * w, w }); show();
+    if (w !== goal) frame = requestAnimationFrame(glide); else goal = 0;
+  };
+  glide();
+}, { passive: false });
+$("pwhole").onclick = () => { cancelAnimationFrame(frame); goal = 0; free = false; cam = wide(); show(); };
+const fit = () => { const r = sea.getBoundingClientRect(); if (!r.width) return; size = { w: r.width, h: r.height }; cam = free ? keep(cam) : wide(); insets(); legend(); show(); };
+choose(P[0]);
+const watch = new ResizeObserver(fit); watch.observe(sea); fit();
+}
 </script>
 </body>
 </html>
