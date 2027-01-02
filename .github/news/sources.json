@@ -1,0 +1,46 @@
+{
+  "about": "The only places the News tab reads. Each feed belongs to the organization itself. 'links' lists the web domains a story may point to; a link to anywhere else is thrown away. 'headline_only' shows a source's headline and link without its summary.",
+  "max_per_day": 40,
+  "max_per_source": 6,
+  "sources": [
+    {"id": "uscg-hq", "name": "US Coast Guard Headquarters", "group": "Coast Guard", "feed": "https://www.dvidshub.net/rss/unit/296", "links": ["dvidshub.net"]},
+    {"id": "uscg-atlantic", "name": "US Coast Guard Atlantic Area", "group": "Coast Guard", "feed": "https://www.dvidshub.net/rss/unit/209", "links": ["dvidshub.net"]},
+    {"id": "uscg-pacific", "name": "US Coast Guard Pacific Area", "group": "Coast Guard", "feed": "https://www.dvidshub.net/rss/unit/278", "links": ["dvidshub.net"]},
+    {"id": "uscg-great-lakes", "name": "US Coast Guard Great Lakes", "group": "Coast Guard", "feed": "https://www.dvidshub.net/rss/unit/286", "links": ["dvidshub.net"]},
+    {"id": "uscg-east", "name": "US Coast Guard East", "group": "Coast Guard", "feed": "https://www.dvidshub.net/rss/unit/295", "links": ["dvidshub.net"]},
+    {"id": "uscg-southeast", "name": "US Coast Guard Southeast", "group": "Coast Guard", "feed": "https://www.dvidshub.net/rss/unit/1782", "links": ["dvidshub.net"]},
+    {"id": "uscg-northeast", "name": "US Coast Guard Northeast", "group": "Coast Guard", "feed": "https://www.dvidshub.net/rss/unit/279", "links": ["dvidshub.net"]},
+    {"id": "uscg-northwest", "name": "US Coast Guard Northwest", "group": "Coast Guard", "feed": "https://www.dvidshub.net/rss/unit/290", "links": ["dvidshub.net"]},
+    {"id": "uscg-heartland", "name": "US Coast Guard Heartland", "group": "Coast Guard", "feed": "https://www.dvidshub.net/rss/unit/284", "links": ["dvidshub.net"]},
+    {"id": "uscg-oceania", "name": "US Coast Guard Oceania", "group": "Coast Guard", "feed": "https://www.dvidshub.net/rss/unit/291", "links": ["dvidshub.net"]},
+
+    {"id": "army", "name": "US Army", "group": "Army", "feed": "https://www.army.mil/rss/static/1.xml", "links": ["army.mil"]},
+    {"id": "army-hq", "name": "Headquarters, Department of the Army", "group": "Army", "feed": "https://www.dvidshub.net/rss/unit/5019", "links": ["dvidshub.net"]},
+    {"id": "army-devcom", "name": "Army Combat Capabilities Development Command", "group": "Army", "feed": "https://www.dvidshub.net/rss/unit/1099", "links": ["dvidshub.net"]},
+    {"id": "navy-robotics", "name": "Navy Robotic and Autonomous Systems office", "group": "Navy", "feed": "https://www.dvidshub.net/rss/unit/9036", "links": ["dvidshub.net"]},
+    {"id": "navy-navsea", "name": "Naval Sea Systems Command", "group": "Navy", "feed": "https://www.dvidshub.net/rss/unit/3193", "links": ["dvidshub.net"]},
+    {"id": "navy-nawcad", "name": "Naval Air Warfare Center Aircraft Division", "group": "Navy", "feed": "https://www.dvidshub.net/rss/unit/3195", "links": ["dvidshub.net"]},
+    {"id": "navy-nawcwd", "name": "Naval Air Warfare Center Weapons Division", "group": "Navy", "feed": "https://www.dvidshub.net/rss/unit/2183", "links": ["dvidshub.net"]},
+    {"id": "marines-mcwl", "name": "Marine Corps Warfighting Laboratory", "group": "Marine Corps", "feed": "https://www.dvidshub.net/rss/unit/2703", "links": ["dvidshub.net"]},
+    {"id": "air-force", "name": "Secretary of the Air Force Public Affairs", "group": "Air Force", "feed": "https://www.dvidshub.net/rss/unit/201", "links": ["dvidshub.net"]},
+    {"id": "air-force-afrl", "name": "Air Force Research Laboratory", "group": "Air Force", "feed": "https://www.dvidshub.net/rss/unit/1489", "links": ["dvidshub.net"]},
+    {"id": "space-force", "name": "Space Systems Command", "group": "Space Force", "feed": "https://www.dvidshub.net/rss/unit/2942", "links": ["dvidshub.net"]},
+    {"id": "jiatf-401", "name": "Joint Interagency Task Force 401 (counter-drone)", "group": "Joint military", "feed": "https://www.dvidshub.net/rss/unit/9154", "links": ["dvidshub.net"]},
+    {"id": "darpa", "name": "DARPA", "group": "Joint military", "feed": "https://www.darpa.mil/rss.xml", "links": ["darpa.mil"]},
+    {"id": "dvids", "name": "DVIDS, the US military's news service", "group": "Joint military", "sort_by_branch": true, "feed": "https://www.dvidshub.net/rss/news", "links": ["dvidshub.net"]},
+
+    {"id": "nsa", "name": "National Security Agency", "group": "US intelligence", "feed": "https://www.nsa.gov/DesktopModules/ArticleCS/RSS.ashx?ContentType=1&Site=1282&max=20", "links": ["nsa.gov"]},
+    {"id": "odni", "name": "Office of the Director of National Intelligence", "group": "US intelligence", "feed": "https://www.odni.gov/feed/", "links": ["odni.gov", "dni.gov"]},
+    {"id": "fbi", "name": "FBI", "group": "US intelligence", "feed": "https://www.fbi.gov/feeds/national-press-releases/rss.xml", "links": ["fbi.gov"]},
+
+    {"id": "cuas-hub", "name": "C-UAS Hub", "group": "C-UAS Hub", "headline_only": true, "feed": "https://cuashub.com/en/content-categories/articles-and-news/feed/", "links": ["cuashub.com"]},
+    {"id": "un", "name": "United Nations", "group": "United Nations", "feed": "https://press.un.org/en/rss.xml", "links": ["un.org"]},
+    {"id": "nato-act", "name": "NATO Allied Command Transformation", "group": "NATO", "feed": "https://www.act.nato.int/feed/", "links": ["nato.int"]},
+
+    {"id": "uk-mod", "name": "UK Ministry of Defence", "group": "Five Eyes", "feed": "https://www.gov.uk/search/news-and-communications.atom?organisations%5B%5D=ministry-of-defence", "links": ["gov.uk"]},
+    {"id": "uk-dstl", "name": "UK Defence Science and Technology Laboratory", "group": "Five Eyes", "feed": "https://www.gov.uk/search/news-and-communications.atom?organisations%5B%5D=defence-science-and-technology-laboratory", "links": ["gov.uk"]},
+    {"id": "uk-ncsc", "name": "UK National Cyber Security Centre", "group": "Five Eyes", "feed": "https://www.ncsc.gov.uk/api/1/services/v1/news-rss-feed.xml", "links": ["ncsc.gov.uk"]},
+    {"id": "canada", "name": "Government of Canada, national security and defence", "group": "Five Eyes", "feed": "https://api.io.canada.ca/io-server/gc/news/en/v2?topic=nationalsecurityanddefence&sort=publishedDate&orderBy=desc&publishedDate%3E=2021-10-25&pick=100&format=atom&atomtitle=National%20security%20and%20defence", "links": ["canada.ca"]},
+    {"id": "new-zealand", "name": "New Zealand Government", "group": "Five Eyes", "feed": "https://www.beehive.govt.nz/rss.xml", "links": ["beehive.govt.nz"]}
+  ]
+}
