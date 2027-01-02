@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-02T02:56Z",
+ "updated": "2027-01-02T02:58Z",
  "days": [
   {
    "date": "2027-01-01",
@@ -107,49 +107,49 @@
    "id": "navy-nawcwd",
    "name": "Naval Air Warfare Center Weapons Division",
    "group": "Navy",
-   "last_read": null
+   "last_read": "2027-01-01"
   },
   {
    "id": "navy-onr",
    "name": "Office of Naval Research",
    "group": "Navy",
-   "last_read": null
+   "last_read": "2027-01-01"
   },
   {
    "id": "navy-niwc",
    "name": "Naval Information Warfare Center Atlantic",
    "group": "Navy",
-   "last_read": null
+   "last_read": "2027-01-01"
   },
   {
    "id": "marines-mcwl",
    "name": "Marine Corps Warfighting Laboratory",
    "group": "Marine Corps",
-   "last_read": null
+   "last_read": "2027-01-01"
   },
   {
    "id": "marines-mcsc",
    "name": "Marine Corps Systems Command",
    "group": "Marine Corps",
-   "last_read": null
+   "last_read": "2027-01-01"
   },
   {
    "id": "air-force",
    "name": "Secretary of the Air Force Public Affairs",
    "group": "Air Force",
-   "last_read": null
+   "last_read": "2027-01-01"
   },
   {
    "id": "air-force-afrl",
    "name": "Air Force Research Laboratory",
    "group": "Air Force",
-   "last_read": null
+   "last_read": "2027-01-01"
   },
   {
    "id": "space-force",
    "name": "Space Systems Command",
    "group": "Space Force",
-   "last_read": null
+   "last_read": "2027-01-01"
   },
   {
    "id": "darpa",
