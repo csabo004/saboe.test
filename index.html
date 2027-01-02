@@ -286,6 +286,14 @@ nav a[aria-current]{color:#ff9a4d;border-bottom-color:var(--mag)}
 .chev{fill:#e9b949;stroke:#8a6412;stroke-width:.6}
 .signline dd{white-space:nowrap}
 @media(max-width:700px){.signline{display:none}}
+/* ==== BADGE: the round picture at the top of the career map. ==== */
+.badge{position:absolute;left:50%;top:12px;transform:translateX(-50%);width:176px;height:112px;pointer-events:none}
+.badge figure{position:absolute;inset:0 0 auto;margin:0;display:grid;justify-items:center;gap:4px;opacity:0;transform:scale(.9);transition:opacity .7s,transform .7s}
+.badge figure.on{opacity:1;transform:none}
+.badge svg{position:static;display:block;width:76px;height:76px}
+.badge figcaption{padding:2px 9px;border-radius:4px;background:#05090ee0;color:#e6ebf0;font-size:13px;font-weight:700;line-height:1.3;text-align:center;text-wrap:balance}
+@media(max-width:700px){.badge{top:56px;width:140px}.badge svg{width:42px;height:42px}.badge figure{gap:2px}.badge figcaption{font-size:11px;padding:1px 6px}}
+@media(prefers-reduced-motion:reduce){.badge figure{transition:none}}
 </style>
 </head>
 <body>
@@ -305,7 +313,7 @@ nav a[aria-current]{color:#ff9a4d;border-bottom-color:var(--mag)}
     </header>
     <div class="sea" id="sea">
       <svg id="map" role="group" aria-label="Chart of North America with the stops of a career"></svg>
-      <div class="compass"></div><div class="scale" id="seascale"></div>
+      <div class="compass"></div><div class="badge" id="badge"></div><div class="scale" id="seascale"></div>
       <div class="tools">
         <button class="btn" id="whole" type="button">Whole route</button>
         <button class="btn" id="fly" type="button">Fly it</button>
@@ -479,7 +487,7 @@ nav a[aria-current]{color:#ff9a4d;border-bottom-color:var(--mag)}
 
 <footer class="band"><div class="in">
   <p>This is a personal website. The views here are my own and don't represent the US Coast Guard, the Department of Homeland Security or the US government.</p>
-  <p>The chart uses real coastlines from Natural Earth and straight-line distances between stops. It's not for navigation.</p>
+  <p>The round badges on the chart are original drawings, not official logos. The chart uses real coastlines from Natural Earth and straight-line distances between stops. It's not for navigation.</p>
 </div></footer>
 
 <script>
@@ -493,136 +501,137 @@ const CONTENT = {
   // The stops on the career chart, in order.
   // lat / lon place the marker. zoom is how many degrees wide the view is.
   // sign is the picture that travels the route: cougar, lion, recruit, anchors, third, second, first or chief.
+  // badge is the round picture at the top of the map. The list of badges is in the script named MAP BADGES.
   // becomes changes that picture during the stay. A stop with no year shares the timeline button before it.
   // hop marks a short trip. now marks today: the line before it is solid and the line after it is dotted.
   stops: [
-    { year: "2010", place: "Oakton, Virginia", short: "Oakton", lat: 38.881, lon: -77.301, zoom: 14, sign: "cougar",
+    { year: "2010", place: "Oakton, Virginia", short: "Oakton", lat: 38.881, lon: -77.301, zoom: 14, badge: "oakton", sign: "cougar",
       when: "2010",
       title: "Oakton High School",
       text: "Home of the Cougars, and where this route starts.",
       facts: [] },
 
-    { year: "2014", place: "Norfolk, Virginia", short: "Norfolk", lat: 36.85, lon: -76.29, zoom: 14, sign: "lion",
+    { year: "2014", place: "Norfolk, Virginia", short: "Norfolk", lat: 36.85, lon: -76.29, zoom: 14, badge: "odu", sign: "lion",
       when: "Graduated May 2014",
       title: "Old Dominion University",
       text: "A bachelor's degree in corporate communications, with the Dean's List several times over. Less than a year later I joined the Coast Guard.",
       facts: ["B.S. in Corporate Communications", "Golden Key and National Society of Collegiate Scholars"] },
 
-    { year: "2014", place: "Oakton, Virginia", short: "Oakton", lat: 38.881, lon: -77.301, zoom: 14, sign: "lion",
+    { year: "2014", place: "Oakton, Virginia", short: "Oakton", lat: 38.881, lon: -77.301, zoom: 14, badge: "odu", sign: "lion",
       when: "After graduation",
       title: "Back home in Oakton",
       text: "Home again after college, until I joined the Coast Guard.",
       facts: [] },
 
-    { year: "2015", place: "Cape May, New Jersey", short: "Cape May", lat: 38.945, lon: -74.885, zoom: 12, sign: "recruit",
+    { year: "2015", place: "Cape May, New Jersey", short: "Cape May", lat: 38.945, lon: -74.885, zoom: 12, badge: "uscg", sign: "recruit",
       when: "Before my first unit",
       title: "Recruit training",
       text: "Training Center Cape May is where the Coast Guard trains its recruits, and where my service began.",
       facts: [] },
 
-    { year: "2015", place: "Sabine Pass, Texas", short: "Sabine Pass", lat: 29.73, lon: -93.89, zoom: 20, sign: "anchors",
+    { year: "2015", place: "Sabine Pass, Texas", short: "Sabine Pass", lat: 29.73, lon: -93.89, zoom: 20, badge: "pompano", sign: "anchors",
       when: "From March 2015",
       title: "Patrol boat crew, USCGC Pompano",
       text: "My first unit was an 87-foot patrol boat on the Gulf coast. We boarded personal and commercial vessels and enforced the law on a busy shipping waterway.",
       facts: ["87-foot Marine Protector class", "Vessel boardings and waterway law enforcement"] },
 
-    { year: "2015", place: "Yorktown, Virginia", short: "Yorktown", lat: 37.227, lon: -76.464, zoom: 14, sign: "third",
+    { year: "2015", place: "Yorktown, Virginia", short: "Yorktown", lat: 37.227, lon: -76.464, zoom: 14, badge: "yorktown", sign: "third",
       when: "2015 to 2016",
       title: "Training Center Yorktown",
       text: "Training in Virginia, and my third class petty officer pin.",
       facts: [] },
 
-    { year: "2016", place: "Boston, Massachusetts", short: "Boston", lat: 42.36, lon: -71.05, zoom: 18, sign: "third", becomes: "second", stay: 10500,
+    { year: "2016", place: "Boston, Massachusetts", short: "Boston", lat: 42.36, lon: -71.05, zoom: 18, badge: "escanaba", sign: "third", becomes: "second", stay: 10500,
       when: "May 2016 to July 2019",
       title: "Electrician on a 270-foot cutter",
       text: "Three years on a medium endurance cutter, working on steering, generators and engine overhauls. Underway, the missions ran from search and rescue to drug interdiction, fisheries and disaster relief.",
       facts: ["270-foot Famous class", "Took part in the multinational UNITAS exercise"] },
 
-    { year: "2019", place: "Sitka, Alaska", short: "Sitka", lat: 57.05, lon: -135.34, zoom: 22, sign: "second",
+    { year: "2019", place: "Sitka, Alaska", short: "Sitka", lat: 57.05, lon: -135.34, zoom: 22, badge: "sitka", sign: "second",
       when: "July 2019 to July 2022",
       title: "Electrical lead, Air Station Sitka",
       text: "I led electrical maintenance for the air station, 60 government houses and remote helicopter pads across southeast Alaska. You reach Sitka by boat or by air, so keeping the lights on through the pandemic's shipping delays took planning.",
       facts: ["Electrical lead supervisor", "“Eagle Eye” Award for Safety"] },
 
-    { year: "2022", place: "Baltimore, Maryland", short: "Baltimore", lat: 39.21, lon: -76.58, zoom: 14, sign: "second", becomes: "first", stay: 8500,
+    { year: "2022", place: "Baltimore, Maryland", short: "Baltimore", lat: 39.21, lon: -76.58, zoom: 14, badge: "sflc", sign: "second", becomes: "first", stay: 8500,
       when: "From July 2022",
       title: "Equipment specialist for patrol boats",
       text: "At the Surface Forces Logistics Center I moved from fixing equipment to keeping a fleet supplied: working with vendors, managing inventory and overseeing contracts for three classes of patrol boat.",
       facts: ["Contracting Officer's Representative", "87-, 110- and 154-foot patrol boats worldwide"] },
 
-    { year: "2026", place: "Pittsburgh, Pennsylvania", short: "Pittsburgh", lat: 40.47, lon: -79.97, zoom: 14, sign: "first",
+    { year: "2026", place: "Pittsburgh, Pennsylvania", short: "Pittsburgh", lat: 40.47, lon: -79.97, zoom: 14, badge: "nrec", sign: "first",
       when: "Completed February 2026",
       title: "Robotics training at Carnegie Mellon",
       text: "Five weeks at the National Robotics Engineering Center, learning to operate and maintain robotic systems.",
       facts: ["Robotics Operator/Maintainer Training", "National Robotics Engineering Center"] },
 
-    { place: "Baltimore, Maryland", short: "Baltimore", lat: 39.21, lon: -76.58, zoom: 14, sign: "first", hop: true,
+    { place: "Baltimore, Maryland", short: "Baltimore", lat: 39.21, lon: -76.58, zoom: 14, badge: "sflc", sign: "first", hop: true,
       when: "2026",
       title: "Back in Baltimore",
       text: "Home for a while before a summer on the road.",
       facts: [] },
 
-    { year: "2026", place: "Moyock, North Carolina", short: "Moyock", tab: "Trips", lat: 36.524, lon: -76.177, zoom: 14, sign: "first", hop: true,
+    { year: "2026", place: "Moyock, North Carolina", short: "Moyock", tab: "Trips", lat: 36.524, lon: -76.177, zoom: 14, badge: "summer", sign: "first", hop: true,
       when: "Summer 2026",
       title: "Temporary duty: Moyock",
       text: "The first stop of a busy summer.",
       facts: [] },
 
-    { place: "New Orleans, Louisiana", short: "New Orleans", lat: 29.951, lon: -90.072, zoom: 16, sign: "first", hop: true,
+    { place: "New Orleans, Louisiana", short: "New Orleans", lat: 29.951, lon: -90.072, zoom: 16, badge: "summer", sign: "first", hop: true,
       when: "Summer 2026",
       title: "Temporary duty: New Orleans",
       text: "From North Carolina down to the Gulf coast.",
       facts: [] },
 
-    { place: "Norfolk, Virginia", short: "Norfolk", lat: 36.85, lon: -76.29, zoom: 14, sign: "first", hop: true,
+    { place: "Norfolk, Virginia", short: "Norfolk", lat: 36.85, lon: -76.29, zoom: 14, badge: "summer", sign: "first", hop: true,
       when: "Summer 2026",
       title: "Temporary duty: Norfolk",
       text: "Back in the city where I went to college.",
       facts: [] },
 
-    { place: "New York, New York", short: "New York", lat: 40.713, lon: -74.006, zoom: 14, sign: "first", hop: true,
+    { place: "New York, New York", short: "New York", lat: 40.713, lon: -74.006, zoom: 14, badge: "summer", sign: "first", hop: true,
       when: "Summer 2026",
       title: "Temporary duty: New York",
       text: "The first of three trips to New York.",
       facts: [] },
 
-    { place: "Baltimore, Maryland", short: "Baltimore", lat: 39.21, lon: -76.58, zoom: 14, sign: "first", hop: true,
+    { place: "Baltimore, Maryland", short: "Baltimore", lat: 39.21, lon: -76.58, zoom: 14, badge: "sflc", sign: "first", hop: true,
       when: "2026",
       title: "Back in Baltimore",
       text: "Home between trips.",
       facts: [] },
 
-    { place: "New York, New York", short: "New York", lat: 40.713, lon: -74.006, zoom: 14, sign: "first", hop: true,
+    { place: "New York, New York", short: "New York", lat: 40.713, lon: -74.006, zoom: 14, badge: "assembly", sign: "first", hop: true,
       when: "2026",
       title: "Temporary duty: New York",
       text: "The second trip.",
       facts: [] },
 
-    { place: "Baltimore, Maryland", short: "Baltimore", lat: 39.21, lon: -76.58, zoom: 14, sign: "first", hop: true,
+    { place: "Baltimore, Maryland", short: "Baltimore", lat: 39.21, lon: -76.58, zoom: 14, badge: "sflc", sign: "first", hop: true,
       when: "2026",
       title: "Back in Baltimore",
       text: "Home between trips.",
       facts: [] },
 
-    { place: "New York, New York", short: "New York", lat: 40.713, lon: -74.006, zoom: 14, sign: "first", hop: true,
+    { place: "New York, New York", short: "New York", lat: 40.713, lon: -74.006, zoom: 14, badge: "marathon", sign: "first", hop: true,
       when: "2026",
       title: "Temporary duty: New York",
       text: "The third trip, and the last one before I made chief.",
       facts: [] },
 
-    { year: "Now", place: "Baltimore, Maryland", short: "Baltimore", tab: "Chief", lat: 39.21, lon: -76.58, zoom: 14, sign: "first", becomes: "chief", stay: 13500, now: true,
+    { year: "Now", place: "Baltimore, Maryland", short: "Baltimore", tab: "Chief", lat: 39.21, lon: -76.58, zoom: 14, badge: "sflc", sign: "first", becomes: "chief", stay: 13500, now: true,
       when: "Chief since December 2026",
       title: "Chief, Robotics Mission Specialist",
       text: "I'm a Chief Petty Officer in the Coast Guard's newest rating, built around uncrewed systems and the technology that counters them. I'm also a system and equipment specialist for the Long Range Enforcer Product Line.",
       facts: ["E-7, active duty", "Surface Forces Logistics Center"] },
 
-    { year: "Next", place: "New Orleans, Louisiana", short: "New Orleans", lat: 29.951, lon: -90.072, zoom: 16, sign: "chief",
+    { year: "Next", place: "New Orleans, Louisiana", short: "New Orleans", lat: 29.951, lon: -90.072, zoom: 16, badge: "mardigras", sign: "chief",
       when: "Coming up",
       title: "Next trip: New Orleans",
       text: "The dotted line is the part I haven't traveled yet.",
       facts: [] },
 
-    { place: "Baltimore, Maryland", short: "Baltimore", lat: 39.21, lon: -76.58, zoom: 14, sign: "chief",
+    { place: "Baltimore, Maryland", short: "Baltimore", lat: 39.21, lon: -76.58, zoom: 14, badge: "sflc", sign: "chief",
       when: "After that",
       title: "Home to Baltimore",
       text: "Then back to work at the Surface Forces Logistics Center.",
@@ -768,6 +777,25 @@ const CHART = {
 };
 </script>
 <script>
+/* MAP BADGES: the round picture at the top of the career map. These are original drawings, not the official logos.
+   To use an official picture you have permission for, add its file to the site and put  img: "file.png"  on that badge. */
+const BADGES = {
+  oakton: { name: "Oakton High School Cougars", back: "#3b1f5c", sign: "cougar" },
+  odu: { name: "Old Dominion University Monarchs", back: "#0f3a5f", sign: "lion" },
+  uscg: { name: "US Coast Guard", back: "#12365c", art: '<path d="M17 63L63 17M17 17L63 63" stroke="#c98b52" stroke-width="4" stroke-linecap="round"/><path d="M12 68l9-3 3-7-5-3-8 8ZM68 68l-9-3-3-7 5-3 8 8Z" fill="#c98b52"/><circle cx="40" cy="40" r="17" fill="none" stroke="#f4f6f8" stroke-width="10"/><g fill="none" stroke="#e2632a" stroke-width="10"><path d="M34.700 23.800A17 17 0 0 1 45.300 23.800M56.200 34.700A17 17 0 0 1 56.200 45.300M45.300 56.200A17 17 0 0 1 34.700 56.200M23.800 45.300A17 17 0 0 1 23.800 34.700"/></g>' },
+  pompano: { name: "USCGC Pompano", back: "#0d4a63", art: '<path fill="#e9c75a" d="M12 36Q22 18 42 20Q36 13 46 10Q46 19 52 25Q58 30 61 35L71 23Q67 37 71 51L61 39Q54 53 40 54Q42 61 34 64Q35 56 30 53Q17 48 12 36Z"/><path fill="#f6e7ad" d="M14 39Q34 46 58 38Q48 53 38 53Q20 52 14 39Z"/><circle cx="22" cy="33" r="2.800" fill="#14202b"/><path d="M31 27Q35 36 31 44" stroke="#a8811c" stroke-width="2" fill="none"/><path d="M8 65q8-5 16 0t16 0t16 0t16 0" stroke="#a4d5ee" stroke-width="3" fill="none"/>' },
+  yorktown: { name: "Training Center Yorktown", back: "#24435c", art: '<path fill="#e6ebf0" d="M35 25h10l4 30H31Z"/><path fill="#c9402f" d="M34 33h12l1 7H33ZM32 47h16l1 7H31Z"/><path fill="#14202b" d="M33 22h14v4H33Z"/><path fill="#ffd84d" d="M35.500 15h9v7h-9Z"/><path fill="#14202b" d="M34 15L40 9L46 15Z"/><path fill="#ffd84d" fill-opacity=".45" d="M34 17L10 10V25ZM46 17L70 10V25Z"/><path fill="#f8f4e6" d="M40 57Q26 50 13 55V69Q27 64 40 70Q53 64 67 69V55Q54 50 40 57Z"/><path d="M40 57V70" stroke="#8a7b55" stroke-width="1.600"/>' },
+  escanaba: { name: "USCGC Escanaba", back: "#1b3348", art: '<path fill="#f4f6f8" d="M9 45H71L64 58H18Z"/><path fill="#e2632a" d="M55 45H61L55 58H49Z"/><path fill="#dfe6ec" d="M27 45V36H52V45ZM33 36V28H45V36Z"/><path d="M39 28V13M33 18H45M35 23H43" stroke="#dfe6ec" stroke-width="2" /><path fill="#e0b13c" d="M47 36V29H52V36Z"/><path d="M20 43h6v-4h-9" stroke="#a9b4bf" stroke-width="2.400" fill="none"/><path fill="#14202b" d="M35 30.500h8v2.500h-8Z"/><path d="M8 62q8-5 16 0t16 0t16 0t16 0M16 68q8-4 16 0t16 0t16 0" stroke="#a4d5ee" stroke-width="2.600" fill="none"/>' },
+  sitka: { name: "Air Station Sitka", back: "#3a5a78", art: '<path fill="#1c3144" d="M2 66L24 36L35 50L50 30L78 66V80H2Z"/><path fill="#f4f6f8" d="M24 36L16 47L21 45L25 49L30 44ZM50 30L41 42L47 40L51 45L60 43Z"/><path fill="#e2632a" d="M22 27Q23 17 36 17H47L70 20V24L51 27Q47 33 39 33H30Q22 33 22 27Z"/><path fill="#14202b" d="M24 25Q26 20 33 20V26Z"/><path d="M14 11H62M38 11V17M67 14V29M28 36H46M31 33V36M43 33V36" stroke="#f4f6f8" stroke-width="2.200" stroke-linecap="round"/>' },
+  sflc: { name: "Surface Forces Logistics Center", back: "#233747", art: '<path fill="#a9b4bf" d="M36 10H44L46 19H34Z" transform="rotate(0 40 40)"/><path fill="#a9b4bf" d="M36 10H44L46 19H34Z" transform="rotate(45 40 40)"/><path fill="#a9b4bf" d="M36 10H44L46 19H34Z" transform="rotate(90 40 40)"/><path fill="#a9b4bf" d="M36 10H44L46 19H34Z" transform="rotate(135 40 40)"/><path fill="#a9b4bf" d="M36 10H44L46 19H34Z" transform="rotate(180 40 40)"/><path fill="#a9b4bf" d="M36 10H44L46 19H34Z" transform="rotate(225 40 40)"/><path fill="#a9b4bf" d="M36 10H44L46 19H34Z" transform="rotate(270 40 40)"/><path fill="#a9b4bf" d="M36 10H44L46 19H34Z" transform="rotate(315 40 40)"/><circle cx="40" cy="40" r="23" fill="#a9b4bf"/><circle cx="40" cy="40" r="17.500" fill="#233747"/><path fill="#e9b949" d="M30 42H50L47 50H33Z"/><path fill="#f4f6f8" d="M34 42V35H46V42ZM38 35V29H42V35Z"/><path d="M28 53q3-2.500 6 0t6 0t6 0t6 0" stroke="#a4d5ee" stroke-width="2" fill="none"/>' },
+  nrec: { name: "Carnegie Mellon NREC", back: "#4a1820", art: '<path fill="#a9b4bf" d="M18 62H44V69H18Z"/><path fill="#dfe6ec" d="M25 50H37V62H25Z"/><path d="M31 50L26 30L48 19L59 33" stroke="#f0913a" stroke-width="7" fill="none" stroke-linejoin="round" stroke-linecap="round"/><g fill="#14202b" stroke="#dfe6ec" stroke-width="2.200"><circle cx="31" cy="49" r="4.500"/><circle cx="26" cy="30" r="4.500"/><circle cx="48" cy="19" r="4.500"/></g><path d="M59 33V40M52 49V42Q52 40 54 40H64Q66 40 66 42V49" stroke="#dfe6ec" stroke-width="3.400" fill="none"/><path fill="#e9b949" d="M54 53H64V63H54Z"/>' },
+  summer: { name: "America 250 and the 2026 World Cup", back: "#14284a", art: '<g fill="none" stroke-width="2.400" stroke-linecap="round"><path stroke="#e8574a" d="M29.2 23.0L37.0 23.0M28.4 25.5L34.7 30.1M26.3 27.0L28.7 34.4M23.7 27.0L21.3 34.4M21.6 25.5L15.3 30.1M20.8 23.0L13.0 23.0M21.6 20.5L15.3 15.9M23.7 19.0L21.3 11.6M26.3 19.0L28.7 11.6M28.4 20.5L34.7 15.9"/><path stroke="#f4f6f8" d="M58.5 20.0L65.0 20.0M57.8 22.1L63.1 25.9M56.1 23.3L58.1 29.5M53.9 23.3L51.9 29.5M52.2 22.1L46.9 25.9M51.5 20.0L45.0 20.0M52.2 17.9L46.9 14.1M53.9 16.7L51.9 10.5M56.1 16.7L58.1 10.5M57.8 17.9L63.1 14.1"/><path stroke="#6fb1e8" d="M66.8 40.0L72.0 40.0M66.3 41.6L70.5 44.7M64.9 42.7L66.5 47.6M63.1 42.7L61.5 47.6M61.7 41.6L57.5 44.7M61.2 40.0L56.0 40.0M61.7 38.4L57.5 35.3M63.1 37.3L61.5 32.4M64.9 37.3L66.5 32.4M66.3 38.4L70.5 35.3"/></g><clipPath id="ball"><circle cx="36" cy="53" r="17"/></clipPath><circle cx="36" cy="53" r="17" fill="#f4f6f8"/><g clip-path="url(#ball)" fill="#14202b"><path d="M36.0 46.5L42.2 51.0L39.8 58.3L32.2 58.3L29.8 51.0ZM36.0 42.0L30.3 37.9L32.5 31.1L39.5 31.1L41.7 37.9ZM52.2 53.7L46.5 49.6L48.6 42.9L55.7 42.9L57.9 49.6ZM46.0 72.8L40.3 68.6L42.5 61.9L49.5 61.9L51.7 68.6ZM26.0 72.8L20.3 68.6L22.5 61.9L29.5 61.9L31.7 68.6ZM19.8 53.7L14.1 49.6L16.3 42.9L23.4 42.9L25.5 49.6Z"/></g><path d="M36.0 47.0L36.0 40.5M41.7 51.1L47.9 49.1M39.5 57.9L43.3 63.1M32.5 57.9L28.7 63.1M30.3 51.1L24.1 49.1" stroke="#14202b" stroke-width="1.800"/>' },
+  assembly: { name: "2026 UN General Assembly", back: "#1f4f7a", art: '<path d="M12 28V62" stroke="#dfe6ec" stroke-width="2"/><path fill="#e8574a" d="M13 28h10v4.500h-10Z"/><path fill="#f4f6f8" d="M13 32.5h10v4.500h-10Z"/><path d="M25 25V62" stroke="#dfe6ec" stroke-width="2"/><path fill="#3aa866" d="M26 25h10v4.500h-10Z"/><path fill="#e9b949" d="M26 29.5h10v4.500h-10Z"/><path d="M38 22V62" stroke="#dfe6ec" stroke-width="2"/><path fill="#f4f6f8" d="M39 22h10v4.500h-10Z"/><path fill="#e8574a" d="M39 26.5h10v4.500h-10Z"/><path d="M51 25V62" stroke="#dfe6ec" stroke-width="2"/><path fill="#e9b949" d="M52 25h10v4.500h-10Z"/><path fill="#14202b" d="M52 29.5h10v4.500h-10Z"/><path d="M64 28V62" stroke="#dfe6ec" stroke-width="2"/><path fill="#8fc7f0" d="M65 28h10v4.500h-10Z"/><path fill="#f4f6f8" d="M65 32.5h10v4.500h-10Z"/><path fill="#dfe6ec" d="M8 61H72V66H8Z"/><path fill="#a9b4bf" d="M14 66H66V71H14Z"/>' },
+  marathon: { name: "2026 New York City Marathon", back: "#1f3f3a", art: '<path fill="#16302c" d="M4 58V44h7V30h8v14h4V22h3v-6h3v6h3v22h6V34h9v10h5V26h9v18h8v14Z"/><path fill="#5c6b70" d="M0 58H80V80H0Z"/><path d="M12 69H24M34 69H46M56 69H68" stroke="#ffd84d" stroke-width="2.400"/><circle cx="46" cy="18" r="5.500" fill="#ff9a4d"/><path d="M43 27L37 42M43 28L33 31L27 39M44 29L51 37L59 34M37 42L48 48L45 61M37 42L32 53L21 54" stroke="#ff9a4d" stroke-width="5.400" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' },
+  mardigras: { name: "Mardi Gras, New Orleans", back: "#3c1a55", art: '<path fill="#2f9e57" d="M27 34Q12 22 17 7Q28 14 33 31Z"/><path fill="#e9b949" d="M35 31Q29 14 40 5Q51 14 45 31Z"/><path fill="#8d4bd0" d="M53 34Q68 22 63 7Q52 14 47 31Z"/><path fill="#e9b949" d="M10 34Q25 26 40 34Q55 26 70 34Q73 52 57 54Q46 55 40 46Q34 55 23 54Q7 52 10 34Z"/><path fill="#3c1a55" d="M19 41Q27 35 34 43Q27 50 19 41ZM61 41Q53 35 46 43Q53 50 61 41Z"/><circle cx="65.7" cy="54.9" r="2.600" fill="#8d4bd0"/><circle cx="62.8" cy="59.2" r="2.600" fill="#2f9e57"/><circle cx="58.5" cy="62.9" r="2.600" fill="#e9b949"/><circle cx="53.0" cy="65.6" r="2.600" fill="#8d4bd0"/><circle cx="46.7" cy="67.4" r="2.600" fill="#2f9e57"/><circle cx="40.0" cy="68.0" r="2.600" fill="#e9b949"/><circle cx="33.3" cy="67.4" r="2.600" fill="#8d4bd0"/><circle cx="27.0" cy="65.6" r="2.600" fill="#2f9e57"/><circle cx="21.5" cy="62.9" r="2.600" fill="#e9b949"/><circle cx="17.2" cy="59.2" r="2.600" fill="#8d4bd0"/><circle cx="14.3" cy="54.9" r="2.600" fill="#2f9e57"/>' }
+};
+</script>
+<script>
 /* MAP KEY: the compass rose and the distance key. They sit on top of a map, so they stay put when it moves. */
 {
 const pt = (a, r) => `${(r * Math.sin(a * Math.PI / 180)).toFixed(2)} ${(-r * Math.cos(a * Math.PI / 180)).toFixed(2)}`;
@@ -886,7 +914,7 @@ const wideView = () => {
   const a = size.w / size.h, w = Math.max(box.x1 - box.x0, (box.y1 - box.y0) * a);
   return { x: (box.x0 + box.x1) / 2, y: (box.y0 + box.y1) / 2, w: Math.min(w, 140) };
 };
-const viewOf = i => whole ? wideView() : { x: S[i].lon, y: Y(S[i].lat), w: S[i].zoom * Math.max(.75, Math.min(1.3, size.w / 700)) };
+const viewOf = i => whole ? wideView() : (() => { const w = S[i].zoom * Math.max(.75, Math.min(1.3, size.w / 700)); return { x: S[i].lon, y: Y(S[i].lat) - (size.w < 700 ? 40 * w / size.w : 0), w }; })(); // on a phone the stop sits lower, to clear the badge
 // Names: the current stop first, then the rest wherever they fit without covering another name.
 const words = pins.map(g => ({ g, i: +g.dataset.i, text: g.querySelector("text"), s: S[+g.dataset.i], wide: 0 }));
 const arrange = (k, tight) => {
@@ -914,7 +942,13 @@ const signs = [...$("signs").children];
 // grown holds how far the change made during each stay has come, from 0 to 1.
 const grown = S.map(() => 1);
 let rising = 0;
+// The badge at the top changes on arrival, and stays while the sign travels on.
+const shown = [...new Set(S.map(s => s.badge))];
+$("badge").innerHTML = shown.map(id => { const b = BADGES[id]; return `<figure data-badge="${id}"><svg viewBox="0 0 80 80" aria-hidden="true"><clipPath id="b-${id}"><circle cx="40" cy="40" r="37"/></clipPath><circle cx="40" cy="40" r="38.500" fill="${b.back}"/><g clip-path="url(#b-${id})">${b.img ? `<image href="${esc(b.img)}" x="3" y="3" width="74" height="74" preserveAspectRatio="xMidYMid slice"/>` : b.sign ? `<g transform="translate(40 41) scale(1.5)">${$("signs").querySelector(`[data-sign="${b.sign}"]`).innerHTML}</g>` : b.art}</g><circle cx="40" cy="40" r="38" fill="none" stroke="#e6ebf0" stroke-width="2.500"/></svg><figcaption>${esc(b.name)}</figcaption></figure>`; }).join("");
+const badges = [...$("badge").children];
+const drawBadge = () => { const id = S[Math.min(last, Math.floor(t + .04))].badge; badges.forEach(f => f.classList.toggle("on", f.dataset.badge === id)); };
 const drawSign = () => {
+  drawBadge();
   const i = Math.min(legs.length - 1, Math.floor(t)), f = t - i, gain = n => (signOut[n] - signIn[n]) * grown[n];
   const a = signIn[i] + gain(i), b = signIn[i + 1];
   const v = a + (b - a) * ease((f - .1) / .4) + gain(i + 1) * ease((f - .93) / .07);
