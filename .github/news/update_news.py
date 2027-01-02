@@ -34,6 +34,7 @@ NEWEST_DAYS = 4          # a story older than this is not news any more
 FIRST_RUN_DAYS = 14      # the very first morning looks back a little further
 SYNOPSIS_LENGTH = 320    # characters, cut at the end of a sentence where possible
 MAX_FEED_BYTES = 8_000_000
+REST = 5                 # seconds between two feeds on the same site
 DAY_NAME = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 # ---------------------------------------------------------------- topics
@@ -72,26 +73,35 @@ MONEY = words(r"\binvest(?:s|ed|ing|ments?)?\b", r"\bcontracts?\b", r"\bprocure\
 MONEY_NEEDS = words(r"\bweapons?\b", r"\bdefen[cs]e\b", r"\bcapabilit(?:y|ies)\b", r"\bmissiles?\b", r"\bmunitions?\b", r"\baircraft\b",
                     r"\bship(?:building|yards?)\b", r"\bfleet\b", r"\bradars?\b", r"\bsensors?\b", r"\bsecurity\b", r"\bindustrial base\b",
                     r"\bcutters?\b", r"\bsubmarines?\b", r"\bsatellites?\b", r"\btechnolog\w+")
-SECURITY = words(
-    r"\bnational security\b", r"\bhomeland (?:security|defen[cs]e)\b", r"\bcyber\w*", r"\bespionage\b", r"\bcritical infrastructure\b",
-    r"\bport security\b", r"\bmaritime security\b", r"\bdeterrence\b", r"\bballistic\b", r"\bmissile defen[cs]e\b", r"\bgolden dome\b",
-    r"\bforeign (?:adversar|interference|intelligence)\w*", r"\bcounter-?intelligence\b", r"\bterror(?:ism|ists?)\b", r"\bthreat assessment\b",
-    r"\bnuclear (?:weapons?|submarines?|deterren\w+|non-?proliferation)\b", r"\bdisarmament\b", r"\bsanctions?\b", r"\bpost-quantum\b",
-    r"\bspying\b", r"\bdefen[cs]e (?:strategy|policy|review|secrets|information|services to)\b", r"\bnational defen[cs]e (?:strategy|information)\b",
-    r"\bvulnerabilit(?:y|ies)\b", r"\barctic security\b", r"\bglobal security\b", r"\bsecurity council\b", r"\bceasefire\b")
+# These count anywhere in a story.
+SECURITY = [r"\bcyber(?!\w*(?:bully|monday))\w*", r"\bcritical (?:infrastructure|minerals)\b", r"\b(?:port|maritime|arctic|space) security\b", r"\bmissile defen[cs]e\b",
+    r"\bgolden dome\b", r"\bballistic missiles?\b", r"\bnorad\b", r"\bforeign (?:adversar|interference|intelligence)\w*", r"\bcounter-?intelligence\b", r"\bespionage\b",
+    r"\bpost-quantum\b", r"\bthreats? (?:assessment|to (?:the |our |national )*security)\b", r"\bexploit\w* (?:of |a |an |the )*(?:\w+ )?vulnerabilit(?:y|ies)\b",
+    r"\bdefen[cs]e (?:strategy|secrets|industrial strategy)\b", r"\bnational defen[cs]e strategy\b"]
+# These are common in passing, so they count in a headline only.
+SECURITY_HEADLINE = words(*SECURITY, r"\bnational security\b(?! advis[eo]r)", r"\bhomeland (?:security(?! task force| investigations)|defen[cs]e)\b", r"\bglobal security\b",
+    r"\bdeterrence\b", r"\bsecurity council\b", r"\bdisarmament\b", r"\bnuclear (?:weapons?|deterren\w+|non-?proliferation)\b", r"\bsanctions?\b", r"\bceasefire\b", r"\bterrorism\b")
+SECURITY = words(*SECURITY)
+# A court case is crime news. It stays only when it is about drones, technology, data or cyber.
+COURT = words(r"\b(?:sentenced|convicted|pleads?|pleaded|guilty|indicted|charged|charges|arrested|extradited|prison|fugitives?|removal court|deport)\b")
+NEVER = words(r"^daily press briefing\b", r"^biographical notes\b")
 TOPIC_NAMES = ["Drones", "Counter-drone", "Maritime drones", "3D printing", "Technology", "Data and analytics", "Investments", "National security"]
 WEIGHT = {"Counter-drone": 6, "Maritime drones": 6, "Drones": 5, "3D printing": 5, "Data and analytics": 3, "Technology": 3, "National security": 2, "Investments": 1}
 
-def topics_of(title, synopsis):
+def topics_of(title, synopsis, always=None):
     """Returns the topics a story matches and a score. A match in the headline counts double."""
     both, found, score = f"{title}. {synopsis}", [], 0
+    if NEVER.search(title): return [], 0
     def add(name, pattern):
         nonlocal score
         if pattern.search(both):
             found.append(name); score += WEIGHT[name] * (2 if pattern.search(title) else 1)
     for name, pattern in TOPICS: add(name, pattern)
     if "Drones" not in found and "Counter-drone" in found and re.search(r"drone|uas|uav|unmanned|uncrewed", both, re.I): found.append("Drones")
-    add("National security", SECURITY)
+    if always and always not in found: found.append(always); score += WEIGHT[always]
+    if COURT.search(title) and not found and not re.search(r"\bcyber", both, re.I): return [], 0
+    if SECURITY_HEADLINE.search(title): found.append("National security"); score += WEIGHT["National security"] * 2
+    else: add("National security", SECURITY)
     if MONEY.search(both) and (found or MONEY_NEEDS.search(both)): found.append("Investments"); score += WEIGHT["Investments"]
     return [t for t in TOPIC_NAMES if t in found], score
 
@@ -180,8 +190,7 @@ class _SameSite(urllib.request.HTTPRedirectHandler):
 def fetch(source):
     home = ".".join(urlsplit(source["feed"]).hostname.split(".")[-2:])
     request = urllib.request.Request(source["feed"], headers={
-        "User-Agent": "daily-news-tab/1.0 (personal website feed reader; one visit a day)",
-        "Accept-Encoding": "gzip",
+        "User-Agent": "daily-news-tab/1.0 (personal website feed reader; one visit each morning)",
         "Accept": "application/rss+xml, application/atom+xml, application/xml;q=0.9, text/xml;q=0.9, */*;q=0.1"})
     with urllib.request.build_opener(_SameSite([home, *source["links"]])).open(request, timeout=30) as reply:
         body = reply.read(MAX_FEED_BYTES + 1)
@@ -231,14 +240,17 @@ def read_source(source, getter):
     return kept, None
 
 def read_all(sources, getter):
-    """Reads different sites at the same time, but each single site one feed at a time with a short rest between."""
+    """Reads different sites at the same time, but each single site one feed at a time with a rest between.
+    When a site says "too many requests", the rest of its feeds wait for the next try, later in the morning."""
     sites = {}
     for s in sources: sites.setdefault(urlsplit(s["feed"]).hostname, []).append(s)
     def one_site(group):
         found = {}
+        busy = False
         for n, s in enumerate(group):
-            if n and getter is fetch: time.sleep(1)
-            found[s["id"]] = read_source(s, getter)
+            if busy: found[s["id"]] = (None, "left for the next try, the site is busy"); continue
+            if n and getter is fetch: time.sleep(REST)
+            found[s["id"]] = read_source(s, getter); busy = (found[s["id"]][1] or "").endswith(" 429")
         return found
     every = {}
     with ThreadPoolExecutor(8) as pool:
@@ -281,7 +293,7 @@ def choose(candidates, seen_links, seen_titles, oldest, now, per_source, room):
     ranked = []
     for s in candidates:
         if not oldest <= s["when"] <= now + timedelta(hours=14): continue
-        topics, score = topics_of(s["title"], s["synopsis"])
+        topics, score = topics_of(s["title"], s["synopsis"], s["source"].get("always"))
         if topics: ranked.append((score, s["when"], s, topics))
     ranked.sort(key=lambda r: (r[0], r[1]), reverse=True)
     for score, _, s, topics in ranked:
@@ -314,7 +326,7 @@ def run(site, now, getter=fetch, check=False, config=None, say=print):
             fits = choose(candidates, set(), set(), now - timedelta(days=days), now, 30, 200)
             say(f"{len(fits)} stories from the last {days} days fit the topics:")
             for s in fits: say(f"  {s['published'][:10]} [{s['group']}] {s['title']}  ({', '.join(s['topics'])})")
-        left = [s for s in candidates if s["when"] > now - timedelta(days=45) and not topics_of(s["title"], s["synopsis"])[0]]
+        left = [s for s in candidates if s["when"] > now - timedelta(days=45) and not topics_of(s["title"], s["synopsis"], s["source"].get("always"))[0]]
         say(f"{len(left)} stories from the last 45 days fit no topic:")
         for s in left: say(f"  {s['title']}")
         return 0

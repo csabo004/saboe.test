@@ -1,17 +1,17 @@
 {
-  "about": "The only places the News tab reads. Each feed belongs to the organization itself. 'links' lists the web domains a story may point to; a link to anywhere else is thrown away. 'headline_only' shows a source's headline and link without its summary.",
+  "about": "The only places the News tab reads. Each feed belongs to the organization itself. 'links' lists the web domains a story may point to; a link to anywhere else is thrown away. 'headline_only' shows a source's headline and link without its summary. 'always' gives a source's stories a topic whatever they say.",
   "max_per_day": 40,
   "max_per_source": 6,
   "sources": [
+    {"id": "jiatf-401", "name": "Joint Interagency Task Force 401 (counter-drone)", "group": "Joint military", "feed": "https://www.dvidshub.net/rss/unit/9154", "links": ["dvidshub.net"]},
+    {"id": "dvids", "name": "DVIDS, the US military's news service", "group": "Joint military", "sort_by_branch": true, "feed": "https://www.dvidshub.net/rss/news", "links": ["dvidshub.net"]},
+
     {"id": "uscg-hq", "name": "US Coast Guard Headquarters", "group": "Coast Guard", "feed": "https://www.dvidshub.net/rss/unit/296", "links": ["dvidshub.net"]},
     {"id": "uscg-atlantic", "name": "US Coast Guard Atlantic Area", "group": "Coast Guard", "feed": "https://www.dvidshub.net/rss/unit/209", "links": ["dvidshub.net"]},
     {"id": "uscg-pacific", "name": "US Coast Guard Pacific Area", "group": "Coast Guard", "feed": "https://www.dvidshub.net/rss/unit/278", "links": ["dvidshub.net"]},
     {"id": "uscg-great-lakes", "name": "US Coast Guard Great Lakes", "group": "Coast Guard", "feed": "https://www.dvidshub.net/rss/unit/286", "links": ["dvidshub.net"]},
-    {"id": "uscg-east", "name": "US Coast Guard East", "group": "Coast Guard", "feed": "https://www.dvidshub.net/rss/unit/295", "links": ["dvidshub.net"]},
     {"id": "uscg-southeast", "name": "US Coast Guard Southeast", "group": "Coast Guard", "feed": "https://www.dvidshub.net/rss/unit/1782", "links": ["dvidshub.net"]},
-    {"id": "uscg-northeast", "name": "US Coast Guard Northeast", "group": "Coast Guard", "feed": "https://www.dvidshub.net/rss/unit/279", "links": ["dvidshub.net"]},
     {"id": "uscg-northwest", "name": "US Coast Guard Northwest", "group": "Coast Guard", "feed": "https://www.dvidshub.net/rss/unit/290", "links": ["dvidshub.net"]},
-    {"id": "uscg-heartland", "name": "US Coast Guard Heartland", "group": "Coast Guard", "feed": "https://www.dvidshub.net/rss/unit/284", "links": ["dvidshub.net"]},
     {"id": "uscg-oceania", "name": "US Coast Guard Oceania", "group": "Coast Guard", "feed": "https://www.dvidshub.net/rss/unit/291", "links": ["dvidshub.net"]},
 
     {"id": "army", "name": "US Army", "group": "Army", "feed": "https://www.army.mil/rss/static/1.xml", "links": ["army.mil"]},
@@ -29,9 +29,7 @@
     {"id": "air-force", "name": "Secretary of the Air Force Public Affairs", "group": "Air Force", "feed": "https://www.dvidshub.net/rss/unit/201", "links": ["dvidshub.net"]},
     {"id": "air-force-afrl", "name": "Air Force Research Laboratory", "group": "Air Force", "feed": "https://www.dvidshub.net/rss/unit/1489", "links": ["dvidshub.net"]},
     {"id": "space-force", "name": "Space Systems Command", "group": "Space Force", "feed": "https://www.dvidshub.net/rss/unit/2942", "links": ["dvidshub.net"]},
-    {"id": "jiatf-401", "name": "Joint Interagency Task Force 401 (counter-drone)", "group": "Joint military", "feed": "https://www.dvidshub.net/rss/unit/9154", "links": ["dvidshub.net"]},
-    {"id": "darpa", "name": "DARPA", "group": "Joint military", "feed": "https://www.darpa.mil/rss.xml", "links": ["darpa.mil"]},
-    {"id": "dvids", "name": "DVIDS, the US military's news service", "group": "Joint military", "sort_by_branch": true, "feed": "https://www.dvidshub.net/rss/news", "links": ["dvidshub.net"]},
+    {"id": "darpa", "name": "DARPA", "group": "Joint military", "always": "Technology", "feed": "https://www.darpa.mil/rss.xml", "links": ["darpa.mil"]},
 
     {"id": "nsa", "name": "National Security Agency", "group": "US intelligence", "feed": "https://www.nsa.gov/DesktopModules/ArticleCS/RSS.ashx?ContentType=1&Site=1282&max=20", "links": ["nsa.gov"]},
     {"id": "odni", "name": "Office of the Director of National Intelligence", "group": "US intelligence", "feed": "https://www.odni.gov/feed/", "links": ["odni.gov", "dni.gov"]},
