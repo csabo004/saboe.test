@@ -37,12 +37,10 @@
 
     {"id": "cuas-hub", "name": "C-UAS Hub", "group": "C-UAS Hub", "headline_only": true, "feed": "https://cuashub.com/en/content-categories/articles-and-news/feed/", "links": ["cuashub.com"]},
     {"id": "un", "name": "United Nations", "group": "United Nations", "feed": "https://press.un.org/en/rss.xml", "links": ["un.org"]},
-    {"id": "nato-jwc", "name": "NATO Joint Warfare Centre", "group": "NATO", "feed": "https://www.jwc.nato.int/feed", "links": ["nato.int"]},
 
     {"id": "uk-mod", "name": "UK Ministry of Defence", "group": "Five Eyes", "feed": "https://www.gov.uk/search/news-and-communications.atom?organisations%5B%5D=ministry-of-defence", "links": ["gov.uk"]},
     {"id": "uk-dstl", "name": "UK Defence Science and Technology Laboratory", "group": "Five Eyes", "feed": "https://www.gov.uk/search/news-and-communications.atom?organisations%5B%5D=defence-science-and-technology-laboratory", "links": ["gov.uk"]},
     {"id": "uk-ncsc", "name": "UK National Cyber Security Centre", "group": "Five Eyes", "feed": "https://www.ncsc.gov.uk/api/1/services/v1/news-rss-feed.xml", "links": ["ncsc.gov.uk"]},
-    {"id": "canada", "name": "Government of Canada, national security and defence", "group": "Five Eyes", "feed": "https://api.io.canada.ca/io-server/gc/news/en/v2?topic=nationalsecurityanddefence&sort=publishedDate&orderBy=desc&publishedDate%3E=2021-10-25&pick=100&format=atom&atomtitle=National%20security%20and%20defence", "links": ["canada.ca"]},
-    {"id": "new-zealand", "name": "New Zealand Government", "group": "Five Eyes", "feed": "https://www.beehive.govt.nz/rss.xml", "links": ["beehive.govt.nz"]}
+    {"id": "canada", "name": "Government of Canada, national security and defence", "group": "Five Eyes", "feed": "https://api.io.canada.ca/io-server/gc/news/en/v2?topic=nationalsecurityanddefence&sort=publishedDate&orderBy=desc&publishedDate%3E=2021-10-25&pick=100&format=atom&atomtitle=National%20security%20and%20defence", "links": ["canada.ca"]}
   ]
 }

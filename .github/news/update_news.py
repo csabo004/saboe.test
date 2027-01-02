@@ -102,7 +102,7 @@ def topics_of(title, synopsis, always=None):
     if COURT.search(title) and not found and not re.search(r"\bcyber", both, re.I): return [], 0
     if SECURITY_HEADLINE.search(title): found.append("National security"); score += WEIGHT["National security"] * 2
     else: add("National security", SECURITY)
-    if MONEY.search(both) and (found or MONEY_NEEDS.search(both)): found.append("Investments"); score += WEIGHT["Investments"]
+    if found and MONEY.search(both) or MONEY.search(title) and MONEY_NEEDS.search(both): found.append("Investments"); score += WEIGHT["Investments"]
     return [t for t in TOPIC_NAMES if t in found], score
 
 BRANCHES = [("Coast Guard", r"\b(?:coast guard|uscgc?)\b"), ("Marine Corps", r"\b(?:marine corps|u\.?s\.? marines?|marines)\b"),
