@@ -34,7 +34,7 @@ NEWEST_DAYS = 4          # a story older than this is not news any more
 FIRST_RUN_DAYS = 14      # the very first morning looks back a little further
 SYNOPSIS_LENGTH = 320    # characters, cut at the end of a sentence where possible
 MAX_FEED_BYTES = 8_000_000
-REST = 5                 # seconds between two feeds on the same site
+REST = 10                # seconds between two feeds on the same site
 DAY_NAME = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 # ---------------------------------------------------------------- topics
