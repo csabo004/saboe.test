@@ -347,6 +347,17 @@ nav a[aria-current]{color:#ff9a4d;border-bottom-color:var(--mag)}
 @media(prefers-reduced-motion:reduce){.rs-toast{transition:none}}
 @media(max-width:700px){.rs-read{font-size:13px;padding:10px 12px}.rs-read dt{font-size:11px}}
 .rs-wide{width:100%;margin-top:14px}#rscanvas:focus-visible{outline:3px solid var(--mag);outline-offset:-3px}
+/* ==== CAREER, SHORTER: three proofs per subject, a bigger ribbon rack, and the award list folded away. ==== */
+#tab-career>section{margin-bottom:13vh}#tab-career>section:last-child{margin-bottom:24vh}
+.proof li:not(.hit){display:none}.proof{display:grid;gap:14px;align-content:center}
+.proof li,.proof .hit{display:block;padding:20px 22px;border:1px solid var(--rule);border-left:4px solid var(--mag);border-radius:6px;background:#0b131b;animation:proofin .45s ease-out both}
+.proof li:not(.hit){display:none}.proof li::before{display:none}
+.proof .hit strong{display:block;font-size:19px;line-height:1.35}.proof .hit span{display:block;margin-top:4px}
+@keyframes proofin{from{opacity:0}}
+.sub{scroll-margin-top:80px}
+.rack{max-width:520px}
+.all summary{cursor:pointer;display:inline-block;padding:10px 0;font-weight:700;color:#ff9a4d}.all summary:hover{text-decoration:underline;text-underline-offset:3px}
+@media(prefers-reduced-motion:reduce){.proof li,.proof .hit{animation:none}}
 /* ==== INTRO: the opening screen. ==== */
 #intro{display:none}
 .intro #intro{display:grid;place-items:center;position:fixed;inset:0;z-index:50;padding:24px 18px;text-align:center;color:#e6ebf0;overflow:hidden}
@@ -420,7 +431,7 @@ nav a[aria-current]{color:#ff9a4d;border-bottom-color:var(--mag)}
 
 <section id="skills" class="band"><div class="in">
   <h2>Pick a subject to see what backs it up</h2>
-  <p class="lead">Every line is a job, a degree, a course or a certificate.</p>
+  <p class="lead">Three of the strongest for each. <a href="#education" id="alltrain">See every course and certificate</a></p>
   <div class="web" id="web">
     <div class="subs" id="subs" role="group" aria-label="Subjects"></div>
     <ul class="proof" id="proof"></ul>
@@ -432,7 +443,7 @@ nav a[aria-current]{color:#ff9a4d;border-bottom-color:var(--mag)}
   <div class="two">
     <div><h3>Service awards</h3>
       <figure class="rack"><svg id="rack" viewBox="-1 -1 134 50" role="group" aria-label="Ribbon rack, in Coast Guard order of precedence"></svg><figcaption id="rackname" aria-live="polite">Point at a ribbon or tap it to see its name.</figcaption></figure>
-      <ul id="awards"></ul></div>
+      <details class="all"><summary>See the full list</summary><ul id="awards"></ul></details></div>
     <div><h3>Professional community</h3><ul id="community"></ul></div>
   </div>
 </div></section>
@@ -791,30 +802,30 @@ const CONTENT = {
     { id: "lead",     name: "Operations and leadership" }
   ],
 
-  // The proof. "for" lists the subjects each line supports. Lines marked course also show on the Education tab.
+  // The proof. "for" lists the subjects each line supports. "top" lists the subjects it shows under on the Career tab: keep three for each subject. Lines marked course also show on the Education tab.
   proof: [
-    { what: "Robotics Mission Specialist rating", where: "US Coast Guard, now", for: ["uncrewed", "counter", "lead"] },
-    { course: true, what: "Robotics Operator/Maintainer Training", where: "Carnegie Mellon NREC, 2026", for: ["uncrewed", "eng"] },
-    { course: true, what: "FAA Part 107 remote pilot, with DC SFRA certification", where: "FAA", for: ["uncrewed"] },
+    { what: "Robotics Mission Specialist rating", where: "US Coast Guard, now", top: ["uncrewed", "counter"], for: ["uncrewed", "counter", "lead"] },
+    { course: true, what: "Robotics Operator/Maintainer Training", where: "Carnegie Mellon NREC, 2026", top: ["uncrewed"], for: ["uncrewed", "eng"] },
+    { course: true, what: "FAA Part 107 remote pilot, with DC SFRA certification", where: "FAA", top: ["uncrewed"], for: ["uncrewed"] },
     { course: true, what: "Extended drone operations over water, hand launch and recovery", where: "Certification", for: ["uncrewed", "lead"] },
-    { course: true, what: "Four small-drone and counter-drone certificates", where: "Joint Knowledge Online", for: ["uncrewed", "counter"] },
-    { course: true, what: "Site Vulnerability Assessment certificate", where: "DroneSec", for: ["counter"] },
+    { course: true, what: "Four small-drone and counter-drone certificates", where: "Joint Knowledge Online", top: ["counter"], for: ["uncrewed", "counter"] },
+    { course: true, what: "Site Vulnerability Assessment certificate", where: "DroneSec", top: ["counter"], for: ["counter"] },
     { course: true, what: "Robotics Foundations 1: Robot Modeling", where: "Certificate", for: ["uncrewed"] },
     { course: true, what: "Drones for Agriculture: Advanced Sensing and Analysis", where: "edX", for: ["uncrewed", "geo"] },
-    { what: "M.S. in Geospatial Intelligence", where: "Johns Hopkins, 2025", for: ["geo", "data"] },
-    { what: "Published research: Port Risk Assessment", where: "Johns Hopkins, 2025", for: ["geo", "lead"] },
-    { what: "ArcGIS Pro, Site Scan, Drone2Map, StoryMaps and Survey123", where: "Esri tools", for: ["geo", "data", "uncrewed"] },
-    { course: true, what: "Data Analytics, levels 1 and 2", where: "Coast Guard", for: ["data"] },
-    { course: true, what: "Power BI: data models and reports", where: "Microsoft", for: ["data"] },
-    { course: true, what: "Artificial Intelligence Concepts", where: "University of Oxford, 2025", for: ["data"] },
-    { what: "Electrical lead supervisor", where: "Air Station Sitka, 2019 to 2022", for: ["eng", "lead"] },
-    { what: "Electrician, 270-foot cutter", where: "Boston, 2016 to 2019", for: ["eng", "lead"] },
+    { what: "M.S. in Geospatial Intelligence", where: "Johns Hopkins, 2025", top: ["geo"], for: ["geo", "data"] },
+    { what: "Published research: Port Risk Assessment", where: "Johns Hopkins, 2025", top: ["geo"], for: ["geo", "lead"] },
+    { what: "ArcGIS Pro, Site Scan, Drone2Map, StoryMaps and Survey123", where: "Esri tools", top: ["geo"], for: ["geo", "data", "uncrewed"] },
+    { course: true, what: "Data Analytics, levels 1 and 2", where: "Coast Guard", top: ["data"], for: ["data"] },
+    { course: true, what: "Power BI: data models and reports", where: "Microsoft", top: ["data"], for: ["data"] },
+    { course: true, what: "Artificial Intelligence Concepts", where: "University of Oxford, 2025", top: ["data"], for: ["data"] },
+    { what: "Electrical lead supervisor", where: "Air Station Sitka, 2019 to 2022", top: ["eng", "lead"], for: ["eng", "lead"] },
+    { what: "Electrician, 270-foot cutter", where: "Boston, 2016 to 2019", top: ["eng"], for: ["eng", "lead"] },
     { course: true, what: "Electrician's certificate", where: "Stratford Career Institute", for: ["eng"] },
-    { what: "Equipment specialist, patrol boats", where: "Baltimore, from 2022", for: ["acq", "eng"] },
-    { course: true, what: "Contracting Officer's Representative, Tier 2", where: "Defense Acquisition University", for: ["acq"] },
-    { course: true, what: "Project management professional training", where: "Training", for: ["acq", "lead"] },
-    { course: true, what: "Incident command: ICS 100, 200, 700, 800 and 2200", where: "FEMA", for: ["lead"] },
-    { what: "Patrol boat crew, USCGC Pompano", where: "Sabine Pass, 2015 to 2016", for: ["lead"] }
+    { what: "Equipment specialist, patrol boats", where: "Baltimore, from 2022", top: ["eng", "acq"], for: ["acq", "eng"] },
+    { course: true, what: "Contracting Officer's Representative, Tier 2", where: "Defense Acquisition University", top: ["acq"], for: ["acq"] },
+    { course: true, what: "Project management professional training", where: "Training", top: ["acq"], for: ["acq", "lead"] },
+    { course: true, what: "Incident command: ICS 100, 200, 700, 800 and 2200", where: "FEMA", top: ["lead"], for: ["lead"] },
+    { what: "Patrol boat crew, USCGC Pompano", where: "Sabine Pass, 2015 to 2016", top: ["lead"], for: ["lead"] }
   ],
 
   // Life outside work. The drawings are in the page; the words are here.
@@ -1252,25 +1263,26 @@ const seaWatch = new ResizeObserver(fit); seaWatch.observe(sea);
 
 /* ---------- pick a subject ---------- */
 let sub = CONTENT.subjects[0].id;
-$("subs").innerHTML = CONTENT.subjects.map(s => `<button type="button" id="sub-${s.id}" data-id="${s.id}">${esc(s.name)}<b>${CONTENT.proof.filter(p => p.for.includes(s.id)).length}</b></button>`).join("");
+$("subs").innerHTML = CONTENT.subjects.map(s => `<button type="button" id="sub-${s.id}" data-id="${s.id}">${esc(s.name)}</button>`).join("");
 $("proof").innerHTML = CONTENT.proof.map(p => `<li><strong>${esc(p.what)}</strong><span>${esc(p.where)}</span></li>`).join("");
 const rows = [...$("proof").children], subs = [...$("subs").children];
 const wire = () => {
   const o = $("web").getBoundingClientRect(), b = subs.find(x => x.dataset.id === sub).getBoundingClientRect();
   const x1 = b.right - o.left, y1 = b.top + b.height / 2 - o.top;
   $("wires").innerHTML = rows.filter(r => r.classList.contains("hit")).map(r => {
-    const c = r.getBoundingClientRect(), x2 = c.left - o.left + 2, y2 = c.top - o.top + 22, m = (x1 + x2) / 2;
+    const c = r.getBoundingClientRect(), x2 = c.left - o.left + 2, y2 = c.top - o.top + c.height / 2, m = (x1 + x2) / 2;
     return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)}C${m.toFixed(1)} ${y1.toFixed(1)} ${m.toFixed(1)} ${y2.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}"/>`;
   }).join("");
 };
 const pick = id => {
   sub = id;
   subs.forEach(b => b.setAttribute("aria-pressed", b.dataset.id === id));
-  rows.forEach((r, i) => r.classList.toggle("hit", CONTENT.proof[i].for.includes(id)));
+  rows.forEach((r, i) => r.classList.toggle("hit", (CONTENT.proof[i].top || []).includes(id)));
   wire();
 };
 $("subs").onclick = e => { const b = e.target.closest("button"); if (b) pick(b.dataset.id); };
 pick(sub);
+$("alltrain").onclick = e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); document.querySelector('nav a[href="#education"]').click(); $("train").previousElementSibling.scrollIntoView({ block: "start" }); };
 const webWatch = new ResizeObserver(wire); webWatch.observe($("web"));
 let queued = 0; addEventListener("scroll", () => { if (!queued) queued = requestAnimationFrame(() => { queued = 0; wire(); }); }, { passive: true });
 
