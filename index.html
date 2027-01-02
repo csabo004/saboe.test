@@ -302,12 +302,56 @@ nav a[aria-current]{color:#ff9a4d;border-bottom-color:var(--mag)}
 .badge figcaption{padding:2px 9px;border-radius:4px;background:#05090ee0;color:#e6ebf0;font-size:13px;font-weight:700;line-height:1.3;text-align:center;text-wrap:balance}
 @media(max-width:700px){.badge{top:56px;width:140px}.badge svg{width:42px;height:42px}.badge figure{gap:2px}.badge figcaption{font-size:11px;padding:1px 6px}}
 @media(prefers-reduced-motion:reduce){.badge figure{transition:none}}
+/* ==== RESCUE: the drone search game on its own tab. ==== */
+#rescue{background:#050d16e6;border-top:3px solid var(--ink);display:grid;grid-template-columns:minmax(0,1fr);scroll-margin-top:60px}
+.rs-side{padding:24px max(5vw,18px) 28px}
+.rs-side h1{font-size:clamp(30px,2.8vw,40px)}
+.rs-side .lead{margin-top:10px}
+.rs-set{border:0;margin:20px 0 0;padding:0;display:grid;gap:12px}
+.rs-set legend{font-weight:700;padding:0 0 8px}
+.rs-pick{display:grid;gap:8px}
+.rs-pick label{display:block;padding:9px 12px;border:1px solid var(--line);border-radius:6px;cursor:pointer;position:relative}
+.rs-pick input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.rs-pick b,.rs-pick span{display:block}.rs-pick span{font-size:14px;line-height:1.4;color:var(--soft)}
+.rs-pick label:has(:checked){border-color:var(--mag);background:#ff7a1a1f;box-shadow:inset 4px 0 0 var(--mag)}
+.rs-pick label:has(:focus-visible){outline:3px solid var(--mag);outline-offset:2px}
+.rs-two{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px}
+.rs-two label{font-size:14px;color:var(--soft);display:block}.rs-two output{display:block;color:var(--ink);font-weight:700;font-size:16px}
+.rs-two input{width:100%;min-height:32px;margin:2px 0 0;accent-color:var(--mag)}
+.rs-check{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}.rs-check input{width:20px;height:20px;accent-color:var(--mag);flex:none}
+.rs-note{font-size:14px;color:var(--soft);margin-top:14px}
+.rs-stage{position:relative;min-height:min(74vh,620px);background:#0b2230;overflow:hidden}
+#rscanvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
+#rescue[data-phase=busy] #rscanvas{cursor:default}
+.rs-say{position:absolute;left:12px;right:12px;top:12px;pointer-events:none;text-align:center}
+.rs-say p{display:inline-block;max-width:60ch;padding:8px 14px;border-radius:6px;background:#05090ee6;color:#e6ebf0;font-weight:700;line-height:1.4}
+.rs-read{position:absolute;left:0;bottom:0;display:flex;flex-wrap:wrap;gap:4px 22px;padding:10px 14px;background:#05090ee0;border-radius:0 6px 0 0;pointer-events:none;font-size:14px}
+.rs-read dt{color:var(--soft);font-size:13px}.rs-read dd{font-weight:700;font-variant-numeric:tabular-nums;min-width:5.2em}
+.rs-go{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}.rs-go .btn{padding-inline:8px}
+#rescue .btn:disabled{opacity:.4;cursor:default}
+@media(min-width:1000px){#rescue{grid-template-columns:minmax(360px,420px) minmax(0,1fr)}.rs-side{padding:26px 28px 28px max(2.4vw,24px)}.rs-stage{position:sticky;top:52px;align-self:start;min-height:0;height:max(420px,calc(100vh - 52px))}}
+@media(max-width:999px){.rs-stage{order:-1;min-height:min(66vh,560px)}}
+@media(max-width:700px){.rs-read{right:0;border-radius:0;gap:4px 14px;justify-content:space-between}.rs-read dd{min-width:0}.rs-say p{font-size:14px}}
+.rs-many{display:block;margin-top:20px;font-weight:700}.rs-many output{float:right;color:#ff9a4d}
+#rsdrones{width:100%;min-height:32px;margin:2px 0 0;accent-color:var(--mag)}#rsdrones:disabled{opacity:.45}
+.panel>#rescue{margin-bottom:0}#rsawards{background:#050d16e6;border-top:1px solid var(--rule)}
+.rs-list{display:grid;gap:12px;margin-top:22px;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))}
+.rs-list li{display:flex;gap:14px;align-items:flex-start;padding:14px;border:1px solid var(--rule);border-radius:8px;background:#0b131b}
+.rs-list svg,.rs-toast svg{flex:none;width:48px;height:48px;padding:10px;border-radius:50%;background:#1c2731;fill:none;stroke:#8fa3b5;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rs-list b,.rs-list span,.rs-list em{display:block}.rs-list span{font-size:14px;line-height:1.4;color:var(--soft)}.rs-list em{font-style:normal;font-size:13px;color:var(--soft);margin-top:4px}
+.rs-list .won{border-color:#ff7a1a;background:#1f1710}.rs-list .won svg,.rs-toast svg{background:#ff7a1a;stroke:#140a02}.rs-list .won em{color:#ff9a4d;font-weight:700}
+#rsclear{background:none;border:0;padding:0 4px;text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
+.rs-toast{position:absolute;left:50%;bottom:84px;transform:translate(-50%,16px);width:max-content;max-width:calc(100% - 24px);padding:12px 16px;border:2px solid #ff7a1a;border-radius:8px;background:#05090ef2;opacity:0;pointer-events:none;transition:opacity .4s,transform .4s;display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center}
+.rs-toast.on{opacity:1;transform:translate(-50%,0)}.rs-toast p{width:100%;text-align:center;font-weight:700;color:#ff9a4d}.rs-toast div{display:flex;gap:10px;align-items:center}.rs-toast svg{width:38px;height:38px;padding:8px}
+@media(prefers-reduced-motion:reduce){.rs-toast{transition:none}}
+@media(max-width:700px){.rs-read{font-size:13px;padding:10px 12px}.rs-read dt{font-size:11px}}
+.rs-wide{width:100%;margin-top:14px}#rscanvas:focus-visible{outline:3px solid var(--mag);outline-offset:-3px}
 </style>
 </head>
 <body>
 <canvas id="orbit" aria-hidden="true"></canvas>
 <nav aria-label="Pages"><div class="in">
-  <a href="#career">Career</a><a href="#education">Education</a><a href="#research">Research</a><a href="#personal">Personal life</a>
+  <a href="#career">Career</a><a href="#education">Education</a><a href="#research">Research</a><a href="#personal">Personal life</a><a href="#rescue">Rescue drones</a>
 </div></nav>
 
 <main>
@@ -492,6 +536,55 @@ nav a[aria-current]{color:#ff9a4d;border-bottom-color:var(--mag)}
   </div>
 </div></section>
 
+</div>
+
+<div class="panel" id="tab-rescue">
+<section id="rescue" aria-label="Drone rescue game">
+  <div class="rs-side">
+    <h1>Find them in time</h1>
+    <p class="lead">Someone is overboard in rough water. The distress call gives a rough spot, and the wind and current keep carrying them away from it. Find them, and the boat will pick them up.</p>
+    <div class="rs-go">
+      <button class="btn go" id="rsdrop" type="button">Start a rescue</button>
+      <button class="btn" id="rsagain" type="button" disabled>Same person again</button>
+      <button class="btn" id="rspause" type="button" disabled>Pause</button>
+      <button class="btn" id="rsspeed" type="button">Speed 1x</button>
+    </div>
+    <label class="rs-many" for="rsdrones">Drones<output id="rsd1"></output></label>
+    <input type="range" id="rsdrones" min="1" max="6" step="1" value="1">
+    <fieldset class="rs-set rs-pick"><legend>Who flies</legend>
+      <label><input type="radio" name="rsplan" value="you" checked><b>You fly</b><span id="rshow"></span></label>
+      <label><input type="radio" name="rsplan" value="square"><b>Autopilot: growing square</b><span>Each drone starts in its own spot and circles outward in square turns.</span></label>
+      <label><input type="radio" name="rsplan" value="lanes"><b>Autopilot: lanes</b><span>The drones split a box into strips and mow back and forth.</span></label>
+      <label><input type="radio" name="rsplan" value="smart"><b>Autopilot: think for itself</b><span>Each drone picks the most likely water the others have left, then thinks again.</span></label>
+    </fieldset>
+    <fieldset class="rs-set rs-two"><legend>The sea</legend>
+      <label>Wind speed<output id="rsw1"></output><input type="range" id="rswind" min="0" max="55" step="1" value="35"></label>
+      <label>Wind blows toward<output id="rsw2"></output><input type="range" id="rswdir" min="0" max="345" step="15" value="60"></label>
+      <label>Current speed<output id="rsc1"></output><input type="range" id="rscur" min="0" max="6" step="0.5" value="3"></label>
+      <label>Current flows toward<output id="rsc2"></output><input type="range" id="rscdir" min="0" max="345" step="15" value="105"></label>
+    </fieldset>
+    <button class="btn rs-wide" id="rsrandom" type="button">Randomize the sea</button>
+    <label class="rs-check"><input type="checkbox" id="rsauto"> New random sea for every rescue</label>
+    <p class="rs-note">The flag is where the distress call came from. The orange dots are guesses at where the person has drifted, and they fade where a drone has looked. This is a made-up patch of sea with made-up numbers, built for fun and learning, not for planning a real search.</p>
+  </div>
+  <div class="rs-stage" id="rsstage">
+    <canvas id="rscanvas" tabindex="0" role="application" aria-label="A patch of open sea seen from above, with a rescue boat and its drones"></canvas>
+    <div class="rs-say" aria-live="polite"><p id="rssay"></p></div>
+    <div class="rs-toast" id="rstoast" role="status"></div>
+    <dl class="rs-read">
+      <div><dt>In the water</dt><dd id="rstime">0 min</dd></div>
+      <div><dt>Drones flying</dt><dd id="rsup">0</dd></div>
+      <div><dt>Lowest battery</dt><dd id="rsbat">100%</dd></div>
+      <div><dt>Flown</dt><dd id="rsflown">0.0 miles</dd></div>
+    </dl>
+  </div>
+</section>
+<section id="rsawards" class="band"><div class="in">
+  <h2>Achievements</h2>
+  <p class="lead" id="rscount"></p>
+  <ul class="rs-list" id="rslist"></ul>
+  <p class="rs-note">Your achievements are saved only in this browser. <button id="rsclear" type="button" hidden>Start fresh</button></p>
+</div></section>
 </div>
 </main>
 
@@ -1320,6 +1413,308 @@ const start = () => {
 };
 if (gl) start();
 }
+</script>
+<script>
+/* RESCUE, part 1: the rules of the game. Distances are miles, times are seconds of game time. */
+const RESCUE = {
+  DRONE: 70, BOAT: 30,        /* top speeds, mph */
+  SEE: .2,                    /* how far a drone's camera sees on each side, miles */
+  CREW: .1,                   /* how far the boat crew can spot someone, miles */
+  BATTERY: 30 * 60,           /* one battery, seconds */
+  SWAP: 2 * 60,               /* time to change a battery on the boat */
+  LATE: 8 * 60,               /* how long before anyone raises the alarm */
+  LIMIT: 60 * 60,             /* how long the search lasts after the alarm */
+  ROOM: .09,                  /* drones steer apart when they get this close, miles */
+  GUESSES: 700
+};
+function rescueDice(seed) {   /* the same seed always gives the same luck, so a search can be replayed fairly */
+  let a = seed >>> 0;
+  const d = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  d.bell = () => Math.sqrt(-2 * Math.log(1 - d())) * Math.cos(2 * Math.PI * d());
+  return d;
+}
+function rescueSearch({ person, boat, seed, sea, plan, drones = 1 }) {
+  const R = RESCUE, drift = rescueDice(seed), mind = rescueDice(seed + 1), luck = rescueDice(seed + 2);
+  const way = (deg, mph) => ({ x: Math.sin(deg * Math.PI / 180) * mph / 3600, y: -Math.cos(deg * Math.PI / 180) * mph / 3600 });
+  const G = { t: 0, phase: "unnoticed", plan, sea, boat: { ...boat, a: 0 }, person: { ...person }, found: 0, finder: null, stick: { x: 0, y: 0 }, call: null, flown: 0, swaps: 0, guesses: [], wake: [],
+    drones: Array.from({ length: drones }, (_, i) => ({ n: i + 1, ...boat, a: 0, left: R.BATTERY, mode: "deck", wait: i * 20, goal: null, order: null, there: false, told: false, step: 0, next: 0, track: [] })) };
+  const push = .03 + .006 * (drift() - .5);         /* how hard the wind pushes this person */
+  const radio = { x: person.x + drift.bell() * .26, y: person.y + drift.bell() * .26 };   /* the place given in the alarm is a bit off */
+  for (let i = 0; i < R.GUESSES; i++) G.guesses.push({ x: radio.x + mind.bell() * .28, y: radio.y + mind.bell() * .28, push: .03 + .006 * (mind() - .5) * 1.6, cx: 1 + mind.bell() * .12, cy: mind.bell() * .12, w: 1 });
+  G.call = { ...radio }; const mid = { ...radio }, aim = { ...radio };
+  let wind, cur;
+  const square = [[0, 0]]; { let x = 0, y = 0, d = 0; for (let n = 1; n < 9; n++) for (let k = 0; k < 2; k++) { const s = n * .34; if (d == 0) y -= s; if (d == 1) x += s; if (d == 2) y += s; if (d == 3) x -= s; d = (d + 1) % 4; square.push([x, y]); } }
+  const route = D => {                              /* share the two textbook searches out between the drones */
+    const i = D.n - 1;
+    if (G.plan !== "lanes") { const q = i ? (i - 1) / (drones - 1) * 2 * Math.PI - Math.PI / 2 : 0, r = i ? .8 : 0; return square.map(([x, y]) => [x + Math.cos(q) * r, y + Math.sin(q) * r]); }
+    const rows = 8, from = Math.floor(i * rows / drones), to = Math.floor((i + 1) * rows / drones), list = [];
+    for (let k = from; k < to; k++) { const y = -1.19 + k * .34, s = (k - from) % 2 ? 1 : -1; list.push([s * 1.1, y], [-s * 1.1, y]); } return list;
+  };
+  const sharp = () => .11 - .0014 * G.sea.wind;    /* rough water makes a person harder to spot */
+  const fly = (D, to, dt) => {                      /* fly toward a point, leaning into the wind and keeping clear of the other drones */
+    const dx = to.x - D.x, dy = to.y - D.y, far = Math.hypot(dx, dy) || 1e-9, ux = dx / far, uy = dy / far;
+    const side = -wind.x * uy + wind.y * ux, along = wind.x * ux + wind.y * uy, top = R.DRONE / 3600;
+    const go = Math.min(far, Math.max(.001, Math.sqrt(Math.max(0, top * top - side * side)) + along) * dt);
+    D.x += ux * go; D.y += uy * go; if (far > .01) { let q = Math.atan2(ux, -uy) - D.a; q = Math.atan2(Math.sin(q), Math.cos(q)); D.a += q * .25; }
+    if (D.mode === "out") for (const o of G.drones) if (o !== D && o.mode !== "deck") { const x = D.x - o.x, y = D.y - o.y, near = Math.hypot(x, y) || 1e-6; if (near < R.ROOM) { const k = .006 * (1 - near / R.ROOM); D.x += (x - y * .5) / near * k; D.y += (y + x * .5) / near * k; } }
+    G.flown += go; return far - go < .02;
+  };
+  const steer = D => {                              /* the arrow keys: the drone fights half the wind by itself, the pilot fights the rest */
+    const k = G.stick, far = Math.hypot(k.x, k.y); if (!far) return;
+    const top = R.DRONE / 3600, x = k.x / far * top + wind.x * .5, y = k.y / far * top + wind.y * .5; D.x += x; D.y += y; G.flown += Math.hypot(x, y);
+    let q = Math.atan2(k.x, -k.y) - D.a; q = Math.atan2(Math.sin(q), Math.cos(q)); D.a += q * .25;
+  };
+  const sail = (to, stop) => { const b = G.boat, dx = to.x - b.x, dy = to.y - b.y, far = Math.hypot(dx, dy); if (far < stop) return true;
+    const go = Math.min(far, R.BOAT / 3600); b.x += dx / far * go; b.y += dy / far * go; let q = Math.atan2(dx, -dy) - b.a; q = Math.atan2(Math.sin(q), Math.cos(q)); b.a += q * .08; if (G.t % 6 === 0) { G.wake.push({ x: b.x, y: b.y }); if (G.wake.length > 40) G.wake.shift(); } return false; };
+  const home = D => { const dx = G.boat.x - D.x, dy = G.boat.y - D.y, far = Math.hypot(dx, dy) || 1e-9, ux = dx / far, uy = dy / far, side = -wind.x * uy + wind.y * ux, top = R.DRONE / 3600;
+    return far / (Math.sqrt(top * top - side * side) + wind.x * ux + wind.y * uy); };
+  const think = D => {                              /* pick the water with the best odds for the distance, leaving the others' picks to them */
+    const cell = .18, map = new Map(), taken = G.drones.filter(o => o !== D && o.mode === "out" && o.goal).map(o => o.goal);
+    for (const g of G.guesses) { const k = Math.round(g.x / cell) + "," + Math.round(g.y / cell); map.set(k, (map.get(k) || 0) + g.w); }
+    let best = null, top = -1;
+    for (const k of map.keys()) { const [i, j] = k.split(",").map(Number); let m = 0; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) m += (map.get((i + a) + "," + (j + b)) || 0) * (a && b ? .5 : 1);
+      const x = i * cell, y = j * cell; for (const g of taken) m *= 1 - .95 * Math.exp(-((g.x - x) ** 2 + (g.y - y) ** 2) / .12);
+      const s = m / (Math.hypot(x - D.x, y - D.y) + .35); if (s > top) { top = s; best = { x, y }; } }
+    return best;
+  };
+  const near = (p, D, r) => (p.x - D.x) ** 2 + (p.y - D.y) ** 2 < r * r;
+  const spot = who => { G.phase = "found"; G.found = G.t; G.finder = who; for (const o of G.drones) if (o.n !== who && o.mode === "out") o.mode = "home"; };
+  const land = D => { D.mode = "deck"; D.wait = R.SWAP; };
+  G.over = () => G.phase === "done" || G.phase === "stopped";
+  G.step = () => {
+    if (G.over()) return;
+    const dt = 1, s = G.sea; G.t += dt;
+    wind = way(s.windTo, s.wind); cur = way(s.curTo, s.cur);
+    const p = G.person, j = .0011; p.x += cur.x + wind.x * push + drift.bell() * j; p.y += cur.y + wind.y * push + drift.bell() * j;
+    for (const m of [mid, aim]) { m.x += cur.x + wind.x * .03; m.y += cur.y + wind.y * .03; }
+    for (const g of G.guesses) { g.x += cur.x * g.cx - cur.y * g.cy + wind.x * g.push + (mind() - .5) * .0038; g.y += cur.y * g.cx + cur.x * g.cy + wind.y * g.push + (mind() - .5) * .0038; }
+    if (G.phase === "unnoticed") { if (G.t >= R.LATE) G.phase = "search"; return; }
+    if (G.phase === "found") {
+      if (sail(p, .03)) { G.phase = "done"; return; }
+      for (const D of G.drones) {
+        if (D.mode === "deck") { D.x = G.boat.x; D.y = G.boat.y; }
+        else if (D.n === G.finder) fly(D, { x: p.x + Math.cos(G.t / 9) * .07, y: p.y + Math.sin(G.t / 9) * .07 }, 1);
+        else if (fly(D, G.boat, 1)) land(D);
+      }
+      return;
+    }
+    if (G.t > R.LATE + R.LIMIT) { G.phase = "stopped"; return; }
+    /* the boat heads for the middle of the guesses, and keeps up as they change */
+    if (G.t % 20 === 0) { let x = 0, y = 0; for (const g of G.guesses) { x += g.x * g.w; y += g.y * g.w; } aim.x = x / R.GUESSES; aim.y = y / R.GUESSES; }
+    if (sail(aim, .05)) { G.boat.x += cur.x; G.boat.y += cur.y; }
+    for (const D of G.drones) {
+      if (D.mode === "deck") { D.x = G.boat.x; D.y = G.boat.y; if ((D.wait -= dt) <= 0) { D.left = R.BATTERY; D.mode = "out"; D.goal = null; } continue; }
+      D.left -= dt;
+      if (D.mode === "out" && D.left < home(D) * 1.35 + 90) D.mode = "home";
+      if (D.mode === "home") { if (fly(D, G.boat, dt)) { land(D); G.swaps++; } }
+      else {
+        if (G.plan === "smart") {
+          if (D.goal) { D.goal.x += cur.x + wind.x * .03; D.goal.y += cur.y + wind.y * .03; }
+          if (!D.goal || G.t > D.next) { D.goal = think(D); D.next = G.t + 45; }
+        } else if (G.plan === "you" && (D.order || drones === 1)) {
+          if (G.stick.x || G.stick.y) D.order = null;
+          if (!D.order) { D.goal = null; steer(D); }
+          else { D.order.x += cur.x + wind.x * .03; D.order.y += cur.y + wind.y * .03; const o = D.there ? square[D.step % square.length] : [0, 0]; D.goal = { x: D.order.x + o[0], y: D.order.y + o[1] }; }
+        } else { const list = route(D), o = list[D.step % list.length]; D.goal = { x: mid.x + o[0], y: mid.y + o[1] }; }
+        if (D.goal && fly(D, D.goal, dt)) { if (G.plan === "smart") D.next = 0; else D.step++; D.there = true; }
+      }
+      if (G.t % 4 === 0) D.track.push({ x: D.x, y: D.y });
+    }
+    const k = sharp(), up = G.drones.filter(D => D.mode !== "deck");
+    for (const D of up) if (near(p, D, R.SEE) && luck() < 1 - Math.exp(-k)) return spot(D.n);
+    if (near(p, G.boat, R.CREW) && luck() < 1 - Math.exp(-k / 2)) return spot("crew");
+    let sum = 0; for (const g of G.guesses) { for (const D of up) if (near(g, D, R.SEE)) g.w *= Math.exp(-k); if (near(g, G.boat, R.CREW)) g.w *= Math.exp(-k / 2); sum += g.w; }
+    for (const g of G.guesses) g.w *= R.GUESSES / sum;
+  };
+  G.send = (n, to) => { const D = G.drones[n - 1]; D.order = { ...to }; D.there = false; D.step = 0; D.told = true; };   /* point and click */
+  G.setPlan = p => { G.plan = p; for (const D of G.drones) { D.goal = D.order = null; D.step = D.next = 0; } };
+  return G;
+}
+/* RESCUE, part 3: achievements. They are saved only in the visitor's own browser. To change one, edit its words here. */
+const AWARDS = [
+  ["first", "First rescue", "Bring one person home.", r => r.saved >= 1, "M12 3v5M12 8a4 4 0 1 0 .01 0M12 16v5M3 12h5M16 12h5"],
+  ["quick", "Quick find", "Find someone in under 3 minutes of searching.", r => r.time < 180, "M12 5a8 8 0 1 0 .01 0M12 9v4l3 2M9 2h6"],
+  ["solo", "Solo pilot", "Make a rescue with just one drone.", r => r.drones === 1, "M6 6l12 12M18 6L6 18M4 6h4M16 6h4M4 18h4M16 18h4"],
+  ["hands", "Steady hands", "Fly one drone yourself and find them.", r => r.mine && r.drones === 1, "M12 3v7M12 14v7M3 12h7M14 12h7M9.5 5.5L12 3l2.5 2.5M9.5 18.5L12 21l2.5-2.5"],
+  ["chief", "Swarm boss", "Save someone after sending three or more drones yourself.", r => r.mine && r.sent >= 3, "M12 4l3 5H9zM5 15l3 5H2zM19 15l3 5h-6zM12 9v4M12 13l-6 3M12 13l6 3"],
+  ["swarm", "Full swarm", "Make a rescue with all six drones in the air.", r => r.drones === 6 && r.allUp, "M5 7h3M10.5 4h3M16 7h3M5 15h3M10.5 12h3M16 15h3M12 20h.01"],
+  ["rough", "Heavy weather", "Make a rescue in wind of 40 mph or more.", r => r.wind >= 40, "M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7"],
+  ["crew", "Sharp lookout", "The boat crew spots the person before any drone.", r => r.finder === "crew", "M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12M12 9.500a2.5 2.5 0 1 0 .01 0"],
+  ["long", "Never give up", "Find someone after 20 minutes or more of searching.", r => r.time >= 1200, "M7 3h10M7 21h10M8 3c0 6 8 6 8 9s-8 3-8 9M16 3c0 6-8 6-8 9s8 3 8 9"],
+  ["again", "Faster this time", "Save the same person again in less time.", r => r.better, "M5 12a7 7 0 1 1 2 5M5 20v-4h4M12 8v4l3 2"],
+  ["plans", "Every trick", "Make a rescue with each of the four ways to search.", r => r.plans.length === 4, "M4 4h6v6H4zM14 5h6M14 9h6M7 14v6M4 17h6M17 14a3 3 0 1 0 .01 0"],
+  ["ten", "Ten saved", "Bring ten people home.", r => r.saved >= 10, "M5 6v12M12 6c-2 0-3 2-3 6s1 6 3 6h3c2 0 3-2 3-6s-1-6-3-6z"],
+  ["fifty", "Legend of the sea", "Bring fifty people home.", r => r.saved >= 50, "M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.300L12 17l-5.6 3.2 1.2-6.300L3 9.600l6.3-.8z"]
+];
+const rescueLog = (function () {
+  const $ = id => document.getElementById(id), KEY = "rescue-achievements", blank = () => ({ got: [], saved: 0, best: 0, plans: [] });
+  let d = blank(), best = {}, timer = 0;
+  try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && Array.isArray(o.got) && Array.isArray(o.plans)) d = { got: o.got.filter(x => AWARDS.some(a => a[0] === x)), saved: +o.saved || 0, best: +o.best || 0, plans: o.plans }; } catch (e) {}
+  const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} };
+  const icon = p => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + p + '"/></svg>';
+  const show = () => {
+    $("rscount").textContent = d.got.length + " of " + AWARDS.length + " earned. " + d.saved + (d.saved === 1 ? " person" : " people") + " saved." + (d.best ? " Fastest find: " + Math.floor(d.best / 60) + " min " + d.best % 60 + " sec." : "");
+    $("rslist").innerHTML = AWARDS.map(a => '<li class="' + (d.got.includes(a[0]) ? "won" : "") + '">' + icon(a[4]) + "<div><b>" + a[1] + "</b><span>" + a[2] + '</span><em>' + (d.got.includes(a[0]) ? "Earned" : "Not yet") + "</em></div></li>").join("");
+    $("rsclear").hidden = !d.saved;
+  };
+  $("rsclear").onclick = e => { const b = e.target; if (b.dataset.sure) { d = blank(); best = {}; keep(); show(); } else { b.dataset.sure = 1; b.textContent = "Press again to erase them"; setTimeout(() => { delete b.dataset.sure; b.textContent = "Start fresh"; }, 4000); return; } delete b.dataset.sure; b.textContent = "Start fresh"; };
+  show();
+  return {
+    rescued(r) {
+      d.saved++; if (!d.best || r.time < d.best) d.best = r.time; if (!d.plans.includes(r.plan)) d.plans.push(r.plan);
+      r.better = best[r.seed] !== undefined && r.time < best[r.seed]; best[r.seed] = Math.min(r.time, best[r.seed] ?? 1e9); r.saved = d.saved; r.plans = d.plans;
+      const fresh = AWARDS.filter(a => !d.got.includes(a[0]) && a[3](r)); d.got.push(...fresh.map(a => a[0])); keep(); show();
+      if (fresh.length) { $("rstoast").innerHTML = "<p>" + (fresh.length > 1 ? fresh.length + " achievements earned" : "Achievement earned") + "</p>" + fresh.map(a => "<div>" + icon(a[4]) + "<b>" + a[1] + "</b></div>").join(""); $("rstoast").classList.add("on"); clearTimeout(timer); timer = setTimeout(() => $("rstoast").classList.remove("on"), 7000); }
+      return fresh.length;
+    },
+    hide() { $("rstoast").classList.remove("on"); }
+  };
+})();
+/* RESCUE, part 2: the picture and the buttons. */
+(function () {
+  const $ = id => document.getElementById(id), cv = $("rscanvas"), c = cv.getContext("2d"), box = $("rescue"), R = RESCUE;
+  if (!c) return;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)"), START = { x: -2.1, y: 1.15 };
+  const sea = { wind: 35, windTo: 60, cur: 3, curTo: 105 };
+  let G = null, last = null, W = 0, H = 0, cam = { x: 0, y: 0, k: 100 }, paused = false, speed = 1, owed = 0, then = 0, clock = 0, going = false, said = "", plan = "you", drones = 1, run = null, pick = 1; const touch = matchMedia("(pointer: coarse)").matches, keys = new Set();
+  const X = x => W / 2 + (x - cam.x) * cam.k, Y = y => H / 2 + (y - cam.y) * cam.k;
+  const busy = () => G && G.phase !== "done" && G.phase !== "stopped";
+  const mins = s => Math.max(1, Math.round(s / 60)), many = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+  const point = d => ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"][Math.round(d / 45) % 8];
+  const say = t => { if (t !== said) $("rssay").textContent = said = t; };
+
+  function view(quick, dt) {          /* keep the boat, the drone and the guesses in the picture */
+    let a = -2.5, b = 2.5, p = -1.55, q = 1.55;
+    if (W < H) { a = -2.35; b = 1.3; p = -2; q = 2; }
+    if (G) { const xs = G.guesses.map(g => g.x).sort((m, n) => m - n), ys = G.guesses.map(g => g.y).sort((m, n) => m - n), e = G.guesses.length;
+      const px = [G.person.x, G.boat.x, ...G.drones.map(d => d.x), xs[e * .03 | 0], xs[e * .97 | 0]], py = [G.person.y, G.boat.y, ...G.drones.map(d => d.y), ys[e * .03 | 0], ys[e * .97 | 0]];
+      a = Math.min(a, ...px.map(v => v - .3)); b = Math.max(b, ...px.map(v => v + .3)); p = Math.min(p, ...py.map(v => v - .45)); q = Math.max(q, ...py.map(v => v + .45)); }
+    const to = { x: (a + b) / 2, y: (p + q) / 2, k: Math.min(W / (b - a), H / (q - p)) }, f = quick ? 1 : 1 - Math.exp(-dt * 2);
+    for (const n in to) cam[n] += (to[n] - cam[n]) * f;
+  }
+  function size() {
+    const r = $("rsstage").getBoundingClientRect(); if (!r.width) return;
+    const d = Math.min(devicePixelRatio || 1, 2); W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; c.setTransform(d, 0, 0, d, 0, 0); view(true); draw();
+  }
+  function arrow(x, y, deg, len, color) {
+    c.save(); c.translate(x, y); c.rotate(deg * Math.PI / 180); c.strokeStyle = c.fillStyle = color; c.lineWidth = 3;
+    c.beginPath(); c.moveTo(0, len / 2); c.lineTo(0, -len / 2 + 6); c.stroke(); c.beginPath(); c.moveTo(0, -len / 2 - 3); c.lineTo(6, -len / 2 + 8); c.lineTo(-6, -len / 2 + 8); c.fill(); c.restore();
+  }
+  function draw() {
+    const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#0d2c3f"); g.addColorStop(1, "#071a28"); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    /* waves that run with the wind */
+    const gap = W < 560 ? .42 : .24, ang = sea.windTo * Math.PI / 180, run = clock * .012 * (1 + sea.wind / 8), ca = Math.sin(ang), sa = -Math.cos(ang);
+    c.strokeStyle = "rgba(164,213,238," + (.07 + sea.wind * .007) + ")"; c.lineWidth = 1.5; c.beginPath();
+    for (let i = Math.floor((cam.x - W / 2 / cam.k) / gap) - 2; i * gap < cam.x + W / 2 / cam.k + gap; i++) for (let j = Math.floor((cam.y - H / 2 / cam.k) / gap) - 2; j * gap < cam.y + H / 2 / cam.k + gap; j++) {
+      const s = Math.abs(Math.sin(i * 12.9898 + j * 78.233) * 43758.5) % 1, m = (run + s) % 1, x = X(i * gap + s * gap + ca * m * gap), y = Y(j * gap + (s * 7 % 1) * gap + sa * m * gap), n = (3 + sea.wind * .28) * Math.sin(m * Math.PI);
+      c.moveTo(x - sa * -n, y - ca * n); c.quadraticCurveTo(x + ca * n * .8, y + sa * n * .8, x + sa * -n, y + ca * n);
+    }
+    c.stroke();
+    if (G) {
+      const wk = G.wake; for (let i = 1; i < wk.length; i++) { c.strokeStyle = "rgba(255,255,255," + i / wk.length * .35 + ")"; c.lineWidth = 3; c.beginPath(); c.moveTo(X(wk[i - 1].x), Y(wk[i - 1].y)); c.lineTo(X(wk[i].x), Y(wk[i].y)); c.stroke(); }
+      for (const D of G.drones) { const t = D.track;
+      if (t.length > 1) { c.lineJoin = c.lineCap = "round"; c.beginPath(); t.forEach((p, i) => i ? c.lineTo(X(p.x), Y(p.y)) : c.moveTo(X(p.x), Y(p.y))); c.lineTo(X(D.x), Y(D.y));
+        c.strokeStyle = "rgba(143,211,240,.09)"; c.lineWidth = R.SEE * 2 * cam.k; c.stroke(); c.strokeStyle = "rgba(143,211,240,.4)"; c.lineWidth = 1.5; c.stroke(); } }
+      if (G.phase === "search" || G.phase === "stopped") for (const p of G.guesses) { const o = Math.min(.8, p.w * .42); if (o < .03) continue; c.fillStyle = "rgba(255,138,48," + o + ")"; c.beginPath(); c.arc(X(p.x), Y(p.y), 2.3, 0, 7); c.fill(); }
+      if (G.phase !== "unnoticed" && G.phase !== "done") { const x = X(G.call.x), y = Y(G.call.y); c.strokeStyle = "#e6ebf0"; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - 24); c.stroke(); c.fillStyle = "#ff7a1a"; c.beginPath(); c.moveTo(x, y - 25); c.lineTo(x + 17, y - 19); c.lineTo(x, y - 13); c.fill(); c.beginPath(); c.arc(x, y, 3, 0, 7); c.fill(); c.font = "700 12px B612,Segoe UI,sans-serif"; c.textAlign = "center"; c.fillStyle = "#e6ebf0"; c.fillText("Distress call", x, y + 17); }
+      if (G.phase === "search") for (const D of G.drones) if (D.order && D.mode !== "home" && !D.there) { const x = X(D.order.x), y = Y(D.order.y); c.strokeStyle = "#ffb27a"; c.lineWidth = 2; c.beginPath(); c.arc(x, y, 9, 0, 7); c.moveTo(x - 13, y); c.lineTo(x + 13, y); c.moveTo(x, y - 13); c.lineTo(x, y + 13); c.stroke(); }
+      if (G.phase === "search") for (const D of G.drones) if (D.mode === "out" && D.goal) { c.setLineDash([5, 6]); c.strokeStyle = "#e6ebf0aa"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(X(D.x), Y(D.y)); c.lineTo(X(D.goal.x), Y(D.goal.y)); c.stroke(); c.setLineDash([]); }
+      if (G.phase !== "done" && (G.found || G.phase === "stopped")) {
+        const x = X(G.person.x), y = Y(G.person.y), u = calm.matches ? .4 : clock % 1.6 / 1.6;
+        { c.strokeStyle = "rgba(255,255,255," + (1 - u) * .8 + ")"; c.lineWidth = 2; c.beginPath(); c.arc(x, y, 9 + u * 17, 0, 7); c.stroke(); }
+        c.lineWidth = 5; c.strokeStyle = "#fff"; c.beginPath(); c.arc(x, y, 8, 0, 7); c.stroke(); c.strokeStyle = "#e2382d"; for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(x, y, 8, i * Math.PI / 2, i * Math.PI / 2 + .8); c.stroke(); }
+        c.fillStyle = "#f2c79e"; c.beginPath(); c.arc(x, y, 4, 0, 7); c.fill();
+      }
+    }
+    const b = G ? G.boat : START;
+    c.save(); c.translate(X(b.x), Y(b.y)); c.rotate(b.a || 0); c.fillStyle = "#f4f6f8"; c.strokeStyle = "#05090e"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(0, -21); c.quadraticCurveTo(10, -8, 8, 17); c.lineTo(-8, 17); c.quadraticCurveTo(-10, -8, 0, -21); c.fill(); c.stroke(); c.fillStyle = "#ff7a1a"; c.fillRect(-5, -5, 10, 8); c.fillStyle = "#24323e"; c.fillRect(-5.5, 6, 11, 8); c.restore();
+    const all = G ? G.drones : [{ ...START, a: 0, mode: "deck" }]; let docked = 0;
+    for (const D of all) { if (D.mode === "deck" && docked++) continue;   /* drones on deck are stacked: draw one */
+    if (D.mode !== "deck") { c.strokeStyle = "rgba(143,211,240,.9)"; c.lineWidth = 1.5; c.beginPath(); c.arc(X(D.x), Y(D.y), R.SEE * cam.k, 0, 7); c.fillStyle = "rgba(143,211,240,.13)"; c.fill(); c.stroke(); }
+    c.save(); c.translate(X(D.x), Y(D.y)); if (D.mode === "deck") c.scale(.62, .62); c.rotate(D.a); c.strokeStyle = "#0b131b"; c.lineWidth = 7; c.beginPath(); c.moveTo(-11, -11); c.lineTo(11, 11); c.moveTo(11, -11); c.lineTo(-11, 11); c.stroke(); c.strokeStyle = "#e6ebf0"; c.lineWidth = 4; c.stroke();
+    for (const [x, y] of [[-11, -11], [11, -11], [-11, 11], [11, 11]]) { c.fillStyle = "rgba(230,235,240,.28)"; c.beginPath(); c.arc(x, y, 8, 0, 7); c.fill(); if (D.mode !== "deck") { const s = clock * 23; c.lineWidth = 2; c.beginPath(); c.moveTo(x - Math.cos(s) * 8, y - Math.sin(s) * 8); c.lineTo(x + Math.cos(s) * 8, y + Math.sin(s) * 8); c.stroke(); } }
+    c.fillStyle = "#0b131b"; c.beginPath(); c.arc(0, 0, 7, 0, 7); c.fill(); c.fillStyle = "#ff7a1a"; c.beginPath(); c.arc(0, -3, 3, 0, 7); c.fill(); c.restore();
+      if (mine() && all.length > 1 && D.n === pick && D.mode !== "deck") { c.strokeStyle = "#ff7a1a"; c.lineWidth = 3; c.beginPath(); c.arc(X(D.x), Y(D.y), 23, 0, 7); c.stroke(); }
+      if (D.mode !== "deck" && all.length > 1) { c.font = "700 12px B612,Segoe UI,sans-serif"; c.textAlign = "center"; c.fillStyle = "#e6ebf0"; c.fillText(D.n, X(D.x), Y(D.y) + 31); } }
+    if (sea.wind >= 30) {      /* rain in rough weather */
+      const many = (sea.wind - 20) * 3, lean = Math.sin(ang) * sea.wind * .35; c.strokeStyle = "rgba(200,222,236,.2)"; c.lineWidth = 1; c.beginPath();
+      for (let i = 0; i < many; i++) { const r = Math.abs(Math.sin(i * 91.7) * 4375.85) % 1, s = Math.abs(Math.sin(i * 47.3) * 9631.1) % 1, f = (s + (calm.matches ? 0 : clock) * (1.5 + r)) % 1, x = (r * 1.3 - .15) * W + lean * f * 4, y = f * (H + 40) - 20; c.moveTo(x, y); c.lineTo(x + lean, y + 16); }
+      c.stroke();
+    }
+    /* wind, current and distance key */
+    const right = W - 58, up = 92; c.fillStyle = "#05090ecc"; c.beginPath(); c.roundRect(right - 62, up - 18, 108, 76, 6); c.fill(); c.font = "700 13px B612,Segoe UI,sans-serif"; c.textAlign = "center";
+    c.fillStyle = "#e6ebf0"; c.fillText("Wind", right - 34, up + 48); c.fillText("Current", right + 18, up + 48);
+    if (sea.wind) arrow(right - 34, up + 11, sea.windTo, 34, "#e6ebf0"); else c.fillText("none", right - 34, up + 15);
+    if (sea.cur) arrow(right + 18, up + 11, sea.curTo, 34, "#8fd3f0"); else c.fillText("none", right + 18, up + 15);
+    const mile = cam.k > 150 ? .5 : 1, L = mile * cam.k, kx = W - 20 - L, ky = H - (W < 560 ? 76 : 24); c.strokeStyle = "#e6ebf0"; c.lineWidth = 2; c.beginPath(); c.moveTo(kx, ky - 7); c.lineTo(kx, ky); c.lineTo(kx + L, ky); c.lineTo(kx + L, ky - 7); c.stroke(); c.fillText(mile === 1 ? "1 mile" : "Half a mile", kx + L / 2, ky - 8);
+  }
+  const mine = () => plan === "you";
+  function rough(w) { return w < 1 ? "no wind" : w < 8 ? "light" : w < 19 ? "breeze" : w < 32 ? "strong breeze" : w < 39 ? "near gale" : w < 47 ? "gale" : w < 55 ? "strong gale" : "storm"; }
+  function words() {
+    if (!G) say("Press Start a rescue, or click the water to choose where they fall in.");
+    else if (G.phase === "unnoticed") say("Someone is overboard, but nobody has noticed yet.");
+    else if (G.phase === "search") {
+      const back = G.drones.find(d => d.mode === "home"), one = G.drones.length === 1, s = G.t - R.LATE;
+      say(back && one && mine() ? "Low battery. Your drone is flying itself back to the boat." : mine() && one && G.drones[0].mode === "out" ? (G.flown < .3 ? touch ? "Your drone is up. Tap where it should go." : "Your drone is up. Steer with the arrow keys, or click where to go." : "Follow the wind and current away from the flag.") : mine() && !one ? "Drone " + pick + " is yours. Click the water to send it, or click another drone." : s < 200 ? "The alarm is in. The boat and " + many(G.drones.length, "drone") + " are on their way." : back ? (one ? "The drone" : "Drone " + back.n) + " is heading back to the boat for a fresh battery." : one && G.drones[0].mode === "deck" ? "Changing the battery on the boat." : G.drones.length > 1 ? "The swarm is searching. Each drone takes its own water." : "The drone is searching.");
+    }
+    else if (G.phase === "found") say((G.finder === "crew" ? "The boat crew spotted them" : G.drones.length > 1 ? "Drone " + G.finder + " found them" : mine() ? "You found them" : "The drone found them") + " after " + many(mins(G.found - R.LATE), "minute") + ". The boat is closing in.");
+    else if (G.phase === "done") say("Safe on board. They were found in " + many(mins(G.found - R.LATE), "minute") + (G.swaps ? " with " + many(G.swaps, "battery change") : "") + ". Can you beat that?");
+    else say("Not found after an hour. Try the same person with more drones or another search.");
+    $("rstime").textContent = G ? Math.floor(G.t / 60) + " min" : "0 min";
+    $("rsbat").textContent = G ? Math.round(Math.min(1, ...G.drones.filter(d => d.mode !== "deck").map(d => Math.max(0, d.left / R.BATTERY))) * 100) + "%" : "100%";
+    $("rsflown").textContent = (G ? G.flown : 0).toFixed(1) + " miles";
+    $("rsup").textContent = (G ? G.drones.filter(d => d.mode !== "deck").length : 0) + " of " + (G ? G.drones.length : drones);
+    $("rsdrones").disabled = busy(); $("rspause").disabled = !busy(); $("rsagain").disabled = !last; $("rsdrop").disabled = false;
+    $("rsdrop").textContent = busy() ? "Start over" : "Start a rescue";
+    box.dataset.phase = busy() ? "busy" : "ready";
+  }
+  function begin(at, again) { if ($("rsauto").checked && !again) shuffle(); last = at; pick = 1; keys.clear(); cv.focus({ preventScroll: true }); if (cv.getBoundingClientRect().top < 0) scrollTo({ top: 0, behavior: calm.matches ? "instant" : "smooth" }); paused = false; $("rspause").textContent = "Pause"; owed = 0; G = rescueSearch({ person: at, boat: START, seed: at.seed, sea, plan, drones }); run = { wind: 99, mine: mine(), allUp: false, told: false }; rescueLog.hide(); words(); wake(); }
+  function frame(now) {
+    if (!cv.offsetParent) { then = 0; going = false; return; }              /* another tab is open: rest */
+    const dt = then ? Math.min(.05, (now - then) / 1000) : 0; then = now;
+    if (!paused) { if (!calm.matches || busy()) clock += dt;
+      if (busy()) { owed += dt * (G.phase === "unnoticed" ? 110 : (mine() ? G.drones.length > 1 ? 13 : 10 : 20) * speed); while (owed >= 1 && busy()) { G.step(); owed--; G.stick.x = keys.has("ArrowRight") - keys.has("ArrowLeft"); G.stick.y = keys.has("ArrowDown") - keys.has("ArrowUp"); if (G.phase === "search") { run.wind = Math.min(run.wind, sea.wind); if (G.drones.every(d => d.mode !== "deck")) run.allUp = true; } }
+        if (!mine()) run.mine = false;
+        if (G.phase === "done" && !run.told) { run.told = true; rescueLog.rescued({ ...run, time: G.found - R.LATE, drones: G.drones.length, finder: G.finder, sent: G.drones.filter(d => d.told).length, plan: G.plan, seed: last.seed }); }
+        words(); } }
+    view(false, paused ? 0 : dt); draw();
+    if (calm.matches && !busy() || paused) { then = 0; going = false; return; }
+    requestAnimationFrame(frame);
+  }
+  const wake = () => { if (!going) { going = true; then = 0; requestAnimationFrame(frame); } };
+  const seed = () => Math.random() * 1e9 | 0;
+  cv.addEventListener("click", e => {
+    const r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top, at = { x: cam.x + (px - W / 2) / cam.k, y: cam.y + (py - H / 2) / cam.k };
+    if (!busy()) return begin({ ...at, seed: seed() });
+    if (!mine() || G.phase !== "search") return;
+    if (G.drones.length > 1) {            /* click a drone to choose it, or click the water to send the chosen one */
+      let best = null, far = 26; for (const d of G.drones) if (d.mode === "out" && d.n !== pick) { const q = Math.hypot(X(d.x) - px, Y(d.y) - py); if (q < far) { far = q; best = d; } }
+      if (best) { pick = best.n; words(); draw(); return; }
+    }
+    G.send(pick, at); const next = G.drones.find(d => !d.told); if (next) pick = next.n; words(); draw();
+  });
+  addEventListener("keydown", e => {
+    if (!cv.offsetParent || !busy() || !mine() || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (/^Arrow/.test(e.key) && G.drones.length === 1) { e.preventDefault(); keys.add(e.key); }
+    if (/^[1-6]$/.test(e.key) && +e.key <= G.drones.length) { pick = +e.key; words(); draw(); }
+  });
+  addEventListener("keyup", e => keys.delete(e.key)); addEventListener("blur", () => keys.clear());
+  $("rsdrop").onclick = () => { if (busy()) { G = last = null; paused = false; $("rspause").textContent = "Pause"; words(); wake(); } else begin({ x: Math.random() * 2.2 - 1.2, y: Math.random() * 2 - 1.2, seed: seed() }); };
+  $("rsagain").onclick = () => last && begin(last, true);
+  $("rspause").onclick = () => { paused = !paused; $("rspause").textContent = paused ? "Carry on" : "Pause"; if (!paused) wake(); };
+  $("rsspeed").onclick = () => { speed = speed === 4 ? 1 : speed * 2; $("rsspeed").textContent = "Speed " + speed + "x"; };
+  function shuffle() { const r = (id, low) => { const i = $(id), n = Math.round((+i.max - low) / i.step); i.value = low + Math.floor(Math.random() * (n + 1)) * i.step; }; r("rswind", 10); r("rswdir", 0); r("rscur", 1); r("rscdir", 0); dials(); }
+  $("rsrandom").onclick = shuffle;
+  document.querySelectorAll("[name=rsplan]").forEach(i => { i.checked = i.value === plan; i.onchange = () => { plan = i.value; if (busy()) { G.setPlan(plan); if (mine()) cv.focus({ preventScroll: true }); } words(); }; });
+  const dials = () => {
+    sea.wind = +$("rswind").value; sea.windTo = +$("rswdir").value; sea.cur = +$("rscur").value; drones = +$("rsdrones").value; sea.curTo = +$("rscdir").value;
+    $("rsw1").textContent = sea.wind ? sea.wind + " mph, " + rough(sea.wind) : "No wind"; $("rsc1").textContent = sea.cur ? sea.cur.toFixed(1) + " mph" : "No current";
+    $("rsd1").textContent = drones; $("rshow").textContent = drones === 1 ? touch ? "Tap the water to send your drone there." : "Steer with the arrow keys, or click where to go." : "Click a drone, then click where to send it. Keys 1 to " + drones + " pick a drone too. Until you do, each heads for the distress call."; $("rsw2").textContent = point(sea.windTo); $("rsc2").textContent = point(sea.curTo); words(); draw();
+  };
+  ["rsdrones", "rswind", "rswdir", "rscur", "rscdir"].forEach(i => $(i).oninput = dials);
+  new ResizeObserver(() => { size(); wake(); }).observe($("rsstage"));
+  dials(); words(); size();
+})();
 </script>
 <script>
 /* PAGES: show one tab at a time */
