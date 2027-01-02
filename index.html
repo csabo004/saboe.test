@@ -286,6 +286,14 @@ nav a[aria-current]{color:#ff9a4d;border-bottom-color:var(--mag)}
 .chev{fill:#e9b949;stroke:#8a6412;stroke-width:.6}
 .signline dd{white-space:nowrap}
 @media(max-width:700px){.signline{display:none}}
+/* ==== RACK: the ribbons above the list of service awards. ==== */
+.rack{margin:6px 0 14px;max-width:400px}
+.rack svg{display:block;width:100%;height:auto;filter:drop-shadow(0 2px 3px #0006)}
+.rack g[tabindex]{cursor:pointer;outline:none}
+.rack .ring{fill:none;stroke:transparent;stroke-width:1}.rack .on .ring{stroke:#fff}
+.rack g:focus-visible .ring{stroke:var(--mag)}
+.rack figcaption{margin-top:10px;min-height:3.1em;font-size:15px;color:var(--soft)}
+
 /* ==== BADGE: the round picture at the top of the career map. ==== */
 .badge{position:absolute;left:50%;top:12px;transform:translateX(-50%);width:176px;height:112px;pointer-events:none}
 .badge figure{position:absolute;inset:0 0 auto;margin:0;display:grid;justify-items:center;gap:4px;opacity:0;transform:scale(.9);transition:opacity .7s,transform .7s}
@@ -345,7 +353,9 @@ nav a[aria-current]{color:#ff9a4d;border-bottom-color:var(--mag)}
 
 <section id="honors" class="band"><div class="in">
   <div class="two">
-    <div><h3>Service awards</h3><ul id="awards"></ul></div>
+    <div><h3>Service awards</h3>
+      <figure class="rack"><svg id="rack" viewBox="-1 -1 134 50" role="group" aria-label="Ribbon rack, in Coast Guard order of precedence"></svg><figcaption id="rackname" aria-live="polite">Point at a ribbon or tap it to see its name.</figcaption></figure>
+      <ul id="awards"></ul></div>
     <div><h3>Professional community</h3><ul id="community"></ul></div>
   </div>
 </div></section>
@@ -1165,6 +1175,36 @@ $("layers").oninput = print; print();
 $("edu").innerHTML = CONTENT.education.map(e => `<li><b>${esc(e.year)}</b><h3>${esc(e.what)}</h3><span>${esc(e.where)}<br>${esc(e.note)}</span></li>`).join("");
 $("train").innerHTML = CONTENT.proof.filter(p => p.course).map(p => `<li><strong>${esc(p.what)}</strong><span>${esc(p.where)}</span></li>`).join("");
 $("qs").innerHTML = CONTENT.grading.map(q => `<li><div><strong>${esc(q.ask)}</strong>${q.note ? `<span>${esc(q.note)}</span>` : ""}</div><b>${esc(q.points)}</b></li>`).join("");
+/* RIBBON RACK: read left to right, top row first, in Coast Guard order of precedence.
+   stripes goes from the left edge to the center, then mirrors. Each pair is a color and a width in 1/32 inch.
+   gold is the number of 5/16 inch gold stars, bronze the number of 3/16 inch bronze stars, and o adds the silver "O" device. */
+const RIBBONS = [
+  { name: "Coast Guard Achievement Medal", note: "two awards", gold: 1, stripes: "#0b7a45 5.25 #f26a21 6.5 #0b7a45 8.75 #f1efe6 3" },
+  { name: "Commandant's Letter of Commendation", stripes: "#6fc04e 4 #58261f 8 #f4cf1d 2 #57bfd0 4 #1f8fd0 8" },
+  { name: "DHS Outstanding Unit Award", frame: true, stripes: "#c61b30 3 #f1f1f1 3.85 #16315e 3.9 #86b4e0 3.85 #f1f1f1 3.6 #16315e 2.7 #299142 2.1" },
+  { name: "Coast Guard Unit Commendation", stripes: "#1d2a86 4 #f2c12e 4 #b3202c 4 #14693a 8.75 #f1efe6 2.5" },
+  { name: "Coast Guard Meritorious Unit Commendation", note: "three awards, two with the Operational “O” device", gold: 2, o: true, stripes: "#2346a8 3 #f1efe6 3 #0b6b4b 12 #f1efe6 2 #3fb0d6 4" },
+  { name: "Coast Guard Meritorious Team Commendation", note: "two awards", gold: 1, stripes: "#1d3157 4.5 #c8203a 12 #f1efe6 2 #c8203a 1 #f1efe6 2 #c8203a 1" },
+  { name: "Coast Guard “E” Ribbon", note: "two awards", gold: 1, stripes: "#e8b92c 1.8 #ededed 3.85 #20216f 11.25 #e8b92c 2.1 #20216f .75 #ededed 4.5" },
+  { name: "Coast Guard Good Conduct Medal", note: "three awards", bronze: 2, stripes: "#7c1722 19 #f1efe6 6" },
+  { name: "National Defense Service Medal", stripes: "#b5152b 14 #f1efe6 1 #1c2f63 1 #f1efe6 1 #b5152b 1 #f0c01f 8" },
+  { name: "Armed Forces Service Medal", stripes: "#e3b04b 2 #0f4a37 4 #2a6136 4 #6d8a12 4 #e3b04b 4 #74a5cc 8" },
+  { name: "Coast Guard Sea Service Ribbon", stripes: "#1e2350 4.5 #c4161c 5.1 #f0b429 5.1 #22607f 3.2 #7ccfc8 3.15 #f1efe6 1.9" }
+];
+const star = (x, r, c, e) => `<path d="M${Array.from({ length: 10 }, (_, i) => { const a = i * Math.PI / 5, d = i % 2 ? r * .4 : r; return `${(x + d * Math.sin(a)).toFixed(2)} ${(6.25 - d * Math.cos(a)).toFixed(2)}`; }).join("L")}Z" fill="${c}" stroke="${e}" stroke-width=".35" stroke-linejoin="round"/>`;
+const places = n => n === 1 ? [22] : [13.5, 30.5];
+const first = RIBBONS.length % 3;
+$("rack").innerHTML = `<defs><pattern id="weave" width="2" height="1" patternUnits="userSpaceOnUse"><path d="M0 .8H2" stroke="#000" stroke-opacity=".16" stroke-width=".35"/></pattern></defs>` + RIBBONS.map((b, i) => {
+  const short = i < first, row = short ? 0 : Math.floor((i - first) / 3) + (first ? 1 : 0), col = short ? i : (i - first) % 3;
+  const half = b.stripes.split(" ").reduce((l, v, j, a) => (j % 2 || l.push([v, +a[j + 1]]), l), []), all = [...half, ...half.slice(0, -1).reverse()];
+  const inset = b.frame ? 2 : 0, fit = (44 - 2 * inset) / all.reduce((t, q) => t + q[1], 0); let x = inset;
+  const cloth = all.map(([c, w]) => { const r = `<rect x="${x.toFixed(2)}" y="${inset}" width="${(w * fit + .05).toFixed(2)}" height="${12 - 2 * inset}" fill="${c}"/>`; x += w * fit; return r; }).join("");
+  const frame = b.frame ? `<rect width="44" height="12" fill="#c99a2e"/><rect x=".5" y=".5" width="43" height="11" fill="none" stroke="#f3d77c" stroke-width=".5"/>` : "";
+  const gear = (b.o ? `<ellipse cx="22" cy="6" rx="2.6" ry="3.3" fill="none" stroke="#5d646c" stroke-width="2.100"/><ellipse cx="22" cy="6" rx="2.6" ry="3.3" fill="none" stroke="#e4e8ec" stroke-width="1.400"/>` : "") + (b.gold ? (b.o ? [12, 32] : places(b.gold)).map(p => star(p, 4.9, "#f0c24a", "#77550f")).join("") : "") + (b.bronze ? places(b.bronze).map(p => star(p, 3.1, "#b87a3d", "#4a2a0c")).join("") : "");
+  const says = b.name + (b.note ? ", " + b.note : "");
+  return `<g tabindex="0" role="img" aria-label="${esc(says)}" data-says="${esc(says)}" transform="translate(${col * 44 + (short ? (3 - first) * 22 : 0)} ${row * 12})">${frame}${cloth}<rect x="${inset}" y="${inset}" width="${44 - 2 * inset}" height="${12 - 2 * inset}" fill="url(#weave)"/>${gear}<rect width="44" height="12" fill="none" stroke="#000" stroke-opacity=".45" stroke-width=".3"/><rect class="ring" x=".5" y=".5" width="43" height="11"/></g>`;
+}).join("");
+for (const g of $("rack").querySelectorAll("g[data-says]")) for (const e of ["pointerenter", "focus", "click"]) g.addEventListener(e, () => { $("rack").querySelector(".on")?.classList.remove("on"); g.classList.add("on"); $("rackname").textContent = g.dataset.says; });
 for (const id of ["awards", "community"]) $(id).innerHTML = CONTENT[id].map(x => `<li>${esc(x)}</li>`).join("");
 }
 </script>
