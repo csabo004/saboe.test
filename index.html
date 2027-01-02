@@ -370,11 +370,50 @@ nav a[aria-current]{color:#ff9a4d;border-bottom-color:var(--mag)}
 .in-agency::before,.in-agency::after{content:"";width:clamp(34px,7vw,104px);height:2px;background:linear-gradient(90deg,#ff7a1a00,#ff7a1a);transform:scaleX(0);transform-origin:right;transition:transform 1s .5s ease-out}.in-agency::after{background:linear-gradient(90deg,#ff7a1a,#ff7a1a00);transform-origin:left}
 .in-late.on .in-agency::before,.in-late.on .in-agency::after{transform:none}
 .in-rating{font-size:clamp(13px,1.35vw,18px);font-weight:700;letter-spacing:.16em;margin-right:-.16em;line-height:1.3;color:#ff9a4d}
-.in-go{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:34px;text-shadow:none}.in-go .btn{min-width:170px;background:#05090ed9}.in-go .btn.go{background:var(--mag)}
+/* Enter stays in the exact middle and is the biggest; the two side buttons are quieter. On a phone they sit under it. */
+.in-go{display:grid;grid-template-columns:1fr auto 1fr;gap:18px;align-items:center;margin-top:34px;text-shadow:none}
+.in-go .btn{min-width:190px;background:#05090ed9;border-color:#8b9aa8;font-weight:600}.in-go .btn:hover{border-color:#fff}.in-go #innews{justify-self:end}.in-go #ingame{justify-self:start}
+.in-go .btn.go{min-width:230px;padding:18px 34px;font-size:20px;font-weight:700;background:var(--mag);border-color:var(--mag)}
+@media(max-width:719px){.in-go{grid-template-columns:1fr 1fr;gap:12px;width:min(360px,calc(100vw - 36px))}.in-go .btn{min-width:0;width:100%;padding-inline:8px;font-size:15px}.in-go .btn.go{grid-column:1/-1;grid-row:1;font-size:19px}}
 .entering #intro{display:grid;place-items:center;position:fixed;inset:0;z-index:50;padding:24px 18px;text-align:center;color:#e6ebf0;pointer-events:none;overflow:hidden;animation:in-out .7s ease-in forwards}
 @keyframes in-out{to{opacity:0;transform:scale(1.25);visibility:hidden}}
 .entering nav,.entering main,.entering footer{animation:in-up 1s 1s ease-out backwards}@keyframes in-up{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){.in-late{transition:none;transform:none}.in-agency::before,.in-agency::after{transition:none}.entering #intro{animation-duration:.01s}.entering nav,.entering main,.entering footer{animation:none}.in-drone{display:none}}
+/* ==== NEWS: the tab that fills itself every morning. ==== */
+#nwlatest,#nwfolders,#nwsources{background:#050d16e6}
+#nwlatest{border-top:3px solid var(--ink)}
+.panel>#nwlatest,.panel>#nwfolders{margin-bottom:0}
+#nwfolders,#nwsources{border-top:1px solid var(--rule)}
+.nw-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.nw-chips button{border:2px solid var(--line);background:#0b131b;border-radius:4px;padding:8px 14px;font-weight:700;font-size:15px}
+.nw-chips button:hover{border-color:var(--ink)}
+.nw-chips button[aria-pressed=true]{background:var(--mag);border-color:var(--mag);color:var(--onmag)}
+.nw-chips b{font-weight:400;margin-left:8px}
+.nw-list{display:grid;gap:14px;margin-top:24px}
+@media(min-width:1000px){.nw-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.nw-list[hidden],.nw-list li[hidden]{display:none}
+.nw-list li{padding:18px 20px;border:1px solid var(--rule);border-radius:6px;background:#0b131b;display:flex;flex-direction:column;gap:8px}
+.nw-from{display:flex;flex-wrap:wrap;gap:2px 14px;justify-content:space-between;font-size:14px;color:var(--soft)}
+.nw-from b{color:#ff9a4d}
+.nw-list h3{font-size:19px;line-height:1.35;overflow-wrap:anywhere}
+.nw-list h3 a{text-decoration:none}.nw-list h3 a:hover,.nw-list h3 a:focus-visible{text-decoration:underline}
+.nw-list p{font-size:15px;overflow-wrap:anywhere}.nw-list .nw-none{color:var(--soft)}
+.nw-tags{margin-top:auto;padding-top:4px;font-size:13px;color:var(--soft)}
+.nw-say{margin-top:20px;color:var(--soft)}.nw-say:empty{display:none}
+.nw-month{margin-top:26px;border-top:3px solid var(--ink)}
+.nw-month summary,.nw-day summary{cursor:pointer;display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 4px;list-style:none}
+.nw-month summary::-webkit-details-marker,.nw-day summary::-webkit-details-marker{display:none}
+.nw-month>summary{font-size:22px;font-weight:700}
+.nw-month summary span{margin-left:auto;font-size:15px;font-weight:400;color:var(--soft);white-space:nowrap}
+.nw-day{border-top:1px solid var(--rule)}.nw-day>summary{font-weight:700;padding-left:14px}
+.nw-month summary:hover{color:#ff9a4d}
+.nw-month svg{flex:none;width:28px;height:24px;fill:none;stroke:#ff9a4d;stroke-width:2;stroke-linejoin:round}
+.nw-day[open]>summary svg path:first-child,.nw-month[open]>summary svg path:first-child{fill:#ff7a1a40}
+.nw-day .nw-list{margin:4px 0 22px}.nw-day .nw-say{margin:4px 0 22px 14px}
+.nw-src{display:grid;gap:22px 50px;margin-top:26px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.nw-src h3{font-size:17px;padding-bottom:6px;border-bottom:1px solid var(--rule)}
+.nw-src li li{padding:5px 0;font-size:15px}.nw-src i{display:block;font-size:13px;color:#ff9a4d}
+.nw-note{margin-top:28px;font-size:15px;color:var(--soft)}
 </style>
 </head>
 <body>
@@ -385,11 +424,11 @@ nav a[aria-current]{color:#ff9a4d;border-bottom-color:var(--mag)}
       <svg class="in-drone" id="indrone" viewBox="0 0 100 60" aria-hidden="true"><path d="M50 30L16 18M50 30L84 18" stroke="#0b131b" stroke-width="9" stroke-linecap="round"/><path d="M50 30L16 18M50 30L84 18" stroke="#e6ebf0" stroke-width="5" stroke-linecap="round"/><g fill="#e6ebf0"><ellipse cx="16" cy="13" rx="18" ry="3.5"/><ellipse cx="84" cy="13" rx="18" ry="3.5"/></g><rect x="33" y="20" width="34" height="20" rx="9" fill="#e6ebf0" stroke="#0b131b" stroke-width="2"/><circle cx="50" cy="40" r="7" fill="#0b131b"/><circle cx="50" cy="41" r="3.5" fill="#ff7a1a"/></svg>
     </div>
     <div class="in-rank in-late"><p class="in-title">Chief Petty Officer</p><p class="in-agency"><span>US Coast Guard</span></p><p class="in-rating">Robotics Mission Specialist</p></div>
-    <div class="in-go in-late"><button class="btn go" id="inenter" type="button">Enter</button><button class="btn" id="ingame" type="button">Fly a rescue drone</button></div>
+    <div class="in-go in-late"><button class="btn" id="innews" type="button">Read the news</button><button class="btn go" id="inenter" type="button">Enter</button><button class="btn" id="ingame" type="button">Fly a rescue drone</button></div>
   </div>
 </div>
 <nav aria-label="Pages"><div class="in">
-  <a href="#career">Career</a><a href="#education">Education</a><a href="#research">Research</a><a href="#personal">Personal life</a><a href="#rescue">Rescue drones</a>
+  <a href="#career">Career</a><a href="#education">Education</a><a href="#research">Research</a><a href="#news">News</a><a href="#personal">Personal life</a><a href="#rescue">Rescue drones</a>
 </div></nav>
 
 <main>
@@ -546,21 +585,32 @@ nav a[aria-current]{color:#ff9a4d;border-bottom-color:var(--mag)}
       <input type="range" id="layers" min="0" max="20" value="13">
     </article>
     <article class="dog">
-      <svg viewBox="0 0 400 270" role="img" aria-label="Dixie, a blue heeler, drawn from the front">
-        <path d="M108 270q4-82 92-84 88 2 92 84Z" fill="#64788a"/><path d="M164 270q2-52 36-66 34 14 36 66Z" fill="#c98b52"/><path d="M182 270q2-34 18-46 16 12 18 46Z" fill="#f3ead8"/>
-        <path d="M220 248l4-7M239 261l2-5M273 241l5-3M195 213l4-5M164 260l4-4M219 205l2-6M152 211l5-6M165 263l4-6M152 262l4-7M177 208l2-3M167 238l2-6M173 218l4-5M170 230l4-3M241 255l2-6M178 236l2-3M148 263l3-6M270 262l3-4M204 250l2-6M249 256l2-7M218 260l3-7M207 218l3-4M231 266l2-3M185 213l4-6M193 226l2-7M238 262l4-6M135 226l2-6M166 228l5-6M198 247l3-4M184 206l3-7M275 240l3-4M246 257l3-6M245 245l4-6M178 245l3-5M244 244l3-7M225 237l2-5M159 243l3-6M224 252l3-6M239 254l3-6M261 244l5-7M203 233l2-6M231 246l4-4M246 237l4-5M220 250l4-6M190 242l3-6M221 199l3-4M170 209l3-3M194 223l4-5M157 259l2-5M164 225l2-6M179 199l4-3M207 220l4-7M252 225l4-6M179 206l4-5M275 264l4-4M136 236l4-4M221 258l3-5M155 216l5-5M276 260l4-4M186 218l5-5M165 229l2-5M191 217l4-6M163 261l4-4M162 207l5-4M218 229l4-5M240 204l4-4M205 220l3-5M194 221l4-5M193 260l5-5M188 236l4-6M197 260l3-5" stroke="#2c3a47" stroke-width="2" stroke-linecap="round" fill="none"/>
-        <path d="M150 196q50 30 100 0l6 16q-56 34-112 0Z" fill="#ad0f6c"/><circle cx="200" cy="226" r="10" fill="#f4dc98" stroke="#14202b" stroke-width="2"/>
-        <path d="M140 92L126 22Q128 12 138 18L186 62Z" fill="#2c3a47"/><path d="M260 92L274 22Q272 12 262 18L214 62Z" fill="#2c3a47"/>
-        <path d="M146 76L137 36L170 64Z" fill="#c98b52"/><path d="M254 76L263 36L230 64Z" fill="#c98b52"/>
-        <path d="M200 50C150 50 130 84 134 118C138 148 158 158 168 176C178 200 190 206 200 206S222 200 232 176C242 158 262 148 266 118C270 84 250 50 200 50Z" fill="#64788a"/>
-        <path d="M134 118C138 148 158 158 168 176Q176 150 172 134Q154 122 134 118ZM266 118C262 148 242 158 232 176Q224 150 228 134Q246 122 266 118Z" fill="#c98b52"/>
-        <path d="M184 72C158 66 142 86 146 108C150 126 172 128 182 114Q190 96 184 72ZM216 72C242 66 258 86 254 108C250 126 228 128 218 114Q210 96 216 72Z" fill="#2c3a47"/>
-        <path d="M200 50Q191 92 196 118Q200 124 204 118Q209 92 200 50Z" fill="#f3ead8"/>
-        <path d="M200 122C178 122 170 146 174 170C180 198 190 204 200 204S220 198 226 170C230 146 222 122 200 122Z" fill="#a9b6c0"/>
-        <ellipse cx="164" cy="84" rx="8" ry="5" fill="#c98b52"/><ellipse cx="236" cy="84" rx="8" ry="5" fill="#c98b52"/>
-        <g fill="#5a3517"><circle cx="167" cy="103" r="10"/><circle cx="233" cy="103" r="10"/></g><g fill="#0d141a"><circle cx="167" cy="103" r="5.5"/><circle cx="233" cy="103" r="5.5"/></g><g fill="#fff"><circle cx="170" cy="99" r="2.8"/><circle cx="236" cy="99" r="2.8"/></g>
-        <path d="M182 146Q200 136 218 146Q218 160 200 166Q182 160 182 146Z" fill="#14202b"/><path d="M190 147q6-4 12-2" stroke="#7d8c98" stroke-width="3" fill="none" stroke-linecap="round"/>
-        <path d="M200 166V176Q190 188 178 180M200 176Q210 188 222 180" fill="none" stroke="#14202b" stroke-width="3" stroke-linecap="round"/><path d="M191 183Q190 202 200 203T209 183Q200 188 191 183Z" fill="#e57f95"/>
+      <svg viewBox="0 0 400 270" role="img" aria-label="Drawing of Dixie, a blue heeler puppy, sitting with her head tilted and her tongue out">
+        <path class="wag" d="M248 246q44 4 50-34q2-12 10-8q12 8 2 34q-14 30-56 28Z" fill="#3a4b5b"/>
+        <path d="M200 160C160 160 140 212 138 268H262C260 212 240 160 200 160Z" fill="#8196a9"/>
+        <path d="M200 178C178 178 172 214 178 250Q200 262 222 250C228 214 222 178 200 178Z" fill="#fbf3e6"/>
+        <path d="M242 232l2 3M157 218l-3 3M147 247l-3 3M251 247l3 3M243 224l-2 4M167 236l-2 3M242 211l2 3M246 239l2 4M162 250l-3 3M252 227l2 4M235 249l-3 3M157 239l-3 4M151 229l-2 3M162 208l-2 4" stroke="#3a4b5b" stroke-width="2.6" stroke-linecap="round" fill="none" opacity=".7"/>
+        <path d="M134 268q-6-26 18-28q20 0 20 28ZM266 268q6-26-18-28q-20 0-20 28Z" fill="#dca06a"/>
+        <path d="M168 268V232q0-12 14-12t14 12V268ZM204 268V232q0-12 14-12t14 12V268Z" fill="#dca06a"/>
+        <path d="M162 269q-2-20 19-20t19 20ZM200 269q-2-20 19-20t19 20Z" fill="#fbf3e6"/>
+        <path d="M175 268v-7M186 268v-7M213 268v-7M224 268v-7" stroke="#b99a78" stroke-width="2.5" stroke-linecap="round"/>
+        <g transform="rotate(-7 200 170)">
+          <path d="M159 168q41 24 82 0l2 15q-43 26-86 0Z" fill="#ad0f6c"/>
+          <path d="M200 205c-16-10-15-22-7-22 4 0 6 3 7 5 1-2 3-5 7-5 8 0 9 12-7 22Z" fill="#f4dc98" stroke="#18222c" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M140 86C122 62 118 32 126 20C134 10 168 28 184 56Z" fill="#3a4b5b"/><path d="M143 74C132 56 129 40 133 34C140 32 158 44 168 58Z" fill="#efb3a4"/>
+          <path d="M260 86C280 66 284 44 276 34C262 20 234 30 216 56Z" fill="#3a4b5b"/><path d="M234 44C254 24 280 28 290 50C296 66 284 78 276 72C268 56 252 48 234 44Z" fill="#4d6073"/>
+          <path d="M200 44C150 44 122 78 122 116C122 154 156 180 200 180S278 154 278 116C278 78 250 44 200 44Z" fill="#8196a9"/>
+          <path d="M161 63l-2 3M171 73l3 4M157 75l3 3M144 80l2 3M179 68l-3 4M178 58l3 3M233 61l-3 4M180 80l-3 3M218 56l2 3" stroke="#3a4b5b" stroke-width="2.6" stroke-linecap="round" fill="none" opacity=".7"/>
+          <path d="M214 76C246 66 272 90 271 120C270 142 244 150 226 140C208 128 200 86 214 76Z" fill="#3a4b5b"/>
+          <path d="M122 116C122 154 156 180 200 180S278 154 278 116C272 138 250 144 232 144H168C150 144 128 138 122 116Z" fill="#dca06a"/>
+          <path d="M200 46C190 62 190 92 184 116C160 122 154 150 168 166Q182 180 200 180T232 166C246 150 240 122 216 116C210 92 210 62 200 46Z" fill="#fbf3e6"/>
+          <ellipse cx="163" cy="86" rx="9" ry="6" fill="#dca06a" transform="rotate(-14 163 86)"/><ellipse cx="238" cy="86" rx="9" ry="6" fill="#dca06a" transform="rotate(14 238 86)"/>
+          <ellipse cx="158" cy="116" rx="15.5" ry="17" fill="#3b2413"/><ellipse cx="158" cy="117" rx="11" ry="12.5" fill="#18222c"/><circle cx="163" cy="109" r="5.6" fill="#fff"/><circle cx="153" cy="123" r="2.8" fill="#fff" opacity=".85"/><path d="M148 126q10 9 20 0" fill="none" stroke="#9a6236" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="242" cy="116" rx="15.5" ry="17" fill="#3b2413"/><ellipse cx="242" cy="117" rx="11" ry="12.5" fill="#18222c"/><circle cx="247" cy="109" r="5.6" fill="#fff"/><circle cx="237" cy="123" r="2.8" fill="#fff" opacity=".85"/><path d="M232 126q10 9 20 0" fill="none" stroke="#9a6236" stroke-width="2.5" stroke-linecap="round"/>
+          <ellipse cx="142" cy="145" rx="10" ry="6" fill="#f08c7a" opacity=".55"/><ellipse cx="258" cy="145" rx="10" ry="6" fill="#f08c7a" opacity=".55"/>
+          <path d="M189 156Q188 178 200 179T211 156Z" fill="#f2859b"/><path d="M200 160v11" stroke="#d3607a" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M200 146V153Q190 164 177 155M200 153Q210 164 223 155" fill="none" stroke="#18222c" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M200 127C212 127 217 131 216 137C214 144 206 148 200 148S186 144 184 137C183 131 188 127 200 127Z" fill="#18222c"/><ellipse cx="195" cy="132.500" rx="5.500" ry="2.600" fill="#fff" opacity=".55"/>
+        </g>
       </svg>
       <div data-life="dixie"></div>
     </article>
@@ -615,6 +665,27 @@ nav a[aria-current]{color:#ff9a4d;border-bottom-color:var(--mag)}
   <p class="lead" id="rscount"></p>
   <ul class="rs-list" id="rslist"></ul>
   <p class="rs-note">Your achievements are saved only in this browser. <button id="rsclear" type="button" hidden>Start fresh</button></p>
+</div></section>
+</div>
+<div class="panel" id="tab-news">
+<header class="top"><h1>News</h1><p>Drones, new technology and national security, gathered every morning</p></header>
+<section id="nwlatest" class="band" aria-live="polite"><div class="in">
+  <h2 id="nwtitle">Latest news</h2>
+  <p class="lead" id="nwwhen">Loading the news.</p>
+  <div class="nw-chips" id="nwchips" role="group" aria-label="Show one topic"></div>
+  <ul class="nw-list" id="nwlist"></ul>
+  <p class="nw-say" id="nwsay"></p>
+</div></section>
+<section id="nwfolders" class="band" hidden><div class="in">
+  <h2>Earlier days</h2>
+  <p class="lead">One folder for each day, newest first. Folders are removed after six months.</p>
+  <div id="nwmonths"></div>
+</div></section>
+<section id="nwsources" class="band"><div class="in">
+  <h2>Where the news comes from</h2>
+  <p class="lead">Only these sources. Each one is the organization's own feed.</p>
+  <ul class="nw-src" id="nwsrc"></ul>
+  <p class="nw-note">A small program gathers these stories by topic each morning, and nobody picks them by hand. The summaries are the sources' own words, shortened. Every headline opens an outside website. Showing a story here doesn't mean I endorse it, and none of these organizations endorses this site.</p>
 </div></section>
 </div>
 </main>
@@ -1368,7 +1439,7 @@ for (const id of ["awards", "community"]) $(id).innerHTML = CONTENT[id].map(x =>
   const roll = e => { if (e.deltaY > 0) enter(); }; let y0 = 0;
   addEventListener("keydown", key); addEventListener("wheel", roll, { passive: true });
   $("intro").addEventListener("touchstart", e => y0 = e.touches[0].clientY, { passive: true }); $("intro").addEventListener("touchend", e => { if (y0 - e.changedTouches[0].clientY > 60) enter(); });
-  $("inenter").onclick = () => enter(); $("ingame").onclick = () => enter("rescue");
+  $("inenter").onclick = () => enter(); $("ingame").onclick = () => enter("rescue"); $("innews").onclick = () => enter("news");
 })();
 </script>
 <script>
@@ -1918,6 +1989,102 @@ $("pwhole").onclick = () => { cancelAnimationFrame(frame); goal = 0; free = fals
 const fit = () => { const r = sea.getBoundingClientRect(); if (!r.width) return; size = { w: r.width, h: r.height }; cam = free ? keep(cam) : wide(); insets(); legend(); show(); };
 choose(P[0]);
 const watch = new ResizeObserver(fit); watch.observe(sea); fit();
+}
+</script>
+<script>
+/* NEWS: shows the stories saved in the news folder. A program on GitHub adds a day folder there each morning.
+   Story text is always put on the page as plain text, never as code. */
+{
+const $ = id => document.getElementById(id), panel = $("tab-news");
+const TOPICS = ["Drones", "Counter-drone", "Maritime drones", "3D printing", "Technology", "Data and analytics", "Investments", "National security"];
+const GROUPS = ["Coast Guard", "Army", "Navy", "Marine Corps", "Air Force", "Space Force", "Joint military", "US intelligence", "C-UAS Hub", "United Nations", "NATO", "Five Eyes"];
+let topic = "", started = false;
+const make = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+const real = d => /^\d{4}-\d{2}-\d{2}$/.test(d);
+const say = (d, how) => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", ...how });
+const fullDay = d => say(d, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+const count = n => n === 1 ? "1 story" : (n || "No") + " stories";
+const eastern = how => new Date().toLocaleString("en-CA", { timeZone: "America/New_York", ...how });
+const get = async file => { const r = await fetch("news/" + file, { cache: "no-cache" }); if (!r.ok) throw Object.assign(new Error("not found"), { status: r.status }); return r.json(); };
+const safe = link => { try { const u = new URL(link); return u.protocol === "https:" ? u.href : ""; } catch { return ""; } };
+
+const card = s => {
+  const li = make("li"), from = make("div", "", "nw-from"), h = make("h3"), a = make("a", s.title), moment = new Date(s.published);
+  const topics = (Array.isArray(s.topics) ? s.topics : []).filter(t => TOPICS.includes(t));
+  li.dataset.topics = topics.join("|");
+  from.append(make("b", s.source), make("span", isNaN(moment) ? "" : moment.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" })));
+  a.href = safe(s.link); a.target = "_blank"; a.rel = "noopener noreferrer"; h.append(a);
+  li.append(from, h, s.synopsis ? make("p", s.synopsis) : make("p", "Headline only. Open it for the full story.", "nw-none"), make("p", topics.join(", "), "nw-tags"));
+  return li;
+};
+const stories = day => (day && Array.isArray(day.stories) ? day.stories : []).filter(s => s && typeof s.title === "string" && safe(s.link));
+const fill = (list, note, all) => { list.replaceChildren(...all.map(card)); list.nwnote = note; sift(list); };
+// Shows only the chosen topic, in the latest day and in every open folder.
+const sift = list => {
+  const items = [...list.children]; let seen = 0;
+  for (const li of items) { li.hidden = topic && !li.dataset.topics.split("|").includes(topic); if (!li.hidden) seen++; }
+  list.hidden = !seen;
+  list.nwnote.textContent = seen ? "" : items.length ? `Nothing about ${topic === "3D printing" ? topic : topic.toLowerCase()} on this day.` : "None of the sources had a new story on these topics.";
+};
+const chips = all => {
+  const has = TOPICS.map(t => [t, all.filter(s => (s.topics || []).includes(t)).length]);
+  $("nwchips").replaceChildren(...[["", all.length], ...has].map(([t, n]) => {
+    const b = make("button", t || "All topics"); b.type = "button"; b.append(make("b", String(n))); b.setAttribute("aria-pressed", t === topic);
+    b.onclick = () => {
+      topic = t; for (const o of $("nwchips").children) o.setAttribute("aria-pressed", o === b);
+      for (const l of panel.querySelectorAll(".nw-list")) if (l.nwnote) sift(l);
+    };
+    return b;
+  }));
+};
+const folderIcon = () => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), p = document.createElementNS(s.namespaceURI, "path"); s.setAttribute("viewBox", "0 0 28 24"); s.setAttribute("aria-hidden", "true"); p.setAttribute("d", "M2 20V4h9l3 3h12v13Z"); s.append(p); return s; };
+const folder = (cls, name, note) => { const d = make("details", "", cls), s = make("summary"); s.append(folderIcon(), make("b", name), make("span", note)); d.append(s); return d; };
+const dayFolder = d => {
+  const box = folder("nw-day", say(d.date, { weekday: "long", month: "long", day: "numeric" }), count(d.count)), list = make("ul", "", "nw-list"), note = make("p", "", "nw-say");
+  list.hidden = true; box.append(list, note);
+  let busy = false, done = false;
+  box.addEventListener("toggle", async () => {        // a folder's stories are fetched only when someone opens it
+    if (!box.open || busy || done) return;
+    busy = true; note.textContent = "Opening the folder.";
+    try { fill(list, note, stories(await get(d.date + "/stories.json"))); done = true; }
+    catch { note.textContent = "This folder didn't open. Close it and try again."; }
+    busy = false;
+  });
+  return box;
+};
+const folders = days => {
+  const months = new Map(); for (const d of days) { const m = d.date.slice(0, 7); months.set(m, [...(months.get(m) || []), d]); }
+  $("nwfolders").hidden = !days.length;
+  $("nwmonths").replaceChildren(...[...months].map(([m, list], i) => {
+    const box = folder("nw-month", say(m + "-15", { month: "long", year: "numeric" }), list.length === 1 ? "1 day" : list.length + " days");
+    box.open = i === 0; box.append(...list.map(dayFolder)); return box;
+  }));
+};
+const sources = (all, latest) => $("nwsrc").replaceChildren(...GROUPS.filter(g => all.some(s => s.group === g)).map(g => {
+  const li = make("li"), ul = make("ul");
+  ul.append(...all.filter(s => s.group === g).map(s => {
+    const one = make("li", s.name); if (s.last_read !== latest) one.append(make("i", s.last_read && real(s.last_read) ? "Last reached " + say(s.last_read, { month: "long", day: "numeric" }) : "Not reached yet")); return one;
+  }));
+  li.append(make("h3", g), ul); return li;
+}));
+const load = async () => {
+  const when = $("nwwhen");
+  try {
+    const index = await get("index.json"), days = index.days.filter(d => d && real(d.date)).sort((a, b) => a.date < b.date ? 1 : -1);
+    if (!days.length) throw Object.assign(new Error("empty"), { status: 404 });
+    // On a morning with nothing new, keep the newest day that has stories on top.
+    const latest = days.find(d => d.count > 0) || days[0], all = stories(await get(latest.date + "/stories.json")), today = eastern({ dateStyle: "short" }), made = new Date(index.updated);
+    $("nwtitle").textContent = fullDay(latest.date);
+    when.textContent = count(all.length) + (isNaN(made) || latest !== days[0] ? "." : ", gathered at " + made.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/New_York" }) + " Eastern.")
+      + (days[0].date < today ? " Today's news isn't in yet, so this is the latest." : latest !== days[0] ? " Nothing new has come in since." : "");
+    chips(all); fill($("nwlist"), $("nwsay"), all); folders(days.filter(d => d !== latest)); sources(Array.isArray(index.sources) ? index.sources : [], days[0].date);
+  } catch (e) {
+    started = false;      // opening the tab again tries again
+    when.textContent = e.status === 404 ? "The first stories arrive at about 6 AM Eastern." : "The news didn't load. Check your connection and open this tab again.";
+  }
+};
+const open = () => { if (!panel.hidden && !started) { started = true; load(); } };
+new MutationObserver(open).observe(panel, { attributes: true, attributeFilter: ["hidden"] }); open();
 }
 </script>
 </body>
