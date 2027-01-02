@@ -532,7 +532,7 @@ const CONTENT = {
       text: "Training in Virginia, and my third class petty officer pin.",
       facts: [] },
 
-    { year: "2016", place: "Boston, Massachusetts", short: "Boston", lat: 42.36, lon: -71.05, zoom: 18, sign: "third", becomes: "second",
+    { year: "2016", place: "Boston, Massachusetts", short: "Boston", lat: 42.36, lon: -71.05, zoom: 18, sign: "third", becomes: "second", stay: 10500,
       when: "May 2016 to July 2019",
       title: "Electrician on a 270-foot cutter",
       text: "Three years on a medium endurance cutter, working on steering, generators and engine overhauls. Underway, the missions ran from search and rescue to drug interdiction, fisheries and disaster relief.",
@@ -917,7 +917,7 @@ let rising = 0;
 const drawSign = () => {
   const i = Math.min(legs.length - 1, Math.floor(t)), f = t - i, gain = n => (signOut[n] - signIn[n]) * grown[n];
   const a = signIn[i] + gain(i), b = signIn[i + 1];
-  const v = a + (b - a) * ease((f - .1) / .4) + gain(i + 1) * ease((f - .7) / .3);
+  const v = a + (b - a) * ease((f - .1) / .4) + gain(i + 1) * ease((f - .93) / .07);
   const which = Math.min(4, Math.round(v)), flip = v < 4 ? Math.abs(Math.cos(Math.PI * (v % 1))) : 1;
   signs.forEach((g, n) => { g.style.display = n === which ? "" : "none"; });
   $("signs").setAttribute("transform", `scale(${Math.max(.02, flip).toFixed(3)} 1)`);
@@ -934,7 +934,7 @@ const promote = () => {
   cancelAnimationFrame(rising); rising = 0;
   const n = cur;
   if (t !== n || grown[n] >= 1) return;
-  const chief = S[n].becomes === "chief", wait = chief ? 400 : 1300, ms = chief ? 7000 : 2200, from = grown[n], began = performance.now();
+  const chief = S[n].becomes === "chief", wait = chief ? 400 : 1800, ms = chief ? 7000 : 2500, from = grown[n], began = performance.now();
   const go = now => {
     grown[n] = still.matches ? 1 : Math.min(1, from + Math.max(0, now - began - wait) / ms); drawSign();
     rising = grown[n] < 1 ? requestAnimationFrame(go) : 0;
@@ -967,6 +967,14 @@ let free = false; // true once a visitor has dragged or zoomed the map by hand
 const move = () => {
   cancelAnimationFrame(frame); free = false;
   cancelAnimationFrame(rising); rising = 0;
+  if (cur !== t && grown[t] < 1 && !still.matches) { // leaving early: finish the promotion here before setting off
+    const n = t, from = grown[n], began = performance.now();
+    const finish = now => {
+      grown[n] = Math.min(1, from + Math.max(0, now - began) / 1400); drawSign();
+      if (grown[n] < 1) frame = requestAnimationFrame(finish); else move();
+    };
+    return finish(began);
+  }
   if (t !== cur) grown.forEach((g, n) => { if (n !== Math.floor(t)) grown[n] = n === cur && !still.matches && (t < cur || t - cur > 1) ? 0 : 1; });
   const a = { ...cam }, b = viewOf(cur), t0 = t, t1 = cur, began = performance.now();
   const jump = Math.hypot(b.x - a.x, b.y - a.y), ms = still.matches ? 0 : Math.min(3600, 1500 + 500 * Math.abs(t1 - t0) + jump * 14);
