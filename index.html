@@ -359,13 +359,17 @@ nav a[aria-current]{color:#ff9a4d;border-bottom-color:var(--mag)}
 .in-drone g ellipse{animation:in-spin .12s linear infinite alternate}
 @keyframes in-spin{from{opacity:.25}to{opacity:.75}}
 .in-late{opacity:0;transform:translateY(12px);transition:opacity .9s,transform .9s}.in-late.on{opacity:1;transform:none}
-.in-rank{font-size:clamp(17px,1.9vw,25px);font-weight:700;line-height:1.5;margin-top:8px}
-.in-line{font-size:clamp(16px,1.5vw,20px);color:#c6d0d9;margin-top:10px}
+.in-rank{display:grid;justify-items:center;margin-top:clamp(8px,1.4vw,20px);text-transform:uppercase}.in-rank p{max-width:none;text-wrap:nowrap}
+.in-title{font-size:clamp(19px,2.5vw,34px);font-weight:700;letter-spacing:.2em;margin-right:-.2em;line-height:1.3;color:#fff}
+.in-agency{display:flex;align-items:center;gap:clamp(12px,1.4vw,20px);margin:clamp(10px,1vw,15px) 0;font-size:clamp(13px,1.25vw,17px);letter-spacing:.34em;line-height:1.3;color:#c6d0d9}.in-agency span{margin-right:-.34em}
+.in-agency::before,.in-agency::after{content:"";width:clamp(34px,7vw,104px);height:2px;background:linear-gradient(90deg,#ff7a1a00,#ff7a1a);transform:scaleX(0);transform-origin:right;transition:transform 1s .5s ease-out}.in-agency::after{background:linear-gradient(90deg,#ff7a1a,#ff7a1a00);transform-origin:left}
+.in-late.on .in-agency::before,.in-late.on .in-agency::after{transform:none}
+.in-rating{font-size:clamp(13px,1.35vw,18px);font-weight:700;letter-spacing:.16em;margin-right:-.16em;line-height:1.3;color:#ff9a4d}
 .in-go{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:34px;text-shadow:none}.in-go .btn{min-width:170px;background:#05090ed9}.in-go .btn.go{background:var(--mag)}
 .entering #intro{display:grid;place-items:center;position:fixed;inset:0;z-index:50;padding:24px 18px;text-align:center;color:#e6ebf0;pointer-events:none;overflow:hidden;animation:in-out .7s ease-in forwards}
 @keyframes in-out{to{opacity:0;transform:scale(1.25);visibility:hidden}}
 .entering nav,.entering main,.entering footer{animation:in-up 1s 1s ease-out backwards}@keyframes in-up{from{opacity:0}}
-@media(prefers-reduced-motion:reduce){.in-late{transition:none;transform:none}.entering #intro{animation-duration:.01s}.entering nav,.entering main,.entering footer{animation:none}.in-drone{display:none}}
+@media(prefers-reduced-motion:reduce){.in-late{transition:none;transform:none}.in-agency::before,.in-agency::after{transition:none}.entering #intro{animation-duration:.01s}.entering nav,.entering main,.entering footer{animation:none}.in-drone{display:none}}
 </style>
 </head>
 <body>
@@ -375,8 +379,7 @@ nav a[aria-current]{color:#ff9a4d;border-bottom-color:var(--mag)}
     <div class="in-name" id="inname"><span>Chris Saboe</span>
       <svg class="in-drone" id="indrone" viewBox="0 0 100 60" aria-hidden="true"><path d="M50 30L16 18M50 30L84 18" stroke="#0b131b" stroke-width="9" stroke-linecap="round"/><path d="M50 30L16 18M50 30L84 18" stroke="#e6ebf0" stroke-width="5" stroke-linecap="round"/><g fill="#e6ebf0"><ellipse cx="16" cy="13" rx="18" ry="3.5"/><ellipse cx="84" cy="13" rx="18" ry="3.5"/></g><rect x="33" y="20" width="34" height="20" rx="9" fill="#e6ebf0" stroke="#0b131b" stroke-width="2"/><circle cx="50" cy="40" r="7" fill="#0b131b"/><circle cx="50" cy="41" r="3.5" fill="#ff7a1a"/></svg>
     </div>
-    <p class="in-rank in-late">Chief Petty Officer, US Coast Guard<br>Robotics Mission Specialist</p>
-    <p class="in-line in-late">From patrol boats to drones</p>
+    <div class="in-rank in-late"><p class="in-title">Chief Petty Officer</p><p class="in-agency"><span>US Coast Guard</span></p><p class="in-rating">Robotics Mission Specialist</p></div>
     <div class="in-go in-late"><button class="btn go" id="inenter" type="button">Enter</button><button class="btn" id="ingame" type="button">Fly a rescue drone</button></div>
   </div>
 </div>
