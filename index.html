@@ -13,6 +13,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chris Saboe</title>
+<script>/* INTRO: show the opening screen only when someone arrives at the plain address, not at a tab like /#rescue */ if(!location.hash)document.documentElement.classList.add("intro")</script>
 <meta name="claude:search" content="Personal resume website for Chris Saboe, a Coast Guard Chief Petty Officer and Robotics Mission Specialist. Visitors step through a career on an interactive nautical chart, pick a subject to see the proof behind it, and re-sort a published port risk study. Also shows life off duty: drones, 3D printing and a dog. A night page with a realistic Earth turning behind it, seen from orbit. Also called a portfolio, online resume or CV.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -346,10 +347,39 @@ nav a[aria-current]{color:#ff9a4d;border-bottom-color:var(--mag)}
 @media(prefers-reduced-motion:reduce){.rs-toast{transition:none}}
 @media(max-width:700px){.rs-read{font-size:13px;padding:10px 12px}.rs-read dt{font-size:11px}}
 .rs-wide{width:100%;margin-top:14px}#rscanvas:focus-visible{outline:3px solid var(--mag);outline-offset:-3px}
+/* ==== INTRO: the opening screen. ==== */
+#intro{display:none}
+.intro #intro{display:grid;place-items:center;position:fixed;inset:0;z-index:50;padding:24px 18px;text-align:center;color:#e6ebf0;overflow:hidden}
+.intro body{overflow:hidden}.intro nav,.intro main,.intro footer{opacity:0}
+.intro #orbitplay{visibility:hidden}
+.in-text{position:relative;display:grid;justify-items:center;text-shadow:0 2px 22px #02050b,0 0 6px #02050b}
+.in-name{position:relative;font-family:"Great Vibes","Segoe Script",cursive;font-size:clamp(66px,13.5vw,196px);line-height:1.25;white-space:nowrap}
+.in-name span{display:block;padding:0 .18em;clip-path:inset(-20% 100% -20% -5%)}
+.in-drone{position:absolute;left:0;top:0;width:clamp(46px,5.4vw,78px);height:auto;margin:0;opacity:0;overflow:visible}
+.in-drone g ellipse{animation:in-spin .12s linear infinite alternate}
+@keyframes in-spin{from{opacity:.25}to{opacity:.75}}
+.in-late{opacity:0;transform:translateY(12px);transition:opacity .9s,transform .9s}.in-late.on{opacity:1;transform:none}
+.in-rank{font-size:clamp(17px,1.9vw,25px);font-weight:700;line-height:1.5;margin-top:8px}
+.in-line{font-size:clamp(16px,1.5vw,20px);color:#c6d0d9;margin-top:10px}
+.in-go{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:34px;text-shadow:none}.in-go .btn{min-width:170px;background:#05090ed9}.in-go .btn.go{background:var(--mag)}
+.entering #intro{display:grid;place-items:center;position:fixed;inset:0;z-index:50;padding:24px 18px;text-align:center;color:#e6ebf0;pointer-events:none;overflow:hidden;animation:in-out .7s ease-in forwards}
+@keyframes in-out{to{opacity:0;transform:scale(1.25);visibility:hidden}}
+.entering nav,.entering main,.entering footer{animation:in-up 1s 1s ease-out backwards}@keyframes in-up{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.in-late{transition:none;transform:none}.entering #intro{animation-duration:.01s}.entering nav,.entering main,.entering footer{animation:none}.in-drone{display:none}}
 </style>
 </head>
 <body>
 <canvas id="orbit" aria-hidden="true"></canvas>
+<div id="intro" role="dialog" aria-modal="true" aria-label="Welcome">
+  <div class="in-text">
+    <div class="in-name" id="inname"><span>Chris Saboe</span>
+      <svg class="in-drone" id="indrone" viewBox="0 0 100 60" aria-hidden="true"><path d="M50 30L16 18M50 30L84 18" stroke="#0b131b" stroke-width="9" stroke-linecap="round"/><path d="M50 30L16 18M50 30L84 18" stroke="#e6ebf0" stroke-width="5" stroke-linecap="round"/><g fill="#e6ebf0"><ellipse cx="16" cy="13" rx="18" ry="3.5"/><ellipse cx="84" cy="13" rx="18" ry="3.5"/></g><rect x="33" y="20" width="34" height="20" rx="9" fill="#e6ebf0" stroke="#0b131b" stroke-width="2"/><circle cx="50" cy="40" r="7" fill="#0b131b"/><circle cx="50" cy="41" r="3.5" fill="#ff7a1a"/></svg>
+    </div>
+    <p class="in-rank in-late">Chief Petty Officer, US Coast Guard<br>Robotics Mission Specialist</p>
+    <p class="in-line in-late">From patrol boats to drones</p>
+    <div class="in-go in-late"><button class="btn go" id="inenter" type="button">Enter</button><button class="btn" id="ingame" type="button">Fly a rescue drone</button></div>
+  </div>
+</div>
 <nav aria-label="Pages"><div class="in">
   <a href="#career">Career</a><a href="#education">Education</a><a href="#research">Research</a><a href="#personal">Personal life</a><a href="#rescue">Rescue drones</a>
 </div></nav>
@@ -1303,6 +1333,43 @@ for (const id of ["awards", "community"]) $(id).innerHTML = CONTENT[id].map(x =>
 </script>
 <button class="btn" id="orbitplay" type="button" hidden>Start the orbit</button>
 <script>
+/* INTRO: a drone writes the name, then Enter dives down to the page. */
+(function () {
+  const root = document.documentElement; if (!root.classList.contains("intro")) return;
+  const $ = id => document.getElementById(id), still = matchMedia("(prefers-reduced-motion: reduce)").matches, rest = document.querySelectorAll("nav, main, footer");
+  const name = $("inname"), ink = name.querySelector("span"), drone = $("indrone"), late = document.querySelectorAll(".in-late"); let left = false;
+  window.earthFar = 1; rest.forEach(e => e.inert = true);
+  const appear = () => late.forEach((e, i) => setTimeout(() => e.classList.add("on"), still ? 0 : i * 260));
+  function write() {
+    if (still) { ink.style.clipPath = "none"; appear(); return; }
+    const t0 = performance.now(), LONG = 2600; let told = false;
+    (function pen(now) {
+      if (left) return;
+      const t = Math.max(0, now - t0) / LONG, p = Math.min(1, t), e = p * p * (3 - 2 * p), w = name.offsetWidth, h = name.offsetHeight, d = drone.getBoundingClientRect().width || 60;
+      ink.style.clipPath = p < 1 ? "inset(-20% " + (100 - e * 105) + "% -20% -5%)" : "none";
+      const off = Math.max(0, t - 1) / .45, x = e * w - d / 2 + off * off * innerWidth * .5, y = h * (.3 + .17 * Math.sin(e * 24)) * (1 - Math.min(1, off)) - off * innerHeight * .35;
+      drone.style.transform = "translate(" + x + "px," + y + "px) rotate(" + (off ? 14 : 6 * Math.cos(e * 24)) + "deg)"; drone.style.opacity = Math.min(1, t * 8);
+      if (p === 1 && !told) { told = true; appear(); }
+      if (off < 1.6) requestAnimationFrame(pen); else drone.style.display = "none";
+    })(t0);
+  }
+  Promise.race([document.fonts ? document.fonts.load('90px "Great Vibes"') : 0, new Promise(r => setTimeout(r, 1500))]).catch(() => {}).then(write);
+  function enter(tab) {
+    if (left) return; left = true;
+    rest.forEach(e => e.inert = false); root.classList.add("entering"); root.classList.remove("intro");
+    if (tab) document.querySelector('nav a[href="#' + tab + '"]').click(); else try { history.replaceState(null, "", "#career"); } catch (e) {}   /* so a refresh stays on the page */
+    const t0 = performance.now(), LONG = still ? 0 : 1900;
+    (function dive(now) { const t = LONG ? Math.min(1, Math.max(0, now - t0) / LONG) : 1; window.earthFar = 1 - (t < .5 ? 4 * t * t * t : 1 - Math.pow(2 - 2 * t, 3) / 2); if (t < 1) requestAnimationFrame(dive); else { root.classList.remove("entering"); dispatchEvent(new Event("resize")); } })(t0);
+    removeEventListener("keydown", key); removeEventListener("wheel", roll);
+  }
+  const key = e => { if (e.key === "Escape" || e.key === "ArrowDown" || e.key === "PageDown" || (e.key === "Enter" && !/BUTTON/.test(e.target.tagName))) { e.preventDefault(); enter(); } };
+  const roll = e => { if (e.deltaY > 0) enter(); }; let y0 = 0;
+  addEventListener("keydown", key); addEventListener("wheel", roll, { passive: true });
+  $("intro").addEventListener("touchstart", e => y0 = e.touches[0].clientY, { passive: true }); $("intro").addEventListener("touchend", e => { if (y0 - e.changedTouches[0].clientY > 60) enter(); });
+  $("inenter").onclick = () => enter(); $("ingame").onclick = () => enter("rescue");
+})();
+</script>
+<script>
 /* NIGHT ORBIT: draws the Earth behind the page. It reads nothing from the page and changes nothing on it.
    The three pictures of the Earth are based on NASA imagery and come with the three.js examples. */
 {
@@ -1312,7 +1379,7 @@ const gl = canvas.getContext("webgl2", { antialias: false, alpha: false, powerPr
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const paint = `#version 300 es
 precision highp float;
-uniform vec2 size; uniform mat3 view; uniform float drift, ready;
+uniform vec2 size; uniform mat3 view; uniform float drift, ready, far;
 uniform sampler2D day, lights, clouds;
 out vec4 color;
 const float PI = 3.14159265;
@@ -1320,8 +1387,9 @@ float hash(vec2 p){ uvec2 q = uvec2(p) * uvec2(1597334673u, 3812015801u); uint k
 vec3 look(sampler2D t, vec2 uv, vec2 dx, vec2 dy){ return textureGrad(t, uv, dx, dy).rgb; }
 void main(){
   vec2 px = gl_FragCoord.xy;
-  float radius = max(size.y * .86, size.x * .52);
-  vec2 centre = vec2(size.x * .5, size.y * .80 - radius);
+  float close = max(size.y * .86, size.x * .52), whole = min(size.y * .43, size.x * .47);
+  float radius = close * pow(whole / close, far);
+  vec2 centre = vec2(size.x * .5, mix(size.y * .80 - radius, size.y * .5, far));
   vec2 p = (px - centre) / radius;
   float d = length(p);
   vec3 sun = normalize(vec3(-.86, .48, -.16));
@@ -1365,7 +1433,7 @@ const start = () => {
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { console.warn(gl.getProgramInfoLog(prog)); return; }
   gl.useProgram(prog); gl.bindVertexArray(gl.createVertexArray());
   const at = name => gl.getUniformLocation(prog, name);
-  const where = { size: at("size"), view: at("view"), drift: at("drift"), ready: at("ready") };
+  const where = { size: at("size"), view: at("view"), drift: at("drift"), ready: at("ready"), far: at("far") };
   let loaded = 0, shown = 0, clock = 2, before = 0, moving = !calm.matches, loop = 0;
   ["day", "lights", "clouds"].forEach((name, i) => {
     const t = gl.createTexture(), img = new Image();
@@ -1394,7 +1462,7 @@ const start = () => {
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.uniform2f(where.size, canvas.width, canvas.height);
     gl.uniformMatrix3fv(where.view, false, [...right, ...ahead, ...over]);
-    gl.uniform1f(where.drift, clock * .00012); gl.uniform1f(where.ready, shown);
+    gl.uniform1f(where.drift, clock * .00012); gl.uniform1f(where.ready, shown); gl.uniform1f(where.far, window.earthFar || 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
   const tick = now => {
