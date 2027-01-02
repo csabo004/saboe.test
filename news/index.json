@@ -1,0 +1,215 @@
+{
+ "updated": "2027-01-02T02:56Z",
+ "days": [
+  {
+   "date": "2027-01-01",
+   "count": 8
+  }
+ ],
+ "sources": [
+  {
+   "id": "jiatf-401",
+   "name": "Joint Interagency Task Force 401 (counter-drone)",
+   "group": "Joint military",
+   "last_read": "2027-01-01"
+  },
+  {
+   "id": "dvids",
+   "name": "DVIDS, the US military's news service",
+   "group": "Joint military",
+   "last_read": "2027-01-01"
+  },
+  {
+   "id": "uscg-hq",
+   "name": "US Coast Guard Headquarters",
+   "group": "Coast Guard",
+   "last_read": "2027-01-01"
+  },
+  {
+   "id": "uscg-atlantic",
+   "name": "US Coast Guard Atlantic Area",
+   "group": "Coast Guard",
+   "last_read": "2027-01-01"
+  },
+  {
+   "id": "uscg-pacific",
+   "name": "US Coast Guard Pacific Area",
+   "group": "Coast Guard",
+   "last_read": "2027-01-01"
+  },
+  {
+   "id": "uscg-great-lakes",
+   "name": "US Coast Guard Great Lakes",
+   "group": "Coast Guard",
+   "last_read": "2027-01-01"
+  },
+  {
+   "id": "uscg-southeast",
+   "name": "US Coast Guard Southeast",
+   "group": "Coast Guard",
+   "last_read": "2027-01-01"
+  },
+  {
+   "id": "uscg-northwest",
+   "name": "US Coast Guard Northwest",
+   "group": "Coast Guard",
+   "last_read": "2027-01-01"
+  },
+  {
+   "id": "uscg-oceania",
+   "name": "US Coast Guard Oceania",
+   "group": "Coast Guard",
+   "last_read": "2027-01-01"
+  },
+  {
+   "id": "army",
+   "name": "US Army",
+   "group": "Army",
+   "last_read": "2027-01-01"
+  },
+  {
+   "id": "army-hq",
+   "name": "Headquarters, Department of the Army",
+   "group": "Army",
+   "last_read": "2027-01-01"
+  },
+  {
+   "id": "army-devcom",
+   "name": "Army Combat Capabilities Development Command",
+   "group": "Army",
+   "last_read": "2027-01-01"
+  },
+  {
+   "id": "army-arl",
+   "name": "Army Research Laboratory",
+   "group": "Army",
+   "last_read": "2027-01-01"
+  },
+  {
+   "id": "navy-robotics",
+   "name": "Navy Robotic and Autonomous Systems office",
+   "group": "Navy",
+   "last_read": "2027-01-01"
+  },
+  {
+   "id": "navy-navsea",
+   "name": "Naval Sea Systems Command",
+   "group": "Navy",
+   "last_read": "2027-01-01"
+  },
+  {
+   "id": "navy-nawcad",
+   "name": "Naval Air Warfare Center Aircraft Division",
+   "group": "Navy",
+   "last_read": "2027-01-01"
+  },
+  {
+   "id": "navy-nawcwd",
+   "name": "Naval Air Warfare Center Weapons Division",
+   "group": "Navy",
+   "last_read": null
+  },
+  {
+   "id": "navy-onr",
+   "name": "Office of Naval Research",
+   "group": "Navy",
+   "last_read": null
+  },
+  {
+   "id": "navy-niwc",
+   "name": "Naval Information Warfare Center Atlantic",
+   "group": "Navy",
+   "last_read": null
+  },
+  {
+   "id": "marines-mcwl",
+   "name": "Marine Corps Warfighting Laboratory",
+   "group": "Marine Corps",
+   "last_read": null
+  },
+  {
+   "id": "marines-mcsc",
+   "name": "Marine Corps Systems Command",
+   "group": "Marine Corps",
+   "last_read": null
+  },
+  {
+   "id": "air-force",
+   "name": "Secretary of the Air Force Public Affairs",
+   "group": "Air Force",
+   "last_read": null
+  },
+  {
+   "id": "air-force-afrl",
+   "name": "Air Force Research Laboratory",
+   "group": "Air Force",
+   "last_read": null
+  },
+  {
+   "id": "space-force",
+   "name": "Space Systems Command",
+   "group": "Space Force",
+   "last_read": null
+  },
+  {
+   "id": "darpa",
+   "name": "DARPA",
+   "group": "Joint military",
+   "last_read": "2027-01-01"
+  },
+  {
+   "id": "nsa",
+   "name": "National Security Agency",
+   "group": "US intelligence",
+   "last_read": "2027-01-01"
+  },
+  {
+   "id": "odni",
+   "name": "Office of the Director of National Intelligence",
+   "group": "US intelligence",
+   "last_read": "2027-01-01"
+  },
+  {
+   "id": "fbi",
+   "name": "FBI",
+   "group": "US intelligence",
+   "last_read": "2027-01-01"
+  },
+  {
+   "id": "cuas-hub",
+   "name": "C-UAS Hub",
+   "group": "C-UAS Hub",
+   "last_read": "2027-01-01"
+  },
+  {
+   "id": "un",
+   "name": "United Nations",
+   "group": "United Nations",
+   "last_read": "2027-01-01"
+  },
+  {
+   "id": "uk-mod",
+   "name": "UK Ministry of Defence",
+   "group": "Five Eyes",
+   "last_read": "2027-01-01"
+  },
+  {
+   "id": "uk-dstl",
+   "name": "UK Defence Science and Technology Laboratory",
+   "group": "Five Eyes",
+   "last_read": "2027-01-01"
+  },
+  {
+   "id": "uk-ncsc",
+   "name": "UK National Cyber Security Centre",
+   "group": "Five Eyes",
+   "last_read": "2027-01-01"
+  },
+  {
+   "id": "canada",
+   "name": "Government of Canada, national security and defence",
+   "group": "Five Eyes",
+   "last_read": "2027-01-01"
+  }
+ ]
+}

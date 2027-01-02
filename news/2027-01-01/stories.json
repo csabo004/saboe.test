@@ -1,0 +1,109 @@
+{
+ "date": "2027-01-01",
+ "stories": [
+  {
+   "title": "Moody Airmen turned innovation into combat capability",
+   "link": "https://www.dvidshub.net/news/582352/moody-airmen-turned-innovation-into-combat-capability",
+   "synopsis": "Innovation doesn't always begin with a major breakthrough. Sometimes, it starts with Airmen recognizing an opportunity to improve a process, solve an operational challenge or anticipate threats that have yet to reach the fight.",
+   "source": "DVIDS, the US military's news service",
+   "group": "Air Force",
+   "topics": [
+    "Technology"
+   ],
+   "published": "2027-01-01T02:36Z"
+  },
+  {
+   "title": "NCSC statement on algorithms requiring post-quantum cryptography migration",
+   "link": "https://www.ncsc.gov.uk/news/statement-on-algorithms-requiring-post-quantum-cryptography-migration",
+   "synopsis": "NCSC CEO Richard Horne reinforces the importance of urgent action on post-quantum cryptography migration following an update from US advisory.",
+   "source": "UK National Cyber Security Centre",
+   "group": "Five Eyes",
+   "topics": [
+    "Technology",
+    "National security"
+   ],
+   "published": "2026-12-30T12:00Z"
+  },
+  {
+   "title": "Security Council ISIL (Da’esh) and Al-Qaida Sanctions Committee Amends One Entry on Its Sanctions List",
+   "link": "https://press.un.org/en/2026/sc16561.doc.htm",
+   "synopsis": "On 29 December 2026, the Security Council Committee pursuant to resolutions 1267 (1999), 1989 (2011) and 2253 (2015) concerning ISIL (Da’esh), Al‑Qaida and associated individuals, groups, undertakings and entities enacted the amendments specified with strikethrough and underline in the entry below on its ISIL (Da’esh)…",
+   "source": "United Nations",
+   "group": "United Nations",
+   "topics": [
+    "National security"
+   ],
+   "published": "2026-12-29T22:15Z"
+  },
+  {
+   "title": "Over 150 defence sites become 'anti-drone zones' as part of enhanced base security measures",
+   "link": "https://www.gov.uk/government/news/over-150-defence-sites-become-anti-drone-zones-as-part-of-enhanced-base-security-measures",
+   "synopsis": "Defence sites will be better protected from hostile drones as restricted airspace is introduced over 155 new sites across the UK today.",
+   "source": "UK Ministry of Defence",
+   "group": "Five Eyes",
+   "topics": [
+    "Drones",
+    "Counter-drone"
+   ],
+   "published": "2026-12-24T12:04Z"
+  },
+  {
+   "title": "Intelic and defense partners test integrated counter-drone systems in the Netherlands",
+   "link": "https://cuashub.com/en/content/intelic-and-defense-partners-test-integrated-counter-drone-systems-in-the-netherlands/",
+   "synopsis": "",
+   "source": "C-UAS Hub",
+   "group": "C-UAS Hub",
+   "topics": [
+    "Drones",
+    "Counter-drone"
+   ],
+   "published": "2026-12-23T10:34Z"
+  },
+  {
+   "title": "Firebolt claims jet-powered interceptor has downed two Geran-4 drones in Ukraine",
+   "link": "https://cuashub.com/en/content/firebolt-claims-jet-powered-interceptor-has-downed-two-geran-4-drones-in-ukraine/",
+   "synopsis": "",
+   "source": "C-UAS Hub",
+   "group": "C-UAS Hub",
+   "topics": [
+    "Drones",
+    "Counter-drone"
+   ],
+   "published": "2026-12-22T12:02Z"
+  },
+  {
+   "title": "DroneShield completes counter-drone equipment delivery to US Air Force",
+   "link": "https://cuashub.com/en/content/droneshield-completes-counter-drone-equipment-delivery-to-us-air-force/",
+   "synopsis": "",
+   "source": "C-UAS Hub",
+   "group": "C-UAS Hub",
+   "topics": [
+    "Drones",
+    "Counter-drone"
+   ],
+   "published": "2026-12-21T10:56Z"
+  },
+  {
+   "title": "UK invests in sovereign AI infrastructure to accelerate military innovation with Ukraine",
+   "link": "https://www.gov.uk/government/news/uk-invests-in-sovereign-ai-infrastructure-to-accelerate-military-innovation-with-ukraine",
+   "synopsis": "The Ministry of Defence is working with British company Valarian to build a secure system for storing and sharing sensitive military data.",
+   "source": "UK Ministry of Defence",
+   "group": "Five Eyes",
+   "topics": [
+    "Technology",
+    "Investments"
+   ],
+   "published": "2026-12-20T18:57Z"
+  }
+ ],
+ "unread": [
+  "navy-nawcwd",
+  "navy-onr",
+  "navy-niwc",
+  "marines-mcwl",
+  "marines-mcsc",
+  "air-force",
+  "air-force-afrl",
+  "space-force"
+ ]
+}
