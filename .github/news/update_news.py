@@ -16,7 +16,7 @@ Rules it keeps:
 
 Try it on a computer:   python3 update_news.py --site FOLDER --check     (reads feeds, writes nothing)
 """
-import argparse, calendar, json, os, re, sys, time, unicodedata
+import argparse, calendar, gzip, io, json, os, re, sys, time, unicodedata
 import urllib.error, urllib.request
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
@@ -31,7 +31,7 @@ HERE = Path(__file__).resolve().parent
 EASTERN = ZoneInfo("America/New_York")
 KEEP_MONTHS = 6          # day folders older than this are deleted
 NEWEST_DAYS = 4          # a story older than this is not news any more
-FIRST_RUN_DAYS = 7       # the very first morning looks back a little further
+FIRST_RUN_DAYS = 14      # the very first morning looks back a little further
 SYNOPSIS_LENGTH = 320    # characters, cut at the end of a sentence where possible
 MAX_FEED_BYTES = 8_000_000
 DAY_NAME = re.compile(r"\d{4}-\d{2}-\d{2}")
@@ -181,9 +181,12 @@ def fetch(source):
     home = ".".join(urlsplit(source["feed"]).hostname.split(".")[-2:])
     request = urllib.request.Request(source["feed"], headers={
         "User-Agent": "daily-news-tab/1.0 (personal website feed reader; one visit a day)",
+        "Accept-Encoding": "gzip",
         "Accept": "application/rss+xml, application/atom+xml, application/xml;q=0.9, text/xml;q=0.9, */*;q=0.1"})
     with urllib.request.build_opener(_SameSite([home, *source["links"]])).open(request, timeout=30) as reply:
         body = reply.read(MAX_FEED_BYTES + 1)
+    if body[:2] == b"\x1f\x8b":              # packed to travel lighter: unpack, with the same size limit
+        body = gzip.GzipFile(fileobj=io.BytesIO(body)).read(MAX_FEED_BYTES + 1)
     if len(body) > MAX_FEED_BYTES: raise ValueError("the feed is too large")
     return body
 
@@ -202,9 +205,9 @@ def parse(body):
             key = name(child)
             if key == "link" and child.get("href"):
                 if child.get("rel", "alternate") == "alternate": got.setdefault("link", child.get("href"))
-            elif key in ("title", "link", "description", "summary", "encoded", "content", "pubdate", "published", "updated", "date"):
+            elif key in ("title", "link", "description", "summary", "encoded", "content", "guid", "pubdate", "published", "updated", "date"):
                 got.setdefault(key, "".join(child.itertext()))
-        stories.append({"title": got.get("title"), "link": got.get("link"),
+        stories.append({"title": got.get("title"), "link": (got.get("link") or "").strip() or got.get("guid"),   # some feeds put the address in guid
                         "text": got.get("description") or got.get("summary") or got.get("content") or "",
                         "date": got.get("pubdate") or got.get("published") or got.get("date") or got.get("updated")})
     return stories
@@ -215,14 +218,16 @@ def read_source(source, getter):
     except urllib.error.HTTPError as e: return None, f"the site answered {e.code}"
     except (urllib.error.URLError, TimeoutError, OSError) as e: return None, f"no answer ({type(e).__name__})"
     except Exception as e: return None, str(e)[:120] or type(e).__name__
-    kept = []
+    kept, odd = [], None
     for item in items:
         try:
             title, link, moment = shorten(plain(item["title"]), 180), safe_link(item["link"], source["links"]), when(item["date"])
-            if not title or not link or not moment: continue
+            if not title or not link or not moment:
+                odd = odd or f"skipped a story with link {str(item['link'])[:80]!r} and date {str(item['date'])[:40]!r}"; continue
             if "dvidshub.net" in link and "/news/" not in link: continue      # photos and videos have no article
             kept.append({"title": title, "link": link, "when": moment, "synopsis": synopsis_of(item["text"], title), "source": source})
         except Exception: continue                                            # skip one odd story, keep the rest
+    if items and not kept and odd: return None, odd
     return kept, None
 
 def read_all(sources, getter):
@@ -304,9 +309,14 @@ def run(site, now, getter=fetch, check=False, config=None, say=print):
         if problem: unread.append(source["id"]); say(f"  could not read  {source['name']}: {problem}")
         else: candidates += stories; say(f"  read {len(stories):4}  {source['name']}")
     if check:
-        recent = choose(candidates, set(), set(), now - timedelta(days=FIRST_RUN_DAYS), now, config["max_per_source"], config["max_per_day"])
-        say(f"{len(todo) - len(unread)} of {len(todo)} sources answered. {len(recent)} stories from the last {FIRST_RUN_DAYS} days would fit. Nothing was saved.")
-        for s in recent: say(f"  [{s['group']}] {s['title']}  ({', '.join(s['topics'])})")
+        say(f"{len(todo) - len(unread)} of {len(todo)} sources answered. Nothing was saved.")
+        for days in (FIRST_RUN_DAYS, 45):
+            fits = choose(candidates, set(), set(), now - timedelta(days=days), now, 30, 200)
+            say(f"{len(fits)} stories from the last {days} days fit the topics:")
+            for s in fits: say(f"  {s['published'][:10]} [{s['group']}] {s['title']}  ({', '.join(s['topics'])})")
+        left = [s for s in candidates if s["when"] > now - timedelta(days=45) and not topics_of(s["title"], s["synopsis"])[0]]
+        say(f"{len(left)} stories from the last 45 days fit no topic:")
+        for s in left: say(f"  {s['title']}")
         return 0
     if len(unread) == len(sources): say("No source answered, so nothing was changed."); return 1
 
